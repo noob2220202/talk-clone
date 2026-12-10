@@ -41,7 +41,10 @@ jobs:
 
       - name: APK 만들기
         working-directory: app/android
-        run: ./gradlew assembleDebug --no-daemon
+        # 윈도에서 만든 gradlew 는 실행 권한이 없어서 붙여 준다(없으면 Permission denied)
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
