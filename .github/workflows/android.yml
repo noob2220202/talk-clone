@@ -35,6 +35,10 @@ jobs:
           npm ci
           npm run build
 
+      - name: 폰용 선명한 그림 넣기 (app/assets-hd)
+        working-directory: app
+        run: npm run hd-assets
+
       - name: 웹 빌드를 안드로이드 프로젝트에 넣기
         working-directory: app
         run: npx cap sync android

@@ -10,7 +10,8 @@
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "test": "vitest run",
-    "brand": "node scripts/apply-branding.mjs"
+    "brand": "node scripts/apply-branding.mjs",
+    "hd-assets": "node scripts/apply-hd-assets.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
