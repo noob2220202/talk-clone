@@ -1,0 +1,146 @@
+{
+  "captures": [
+    {
+      "name": "shop-loading",
+      "ref": "reference/video1/frames/t127.jpg",
+      "route": "shop",
+      "steps": [{ "wait": 300 }],
+      "flags": { "shopPhase": "spinner" },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [314, 713, 92, 92], "why": "도는 원(스피너)은 회전·길이가 계속 바뀌어 프레임마다 모양이 다름. 자리(가운데 360,759 지름 75)는 명세 1.A 로 확인" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "shop-pomi-blank",
+      "ref": "reference/video1/frames/t129.jpg",
+      "route": "shop",
+      "steps": [{ "wait": 300 }],
+      "flags": { "shopPhase": "blank" },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "shop-pomi",
+      "ref": "reference/video1/frames/t134.jpg",
+      "route": "shop",
+      "steps": [{ "wait": 400 }],
+      "flags": { "shopPhase": "ready" },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [626, 274, 80, 80], "why": "배너 오른쪽 위 반투명 원 '다운로드' 단추: t134 에만 있고 t133 에는 없음. 앱 요소인지 미확인이라 그리지 않는다" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "shop-home-blank",
+      "ref": "reference/video1/frames/t135.jpg",
+      "route": "shop?tab=home",
+      "steps": [{ "wait": 300 }],
+      "flags": { "shopPhase": "blank" },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "shop-home-top",
+      "ref": "reference/video1/frames/t137.jpg",
+      "route": "shop?tab=home",
+      "steps": [{ "wait": 400 }],
+      "flags": { "shopPhase": "ready", "shopToast": false },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" },
+        { "rect": [548, 593, 52, 44], "why": "PICK 카드 2 \"16,262명 주문\" 알약 안 작은 사진: 누구 사진인지 확인할 수 없어 자산에서 회색 자리표시로 바꿈(명세 4절)" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "shop-home-chip-click",
+      "ref": "reference/video1/frames/t137.jpg",
+      "route": "shop",
+      "steps": [{ "wait": 300 }, { "click": "[data-testid=shop-chip-home]" }, { "wait": 400 }],
+      "flags": { "shopPhase": "ready", "shopToast": false },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" },
+        { "rect": [548, 593, 52, 44], "why": "PICK 카드 2 \"16,262명 주문\" 알약 안 작은 사진: 누구 사진인지 확인할 수 없어 자산에서 회색 자리표시로 바꿈(명세 4절)" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "shop-home-deal",
+      "ref": "reference/video1/frames/t139.jpg",
+      "route": "shop?tab=home",
+      "steps": [{ "wait": 300 }, { "scrollY": 1213 }, { "wait": 400 }],
+      "flags": { "shopPhase": "ready", "shopToast": false },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "shop-home-rec",
+      "ref": "reference/video1/frames/t140.jpg",
+      "route": "shop?tab=home",
+      "steps": [{ "wait": 300 }, { "scrollY": 1904 }, { "wait": 400 }],
+      "flags": { "shopPhase": "ready", "shopToast": false },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [28, 1368, 84, 48], "why": "'주문 중' 줄 왼쪽 작은 사진 3장: 누가 올린 사진인지 확인할 수 없어 옮기지 않고 회색 자리표시로 그림" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "shop-home-event",
+      "ref": "reference/video1/frames/t141.jpg",
+      "route": "shop?tab=home",
+      "steps": [{ "wait": 300 }, { "scrollY": 3258 }, { "wait": 400 }],
+      "flags": { "shopPhase": "ready", "shopToast": false },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [28, 724, 84, 48], "why": "'주문 중' 줄 왼쪽 작은 사진 3장: 출처 미확인이라 회색 자리표시로 그림" },
+        { "rect": [28, 1346, 84, 48], "why": "'주문 중' 줄 왼쪽 작은 사진 3장: 출처 미확인이라 회색 자리표시로 그림" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "shop-home-live",
+      "ref": "reference/video1/frames/t142.jpg",
+      "route": "shop?tab=home",
+      "steps": [{ "wait": 300 }, { "scrollY": 4033 }, { "wait": 400 }],
+      "flags": { "shopPhase": "ready", "shopToast": false },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [28, 573, 84, 48], "why": "'주문 중' 줄 왼쪽 작은 사진 3장: 출처 미확인이라 회색 자리표시로 그림" },
+        { "rect": [28, 1156, 84, 48], "why": "'주문 중' 줄 왼쪽 작은 사진 3장: 출처 미확인이라 회색 자리표시로 그림" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "shop-home-toast",
+      "ref": "reference/video1/frames/t144.jpg",
+      "route": "shop?tab=home",
+      "steps": [{ "wait": 400 }],
+      "flags": { "shopPhase": "ready", "shopToast": true },
+      "masks": [
+        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
+        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" },
+        { "rect": [548, 593, 52, 44], "why": "PICK 카드 2 \"16,262명 주문\" 알약 안 작은 사진: 누구 사진인지 확인할 수 없어 자산에서 회색 자리표시로 바꿈(명세 4절)" }
+      ],
+      "tol": 28
+    }
+  ]
+}

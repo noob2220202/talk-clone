@@ -49,7 +49,16 @@ export type AppBarAction = {
   icon: ReactNode
   onClick?: () => void
   testId?: string
+  /**
+   * 아이콘 오른쪽 위의 빨간 점(새 소식). 더보기·쇼핑의 설정 아이콘에 있다.
+   * more-top-page1.jpg: 잉크 688..695 × 78..85(지름 7, #fd482b) = 아이콘 가운데(664)에서 +27.5, 위 81.5(docs/spec/more.md 1.1절).
+   * 쇼핑(영상)도 가운데 (690.5, 81.5) 로 같은 자리다(docs/spec/shop.md 1.0절).
+   */
+  dot?: boolean
 }
+
+/** 빨간 점 가운데: 아이콘 가운데에서 오른쪽 27.5, 위 y 81.5(상단바 윗변 48 기준 33.5). 지름 7 */
+const DOT = { dx: 27.5, cy: 81.5 - 48, size: 7 }
 
 type MainAppBarProps = {
   /** 제목 글자. leading 을 주면 쓰지 않는다 */
@@ -93,6 +102,19 @@ export function MainAppBar({ title, leading, actions, actionCenters }: MainAppBa
           >
             {action.icon}
           </Pressable>
+        )
+      })}
+      {actions.map((action, i) => {
+        if (!action.dot) return null
+        const cx = actionCenters?.[i] ?? SLOT_CENTERS[actions.length - 1 - i] ?? 0
+        return (
+          <span
+            key={`${action.key}-dot`}
+            aria-hidden="true"
+            data-testid={action.testId ? `${action.testId}-dot` : undefined}
+            className="pointer-events-none absolute rounded-full bg-badge"
+            style={{ left: u(cx + DOT.dx - DOT.size / 2), top: u(DOT.cy - DOT.size / 2), width: u(DOT.size), height: u(DOT.size) }}
+          />
         )
       })}
     </div>

@@ -67,6 +67,61 @@ export function AddFriendIcon(props: IconProps) {
   )
 }
 
+/*
+ * 아래 셋은 2026-12-10 에 되살린 탭(더보기·지금·쇼핑)의 상단바 아이콘이다. 원래 그림은 범위 축소(12-09) 때 지워져 남아 있지 않아
+ * 명세의 잉크 상자와 확대 그림(docs/spec/crops/…)으로 다시 그렸다. 새 스크린샷(reference/screenshots3)이 오면 그 화면 담당이 다시 잰다.
+ */
+
+/**
+ * 스캔(더보기 상단바, 슬롯 x 588): 네 모서리 ㄱ자 꺾쇠 + 가운데 가로 막대. 끝이 둥글다.
+ * more-top-page1.jpg: 잉크 571..606 × 86..121(docs/spec/more.md 6절), 꺾쇠 세로 길이 10(86..96), 막대 y 102..105.
+ * 선 3.8 → 선 가운데: 왼쪽 573, 오른쪽 604, 위 88, 아래 119, 막대 103.5. 꺾쇠 가로 잉크 끝 580(`crops/more/head-icons.png`).
+ */
+export function ScanIcon(props: IconProps) {
+  return (
+    <BarSvg centerX={588} strokeWidth={3.8} {...props}>
+      <path d="M573 94 V91.5 A3.5 3.5 0 0 1 576.5 88 H578" />
+      <path d="M604 94 V91.5 A3.5 3.5 0 0 0 600.5 88 H599" />
+      <path d="M573 113 V115.5 A3.5 3.5 0 0 0 576.5 119 H578" />
+      <path d="M604 113 V115.5 A3.5 3.5 0 0 1 600.5 119 H599" />
+      <path d="M573 103.5 H604" />
+    </BarSvg>
+  )
+}
+
+/**
+ * 오픈채팅 만들기(지금 탭 상단바, 슬롯 x 590 — 지금 탭은 아이콘 자리가 515/590/665).
+ * now.jpg 잉크 568..612 × 88..121(docs/spec/now.md 6절, `crops/now/appbar-openchat-icon-x8.png`):
+ *   앞 말풍선(왼쪽 아래, 둥근 것) 왼쪽 선 가운데 x 570, 위 96, 오른쪽 594, 꼬리 끝 (575,120).
+ *   뒤 말풍선은 윗선(가운데 y 90)과 오른쪽 아래 꼬리(끝 600,120)만 보이고, 두 말풍선이 아랫선(y 117)을 함께 쓴다.
+ *   오른쪽 위 "+": 가로 601..612, 세로 96..109.
+ */
+export function OpenChatAddIcon(props: IconProps) {
+  return (
+    <BarSvg centerX={590} strokeWidth={3.5} {...props}>
+      <path d="M575 119.5 L573 114.6 C570.9 112.6 569.8 109.9 569.8 106.9 C569.8 100.9 575.3 96.2 582 96.2 C588.7 96.2 594 100.9 594 106.9 C594 110.2 592.4 113.1 589.8 115.1" />
+      <path d="M575.6 96.7 C578.7 92.4 584.2 89.8 590.3 89.8 C595.2 89.8 599.5 91.5 602.3 94.4" />
+      <path d="M603.3 110.2 C602.7 112.6 601.3 114.8 599.4 116.3 L600.4 119.8 L594.7 117.4 L578.6 117.4" />
+      <path d="M602.8 102.6 H610.6 M606.7 98.4 V106.8" strokeWidth={3.2} />
+    </BarSvg>
+  )
+}
+
+/**
+ * MY 가방(쇼핑 상단바, 슬롯 x 588): 위 반원 손잡이 + 둥근 사각 몸통 + 안에 굵은 "MY".
+ * 영상(video1 t137)의 잉크 상자 569..608 × 84..124(docs/spec/shop.md 1.0절, `crops/shop/topbar-icons-x4.png`).
+ * 영상이라 선 위치는 ±1 — 쇼핑 스크린샷(reference/screenshots3)으로 다시 잴 것.
+ */
+export function MyBagIcon(props: IconProps) {
+  return (
+    <BarSvg centerX={588} strokeWidth={3.8} {...props}>
+      <path d="M580.5 96.5 V93.5 A7.5 7.5 0 0 1 595.5 93.5 V96.5" />
+      <rect x={571} y={96.5} width={35} height={25.5} rx={5} />
+      <path d="M579.5 114.5 V104.5 L584.25 110.5 L589 104.5 V114.5 M590.8 104.5 L594.4 109.5 L598 104.5 M594.4 109.5 V114.5" strokeWidth={2.9} strokeLinejoin="miter" strokeLinecap="butt" />
+    </BarSvg>
+  )
+}
+
 /** 새 채팅: 오른쪽이 열린 말풍선 외곽선(왼쪽 선 가운데 x 572.5, 위 87.5, 아래 114.75) + 왼쪽 아래 꼬리(끝 578,119) + "+"(가운데 602.5,101.5) */
 export function NewChatIcon(props: IconProps) {
   return (

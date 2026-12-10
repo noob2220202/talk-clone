@@ -23,16 +23,17 @@ import { useNavigateOnce } from '@/app/navigation'
  * app/node_modules/react-router/dist/development/lib/router/history.js 의 getHistoryState).
  */
 
-export type TabKey = 'friends' | 'chats'
+export type TabKey = 'friends' | 'chats' | 'now' | 'shop' | 'more'
+
+/** 탭 주소의 첫 마디 = 탭 이름(/friends, /chats, /now, /shop, /more) */
+const TAB_KEYS: readonly TabKey[] = ['friends', 'chats', 'now', 'shop', 'more']
 
 /** 시작 탭(안드로이드 탐색 원칙의 start destination) */
 export const START_TAB: TabKey = 'friends'
 
 /** 주소 → 탭. 탭 화면이 아니면 undefined */
 export function tabOfPath(pathname: string): TabKey | undefined {
-  if (pathname === '/friends' || pathname.startsWith('/friends/')) return 'friends'
-  if (pathname === '/chats' || pathname.startsWith('/chats/')) return 'chats'
-  return undefined
+  return TAB_KEYS.find((tab) => pathname === `/${tab}` || pathname.startsWith(`/${tab}/`))
 }
 
 /** 기록 한 칸에서 본 탭과 주소(pathname + search) */

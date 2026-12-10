@@ -16,7 +16,8 @@ function screen<K extends string>(load: () => Promise<Record<K, ComponentType>>,
  * 주소 설계
  *   /friends            친구 탭            └ /friends/add   친구 추가 시트(친구 탭 위에 뜬다)
  *   /chats              채팅 탭            └ /chats/new     새로운 채팅 시트(채팅 탭 위에 뜬다)
- *   (지금 · 쇼핑 · 더보기 탭은 만들지 않는다 — 사용자 결정 2026-12-09. 하단 탭의 그 아이콘은 눌러도 아무 일이 없다)
+ *   /now                지금 탭            /shop  쇼핑 탭(?tab=home 홈)       /more  더보기 탭
+ *   (지금 · 쇼핑 · 더보기는 12-09 에 뺐다가 2026-12-10 되살렸다 — docs/HANDOFF.md 3절)
  *   /add-friend/qr      QR 스캔            /add-friend/contact  연락처로 추가
  *   /search             통합 검색
  *   /chat/:roomId       채팅방
@@ -59,6 +60,21 @@ const routes: RouteObject[] = [
                 ErrorBoundary: RouteError,
               },
             ],
+          },
+          {
+            path: 'now',
+            lazy: screen(() => import('@/screens/now/NowTab'), 'NowTab'),
+            ErrorBoundary: RouteError,
+          },
+          {
+            path: 'shop',
+            lazy: screen(() => import('@/screens/shop/ShopTab'), 'ShopTab'),
+            ErrorBoundary: RouteError,
+          },
+          {
+            path: 'more',
+            lazy: screen(() => import('@/screens/more/MoreTab'), 'MoreTab'),
+            ErrorBoundary: RouteError,
           },
         ],
       },

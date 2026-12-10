@@ -59,8 +59,14 @@ const SETTLE_MAX_FRAMES = 6
 type TabScreenProps = {
   /** 상단바(보통 MainAppBar) */
   appBar: ReactNode
-  /** 상단바 아래 줄(보통 ChipTabs). 상단바와 함께 숨고 나타난다 */
+  /** 상단바 아래 줄(보통 ChipTabs). 상단바와 함께 숨고 나타난다(subBarPlacement 'header') */
   subBar?: ReactNode
+  /**
+   * subBar 를 어디에 둘까. 'header'(기본): 머리 영역 안 — 상단바와 함께 숨고 나타난다.
+   * 'body': 본문 맨 위 — 본문과 함께 스크롤되고, 머리 영역에는 상단바만 있다.
+   * 쇼핑 탭이 'body' 다(video1 144.2초: 맨 위로 되돌아올 때 상단바만 먼저 내려오고 칩 줄은 본문과 함께 온다, docs/spec/shop.md).
+   */
+  subBarPlacement?: 'header' | 'body'
   /** 본문 */
   children?: ReactNode
   /** 화면 전체 바탕. 기본 bg-surface(흰색) */
@@ -74,7 +80,15 @@ type TabScreenProps = {
   scrollBar?: boolean
 }
 
-export function TabScreen({ appBar, subBar, children, className = 'bg-surface', overlay, scrollBar = true }: TabScreenProps) {
+export function TabScreen({
+  appBar,
+  subBar,
+  subBarPlacement = 'header',
+  children,
+  className = 'bg-surface',
+  overlay,
+  scrollBar = true,
+}: TabScreenProps) {
   const [scroller, setScroller] = useState<HTMLElement | null>(null)
   const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null)
   const headerRef = useRef<HTMLElement>(null)
@@ -262,6 +276,7 @@ export function TabScreen({ appBar, subBar, children, className = 'bg-surface', 
               className="h-full overflow-y-auto overscroll-none"
               style={{ paddingTop: `calc(var(--inset-top) + ${headerPx}px)` }}
             >
+              {subBarPlacement === 'body' && subBar}
               {children}
             </div>
             {/* 상태바 자리까지 흰 바탕으로 덮어, 머리 영역이 보일 때 그 위로 본문이 비치지 않게 한다. */}
@@ -272,7 +287,7 @@ export function TabScreen({ appBar, subBar, children, className = 'bg-surface', 
             >
               <div ref={headerBodyRef}>
                 {appBar}
-                {subBar}
+                {subBarPlacement === 'header' && subBar}
               </div>
             </header>
             <StatusBarScrim />

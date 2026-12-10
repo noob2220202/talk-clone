@@ -23,8 +23,7 @@ import { u } from '@/lib/u'
  *
  * 누르면: 친구 → 친구 탭(마지막에 본 보기, friendsView.ts), 채팅 → 채팅 탭. 기록을 쌓는 방법은 tabNavigation.ts
  *   (안드로이드 탐색 원칙: 채팅 탭에서 뒤로 = 친구 탭, 친구 탭에서 뒤로 = 앱 밖).
- * 지금·쇼핑·더보기 탭의 화면은 만들지 않는다(사용자 결정 2026-12-09).
- * 진짜 카톡과 같은 모양을 지키려고 아이콘과 배지는 그대로 두고, 눌러도 아무 일이 없게 한다.
+ * 지금·쇼핑·더보기: 12-09 에 뺐다가 2026-12-10 사용자 요청으로 되살렸다(docs/HANDOFF.md 3절). 누르면 그 탭으로 간다.
  */
 type TabDef = {
   /** 검수용 이름(data-testid="tab-<key>") */
@@ -40,9 +39,9 @@ type TabDef = {
 const TABS: TabDef[] = [
   { key: 'friends', tab: 'friends', label: '친구', Icon: TabFriendsIcon },
   { key: 'chats', tab: 'chats', label: '채팅', Icon: TabChatsIcon, badgeLeft: 10 },
-  { key: 'now', label: '지금', Icon: TabNowIcon, badgeLeft: 8 },
-  { key: 'shop', label: '쇼핑', Icon: TabShopIcon },
-  { key: 'more', label: '더보기', Icon: TabMoreIcon },
+  { key: 'now', tab: 'now', label: '지금', Icon: TabNowIcon, badgeLeft: 8 },
+  { key: 'shop', tab: 'shop', label: '쇼핑', Icon: TabShopIcon },
+  { key: 'more', tab: 'more', label: '더보기', Icon: TabMoreIcon },
 ]
 
 const TAB_CLASS = 'relative flex flex-1 items-center justify-center'

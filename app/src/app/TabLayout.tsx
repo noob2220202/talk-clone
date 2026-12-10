@@ -17,8 +17,7 @@ import { useUnreadTotal } from '@/data/hooks'
  *   - 탭을 떠났다 돌아왔을 때 스크롤 위치가 남는지는 영상에 증거가 없다 → 가장 단순하게, 탭 화면을 새로 그린다(맨 위부터).
  *   - 주소 기록을 어떻게 쌓는지는 components/chrome/tabNavigation.ts(ARCHITECTURE 9절 "하단 탭 이동 기록").
  *     그 판단에 쓰도록 탭 화면이 보일 때마다 "몇 번째 기록에서 어느 탭을 보았는지"를 적는다(TabEntryRecorder).
- * 안내 말풍선: 기본으로 떠 있고 × 를 누르면 닫힌다. 기준 영상에서는 쇼핑 탭을 연 순간(t127) 사라졌지만 쇼핑 탭은 만들지 않으므로
- *   (COMMON 1.7, 하단 탭의 쇼핑은 눌러도 아무 일이 없다) × 로만 닫힌다. 검수용으로 getFlag('promoTooltip', true) 로 끌 수 있다.
+ * 안내 말풍선: 기본으로 떠 있고 × 를 누르거나 쇼핑 탭을 열면(video1 t127, ShopTab) 닫힌다. 검수용으로 getFlag('promoTooltip', true) 로 끌 수 있다.
  * 채팅 탭 배지의 자동 값(안 읽은 수 합계): 저장소 값(useUnreadTotal)을 여기서 읽어 tabBadges 에 적는다(UnreadTotalSync).
  *   탭 틀은 어느 탭에서나 떠 있으므로 채팅 탭을 열지 않아도 맞는다(video1 t002 의 하단 탭에서 이미 128).
  *   처음 읽기 전(undefined)에는 적지 않는다 — 그동안 배지는 prepareData() 가 읽어 둔 값을 쓴다(tabBadges.ts autoUnreadTotal).
