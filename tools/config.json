@@ -15,7 +15,8 @@
   "ffmpeg": "C:/Users/Admin/AppData/Local/Programs/Python/Python312/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe",
   "videos": {
     "1": "reference/video1.mp4",
-    "2": "reference/video2.mp4"
+    "2": "reference/video2.mp4",
+    "3": "reference/video3.mp4"
   },
   "defaultMasks": [
     {
