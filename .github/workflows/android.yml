@@ -39,6 +39,10 @@ jobs:
         working-directory: app
         run: npx cap sync android
 
+      - name: 앱 이름·아이콘 적용 (app/branding)
+        working-directory: app
+        run: npm run brand
+
       - name: APK 만들기
         working-directory: app/android
         # 윈도에서 만든 gradlew 는 실행 권한이 없어서 붙여 준다(없으면 Permission denied)

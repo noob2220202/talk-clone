@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "oxlint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "brand": "node scripts/apply-branding.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
@@ -38,6 +39,7 @@
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.0.1",
     "oxlint": "^1.97.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.2",

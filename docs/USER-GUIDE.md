@@ -149,7 +149,7 @@ cd android
 - 시스템 뒤로 가기: 앱 안에서 한 칸 뒤로, 첫 화면에서는 앱 종료(`app/src/app/native.ts`). 실제 기기에서는 확인하지 못했습니다.
 - 백업 내보내기는 웹 방식 다운로드라 안드로이드 앱의 웹뷰에서 파일이 저장되지 않을 수 있습니다. 파일로 저장하려면 `@capacitor/filesystem` 같은 플러그인이 필요합니다(아직 넣지 않음). APK 로 쓰기 전에 백업이 필요하면 이 점을 먼저 확인하세요.
 - 사진 고르기(file input)도 실제 기기에서 확인하지 못했습니다.
-- 앱 이름은 임시로 "Talk Clone", 아이콘은 Capacitor 기본 아이콘입니다.
+- 앱 이름은 임시로 "Talk Clone", 아이콘은 Capacitor 기본 아이콘입니다. 바꾸려면 `app/branding/` 의 `app-name.txt`(이름)와 `icon.png`(정사각형 그림)를 고치면 다음 빌드에 반영됩니다. GitHub 웹에서 고치는 법은 `app/branding/README.md`.
 
 ## 9. 문제가 생기면
 
