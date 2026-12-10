@@ -36,8 +36,14 @@ if (!existsSync(iconPath)) {
     await square(legacy).png().toFile(join(dir, 'ic_launcher.png'))
     const circle = Buffer.from(`<svg width="${legacy}" height="${legacy}"><circle cx="${legacy / 2}" cy="${legacy / 2}" r="${legacy / 2}"/></svg>`)
     await square(legacy).composite([{ input: circle, blend: 'dest-in' }]).png().toFile(join(dir, 'ic_launcher_round.png'))
-    // 적응형 아이콘의 앞 층: 108dp 를 꽉 채운다(폰이 가운데 약 72dp 를 보여 준다)
-    await square(fg).png().toFile(join(dir, 'ic_launcher_foreground.png'))
+    // 적응형 아이콘의 앞 층(108dp): 폰은 가운데 72dp 쯤만 보여 준다 → 그림을 그 크기로 가운데에 놓고 둘레는 비운다
+    // (둘레는 뒤 층 색 = 그림 왼쪽 위 색으로 채워져 보인다). 108dp 를 꽉 채우면 그림이 확대돼 가장자리가 잘린다.
+    const inner = Math.round(72 * k)
+    const pad = Math.round((fg - inner) / 2)
+    await square(inner)
+      .extend({ top: pad, bottom: fg - inner - pad, left: pad, right: fg - inner - pad, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png()
+      .toFile(join(dir, 'ic_launcher_foreground.png'))
   }
   // 뒤 층 색: 그림 왼쪽 위 점의 색(앞 층이 꽉 차서 거의 안 보이지만, 투명한 그림일 때를 위해)
   const { data } = await sharp(src).rotate().extract({ left: 0, top: 0, width: 1, height: 1 }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
