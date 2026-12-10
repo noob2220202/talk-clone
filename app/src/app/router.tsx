@@ -21,6 +21,14 @@ function screen<K extends string>(load: () => Promise<Record<K, ComponentType>>,
  *   /add-friend/qr      QR 스캔            /add-friend/contact  연락처로 추가
  *   /search             통합 검색
  *   /chat/:roomId       채팅방
+ *   /add-friend/id      카카오톡 ID로 추가
+ *   /profile/:personId  프로필(personId = 'me' 또는 친구 id)   /profile/me/edit  프로필 편집
+ *   /profile/:personId/posts  게시물 모아 보기                  /profile/:personId/photo  프로필 사진 크게
+ *   /pay/send/:friendId 송금 금액 입력(모양만)
+ *   /chat/:roomId/menu  채팅방 서랍
+ *   /settings           설정
+ *   /open/:openId       오픈채팅방(지금 탭에서)
+ *   (위 8개는 2026-12-10 영상 3 작업에서 주소만 먼저 깔았다 — 각 파일 머리 주석의 담당이 채운다)
  * 시트를 주소로 둔 이유: 안드로이드 뒤로 가기 버튼으로 시트가 닫히게 하기 위해서다.
  */
 const routes: RouteObject[] = [
@@ -96,6 +104,51 @@ const routes: RouteObject[] = [
       {
         path: 'chat/:roomId',
         lazy: screen(() => import('@/screens/room/RoomPage'), 'RoomPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'chat/:roomId/menu',
+        lazy: screen(() => import('@/screens/room-menu/RoomMenuPage'), 'RoomMenuPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'add-friend/id',
+        lazy: screen(() => import('@/screens/friend-add/AddByIdPage'), 'AddByIdPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'profile/me/edit',
+        lazy: screen(() => import('@/screens/profile/ProfileEditPage'), 'ProfileEditPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'profile/:personId',
+        lazy: screen(() => import('@/screens/profile/ProfilePage'), 'ProfilePage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'profile/:personId/posts',
+        lazy: screen(() => import('@/screens/profile/ProfilePostsPage'), 'ProfilePostsPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'profile/:personId/photo',
+        lazy: screen(() => import('@/screens/profile/ProfilePhotoPage'), 'ProfilePhotoPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'pay/send/:friendId',
+        lazy: screen(() => import('@/screens/pay/SendMoneyPage'), 'SendMoneyPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'settings',
+        lazy: screen(() => import('@/screens/settings/SettingsPage'), 'SettingsPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'open/:openId',
+        lazy: screen(() => import('@/screens/room-open/OpenRoomPage'), 'OpenRoomPage'),
         ErrorBoundary: RouteError,
       },
       // 개발용 화면(측정·검수 전용)은 개발 서버에서만 둔다. 배포 빌드에서는 import.meta.env.DEV 가 false 로 바뀌어

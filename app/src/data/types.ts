@@ -18,6 +18,8 @@ export interface Me {
   talkId: string
   avatar: AvatarSpec
   statusMessage?: string
+  /** 프로필 배경 그림('img:<id>' 또는 자산 경로). 없으면 기본 배경(회색) — video3 k017·k092 */
+  background?: string
 }
 
 /** 친구 (friends.jpg, video1 t010~t018 친구 목록) */
@@ -35,6 +37,8 @@ export interface Friend {
   profileUpdatedAt?: number
   /** 전화번호(숫자만). "연락처로 추가"에서 찾을 때 쓴다(video1 t066). 가짜 번호다 */
   phone?: string
+  /** 프로필 배경 그림('img:<id>' 또는 자산 경로). 없으면 기본 배경 — video3 k028(기본)·k092(그림) */
+  background?: string
 }
 
 /**
