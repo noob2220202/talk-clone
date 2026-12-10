@@ -1,0 +1,95 @@
+{
+  "captures": [
+    {
+      "name": "topsheet-newchat",
+      "ref": "video1@105",
+      "route": "dev/gallery?item=topsheet-newchat",
+      "steps": [{ "wait": 700 }],
+      "masks": [
+        { "rect": [0, 160, 720, 385], "why": "시트 안 내용(방법 버튼·주변 친구 줄)은 chats 담당" },
+        { "rect": [0, 545, 720, 285], "why": "어둠막 아래 채팅 목록은 chats 담당" },
+        { "rect": [0, 830, 140, 380], "why": "어둠막 아래 채팅 목록" },
+        { "rect": [580, 830, 140, 380], "why": "어둠막 아래 채팅 목록" },
+        { "rect": [0, 1210, 720, 390], "why": "어둠막 아래 채팅 목록·하단 탭(가렸음)·갤러리의 다시 열기 버튼" }
+      ]
+    },
+    {
+      "name": "dialog",
+      "ref": "video1@118",
+      "route": "dev/gallery?item=dialog",
+      "steps": [{ "wait": 600 }],
+      "masks": [
+        { "rect": [0, 48, 720, 586], "why": "어둠막 아래 채팅방은 room 담당" },
+        { "rect": [0, 990, 720, 610], "why": "어둠막 아래 채팅방" },
+        { "rect": [0, 634, 65, 356], "why": "어둠막 아래 채팅방" },
+        { "rect": [655, 634, 65, 356], "why": "어둠막 아래 채팅방" }
+      ]
+    },
+    {
+      "name": "dialog-plain",
+      "ref": "video1@122",
+      "route": "dev/gallery?item=dialog-plain",
+      "steps": [{ "wait": 600 }],
+      "masks": [
+        { "rect": [0, 48, 720, 646], "why": "어둠막 아래 채팅방은 room 담당" },
+        { "rect": [0, 930, 720, 670], "why": "어둠막 아래 채팅방" },
+        { "rect": [0, 694, 65, 236], "why": "어둠막 아래 채팅방" },
+        { "rect": [655, 694, 65, 236], "why": "어둠막 아래 채팅방" }
+      ]
+    },
+    {
+      "name": "popover",
+      "ref": "video1@108",
+      "route": "dev/gallery?item=popover",
+      "steps": [{ "wait": 600 }],
+      "masks": [
+        { "rect": [0, 48, 720, 80], "why": "상단바는 chrome 담당" },
+        { "rect": [0, 128, 300, 1472], "why": "아래 채팅 목록·칩은 chats 담당" },
+        { "rect": [300, 525, 420, 1075], "why": "아래 채팅 목록" }
+      ]
+    },
+    {
+      "name": "toast",
+      "ref": "video1@144",
+      "route": "dev/gallery?item=toast",
+      "steps": [{ "click": "[data-testid=g-toast]" }, { "wait": 200 }],
+      "masks": [
+        { "rect": [0, 48, 720, 1262], "why": "아래 화면은 다른 담당" },
+        { "rect": [0, 1310, 130, 290], "why": "아래 화면·하단 탭" },
+        { "rect": [590, 1310, 130, 290], "why": "아래 화면·하단 탭" },
+        { "rect": [130, 1450, 460, 150], "why": "하단 탭" }
+      ]
+    },
+    {
+      "name": "subappbar",
+      "ref": "video1@51",
+      "route": "dev/gallery?item=subappbar",
+      "masks": [{ "rect": [0, 165, 720, 1435], "why": "머리줄 아래 내용은 friend-add 담당" }]
+    },
+    {
+      "name": "avatar-me",
+      "ref": "reference/screenshots/friends.jpg",
+      "route": "dev/gallery?item=avatar",
+      "masks": [
+        { "rect": [0, 48, 720, 20], "why": "상단바는 chrome 담당" },
+        { "rect": [0, 68, 25, 75], "why": "상단바" },
+        { "rect": [100, 68, 620, 75], "why": "상단바 이름·아이콘" },
+        { "rect": [0, 143, 720, 1457], "why": "갤러리의 다른 견본 / 친구 목록" }
+      ]
+    },
+    {
+      "name": "avatar-list",
+      "ref": "reference/screenshots/friends.jpg",
+      "route": "dev/gallery?item=avatar-list",
+      "masks": [
+        { "rect": [0, 48, 720, 1014], "why": "친구 목록(이름·상태 글)은 friends 담당 — 기본 프로필 두 곳(30,1067 / 30,1313, 90)만 본다" },
+        { "rect": [0, 1062, 25, 100], "why": "친구 목록" },
+        { "rect": [125, 1062, 595, 100], "why": "친구 이름 줄" },
+        { "rect": [0, 1162, 720, 146], "why": "친구 목록" },
+        { "rect": [0, 1308, 25, 100], "why": "친구 목록" },
+        { "rect": [125, 1308, 595, 100], "why": "친구 이름 줄" },
+        { "rect": [0, 1408, 720, 192], "why": "친구 목록·하단 탭" }
+      ]
+    }
+  ]
+}

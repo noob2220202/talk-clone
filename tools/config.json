@@ -1,0 +1,42 @@
+{
+  "baseUrl": "http://127.0.0.1:5173",
+  "viewport": {
+    "width": 720,
+    "height": 1600,
+    "dpr": 1
+  },
+  "insets": {
+    "top": 48,
+    "bottom": 28,
+    "keyboard": 0
+  },
+  "fixedTime": "2026-12-09T19:08:00+09:00",
+  "browserChannel": "msedge",
+  "ffmpeg": "C:/Users/Admin/AppData/Local/Programs/Python/Python312/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe",
+  "videos": {
+    "1": "reference/video1.mp4",
+    "2": "reference/video2.mp4"
+  },
+  "defaultMasks": [
+    {
+      "rect": [
+        0,
+        0,
+        720,
+        48
+      ],
+      "why": "시스템 상태바(앱이 그리지 않음)"
+    },
+    {
+      "rect": [
+        244,
+        1576,
+        232,
+        20
+      ],
+      "why": "시스템 제스처 손잡이(앱이 그리지 않음)"
+    }
+  ],
+  "viewportNote": "1u(기준 스크린샷 1px) = CSS 1px 이 되도록 720x1600, 배율 1로 캡처한다. 배율 2로 흉내 내면 크롬이 상자 가장자리를 CSS px(=2픽셀) 단위로 맞춰 버려 홀수 픽셀 값이 어긋난다.",
+  "insetsNote": "기준 화면의 시스템 영역(u). 위 48·아래 28 은 측정에 근거한 작업 가설이며 기기 실측으로 확정되지 않았다(docs/PLATFORM.md)."
+}

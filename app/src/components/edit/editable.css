@@ -1,0 +1,50 @@
+/*
+ * 편집 모드의 편집 표시(Editable.tsx). Editable 이 켜졌을 때만 자식에 붙이는 data-editable 속성에만 걸린다.
+ * 편집 모드가 꺼지면 그 속성이 없어지므로 평소 화면에는 이 규칙이 하나도 닿지 않는다.
+ * style 을 바꾸지 않고 속성만 붙였다 떼므로, 켰다 끈 뒤의 요소도 켜기 전과 같다(빈 style="" 이 남지 않는다).
+ *
+ * 점선: 두께 3u(정한 값, 배치를 밀지 않는 outline), 색은 editTheme.ts 의 EDIT_ACCENT(#2f7cf6)와 같다. 색을 바꾸면 둘 다 바꾼다
+ * (시험(vitest)은 CSS 파일을 빈 것으로 읽어 두 값을 맞춰 볼 수 없다 — vitest 의 css 설정이 꺼져 있다).
+ */
+
+/*
+ * 낮은 층(components): 자식의 위치 지정 클래스(absolute·fixed·sticky — utilities 층)와 인라인 style 이 이긴다.
+ * 위치 지정이 없는 자식만 relative 가 되어, 점선 층(::after)과 연필 단추의 기준 상자가 된다.
+ * relative 는 offset 이 없어 자기 자리를 옮기지 않는다. 편집 표시를 단 요소들 안의 absolute 자손은 모두 그 사이에
+ * 위치 지정된 조상이 있어 기준 상자가 바뀌지 않는다(편집 모드에서 이 파일을 껐다 켜며 모든 요소 상자가 같음을 잼, edit-polish).
+ */
+@layer components {
+  [data-editable] {
+    position: relative;
+  }
+}
+
+/*
+ * 층 밖(모든 층보다 셈): 자식의 클래스(pointer-events-none 등)보다 이겨야 하는 것.
+ * - 누름: pointer-events-none 인 글자도 누를 수 있게.
+ * - 점선: 요소 자기 outline 은 위치 지정된 자손(Pressable 안의 relative 내용, absolute 밑줄·그림 등)보다 먼저 칠해져
+ *   그 밑에 가렸다(잰 것: 소식 배너 거의 전부, 추천 이모티콘 카드 오른쪽 끝, 국가 줄 아래 끝 — docs/requests/edit-core.md 9·11, feed.md 6).
+ *   그래서 요소의 맨 마지막 자손인 ::after 를 요소 상자 위에 덮고 그 안쪽에 점선을 그린다. 위치 지정(z-index 없음)이라
+ *   같은 쌓임 맥락의 다른 위치 지정 자손보다 나중(위)에 칠해진다. 자리를 차지하지 않고(absolute) 누름도 통과시킨다.
+ *   z-index 를 주지 않으므로 요소 밖의 층(상단바 z-10 등)보다 위로 올라가지 않는다.
+ * - 그림·입력칸 같은 대체 요소는 ::after 가 그려지지 않으므로 전처럼 자기 outline 에 그린다(자손이 없어 덮이지 않는다).
+ */
+[data-editable='tap'] {
+  pointer-events: auto;
+}
+
+[data-editable='tap']:not(img, svg, video, canvas, iframe, input, textarea, select)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* 안쪽으로 그려 이웃 요소나 부모의 overflow 에 잘리지 않게(전의 outlineOffset: -OUTLINE_W 와 같은 자리) */
+  outline: calc(var(--spacing) * 3) dashed #2f7cf6;
+  outline-offset: calc(var(--spacing) * -3);
+  pointer-events: none;
+}
+
+[data-editable='tap']:is(img, svg, video, canvas, iframe, input, textarea, select) {
+  outline: calc(var(--spacing) * 3) dashed #2f7cf6;
+  outline-offset: calc(var(--spacing) * -3);
+}

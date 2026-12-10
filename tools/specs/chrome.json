@@ -1,0 +1,135 @@
+{
+  "captures": [
+    {
+      "name": "friends-top",
+      "ref": "reference/screenshots/friends.jpg",
+      "route": "friends",
+      "flags": { "promoTooltip": false },
+      "masks": [
+        { "rect": [0, 251, 720, 1216], "why": "본문은 화면 담당이 만든다" },
+        { "rect": [104, 82, 130, 46], "why": "이름은 개인정보라 더미(홍길동)로 바꿈" }
+      ]
+    },
+    {
+      "name": "chats-top",
+      "ref": "reference/screenshots/chats.jpg",
+      "route": "chats",
+      "flags": { "promoTooltip": false },
+      "masks": [{ "rect": [0, 251, 720, 1216], "why": "본문은 화면 담당이 만든다" }]
+    },
+    {
+      "name": "chats-scrolled-header",
+      "ref": "reference/screenshots/chats.jpg",
+      "route": "chats",
+      "steps": [{ "scrollY": 700 }, { "wait": 100 }, { "scrollY": 300 }],
+      "flags": { "promoTooltip": false },
+      "masks": [
+        {
+          "rect": [0, 251, 720, 1216],
+          "why": "본문은 화면 담당이 만든다. 내렸다(700) 조금 올리면(300) 머리 영역이 본문이 스크롤된 채로 다 다시 보인다(more-scrolled-cards.jpg 와 같은 동작) → 머리 영역·하단 탭만 맨 위 기준과 비교"
+        }
+      ]
+    },
+    {
+      "name": "friends-scrolled-tabbar",
+      "ref": "reference/screenshots/friends.jpg",
+      "route": "friends",
+      "steps": [{ "scrollY": 1200 }],
+      "flags": { "promoTooltip": false },
+      "masks": [
+        {
+          "rect": [0, 0, 720, 1467],
+          "why": "머리 영역이 숨고 본문이 상태바 밑까지 올라간 상태(more-scrolled-weather.jpg 와 같은 동작). 본문은 화면 담당이 만든다 → 하단 탭만 비교"
+        }
+      ]
+    },
+    {
+      "name": "chats-tooltip",
+      "ref": "video1@73",
+      "route": "chats",
+      "flags": { "seedState": "video" },
+      "masks": [
+        { "rect": [0, 251, 720, 1145], "why": "본문은 화면 담당이 만든다(목록은 더미 내용)" },
+        { "rect": [0, 1396, 354, 71], "why": "안내 말풍선 왼쪽으로 보이는 목록 줄(더미 내용)" },
+        { "rect": [649, 1396, 71, 71], "why": "안내 말풍선 오른쪽으로 보이는 목록 줄(더미 내용)" },
+        { "rect": [354, 1457, 137, 10], "why": "안내 말풍선 아래(꼬리 왼쪽)로 보이는 목록 줄(더미 내용)" },
+        { "rect": [511, 1457, 138, 10], "why": "안내 말풍선 아래(꼬리 오른쪽)로 보이는 목록 줄(더미 내용)" }
+      ]
+    },
+    {
+      "name": "friends-press-add",
+      "ref": "video1@28.2",
+      "route": "friends",
+      "flags": { "seedState": "video" },
+      "steps": [
+        { "eval": "(() => { const b = document.querySelector('[data-testid=friends-add]'); const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })) })()" },
+        { "wait": 400 }
+      ],
+      "masks": [
+        { "rect": [0, 251, 720, 1145], "why": "본문은 화면 담당이 만든다(목록은 더미 내용)" },
+        { "rect": [0, 1396, 354, 71], "why": "안내 말풍선 왼쪽으로 보이는 목록 줄(더미 내용)" },
+        { "rect": [649, 1396, 71, 71], "why": "안내 말풍선 오른쪽으로 보이는 목록 줄(더미 내용)" },
+        { "rect": [354, 1457, 137, 10], "why": "안내 말풍선 아래(꼬리 왼쪽)로 보이는 목록 줄(더미 내용)" },
+        { "rect": [511, 1457, 138, 10], "why": "안내 말풍선 아래(꼬리 오른쪽)로 보이는 목록 줄(더미 내용)" },
+        { "rect": [104, 82, 130, 46], "why": "이름은 개인정보라 더미(홍길동)로 바꿈" }
+      ]
+    },
+    {
+      "name": "chats-press-search",
+      "ref": "video1@87.2",
+      "route": "chats",
+      "flags": { "seedState": "video" },
+      "steps": [
+        { "eval": "(() => { const b = document.querySelector('[data-testid=chats-search]'); const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })) })()" },
+        { "wait": 400 }
+      ],
+      "masks": [
+        { "rect": [0, 251, 720, 1145], "why": "본문은 화면 담당이 만든다(목록은 더미 내용)" },
+        { "rect": [0, 1396, 354, 71], "why": "안내 말풍선 왼쪽으로 보이는 목록 줄(더미 내용)" },
+        { "rect": [649, 1396, 71, 71], "why": "안내 말풍선 오른쪽으로 보이는 목록 줄(더미 내용)" },
+        { "rect": [354, 1457, 137, 10], "why": "안내 말풍선 아래(꼬리 왼쪽)로 보이는 목록 줄(더미 내용)" },
+        { "rect": [511, 1457, 138, 10], "why": "안내 말풍선 아래(꼬리 오른쪽)로 보이는 목록 줄(더미 내용)" }
+      ]
+    },
+    {
+      "name": "chats-press-new",
+      "ref": "video1@103",
+      "route": "chats",
+      "flags": { "seedState": "video" },
+      "steps": [
+        { "eval": "(() => { const b = document.querySelector('[data-testid=chats-new]'); const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })) })()" },
+        { "wait": 400 }
+      ],
+      "masks": [
+        { "rect": [0, 251, 720, 1145], "why": "본문은 화면 담당이 만든다(목록은 더미 내용)" },
+        { "rect": [0, 1396, 354, 71], "why": "안내 말풍선 왼쪽으로 보이는 목록 줄(더미 내용)" },
+        { "rect": [649, 1396, 71, 71], "why": "안내 말풍선 오른쪽으로 보이는 목록 줄(더미 내용)" },
+        { "rect": [354, 1457, 137, 10], "why": "안내 말풍선 아래(꼬리 왼쪽)로 보이는 목록 줄(더미 내용)" },
+        { "rect": [511, 1457, 138, 10], "why": "안내 말풍선 아래(꼬리 오른쪽)로 보이는 목록 줄(더미 내용)" }
+      ]
+    },
+    {
+      "name": "friends-scrollbar-top",
+      "ref": "video1@8.3",
+      "route": "friends",
+      "flags": { "promoTooltip": false, "tabScrollBar": "show" },
+      "masks": [
+        { "rect": [0, 0, 720, 240], "why": "스크롤 막대 둘레(x 705~720, y 240~290)만 비교: 막대가 늘 보이게 플래그를 켬(원본 8.3초는 목록이 처음 뜬 뒤 막대가 보이는 동안)" },
+        { "rect": [0, 290, 720, 1310], "why": "위와 같음. 본문은 화면 담당" },
+        { "rect": [0, 240, 705, 50], "why": "위와 같음. 막대 왼쪽 본문" }
+      ]
+    },
+    {
+      "name": "friends-scrollbar-header",
+      "ref": "video1@9.605",
+      "route": "friends",
+      "steps": [{ "scrollY": 92 }],
+      "flags": { "promoTooltip": false, "tabScrollBar": "show" },
+      "masks": [
+        { "rect": [0, 0, 720, 140], "why": "스크롤 막대 둘레(x 705~720, y 140~200)만 비교: 머리 영역이 92 숨은 순간(원본 9.612초 프레임) 트랙 위 끝이 함께 올라가 막대가 159 에 있음" },
+        { "rect": [0, 200, 720, 1400], "why": "위와 같음. 본문은 화면 담당" },
+        { "rect": [0, 140, 705, 60], "why": "위와 같음. 막대 왼쪽 본문" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="data:," />
+    <title>톡 클론</title>
+    <!--
+      앱을 켤 때의 바탕: 시작 화면 주소(/)로 열면 첫 그림부터 시작 화면 색(#111111, SplashPage)으로 칠한다.
+      기준(video1 0.27~1.80초)은 시스템 애니메이션 뒤 바로 검은 시작 화면이고 다른 색 프레임이 없다(docs/requests/feed.md 3).
+      데이터를 준비하는 동안(main.tsx 의 await prepareData())과 첫 화면 파일을 불러오는 동안(router.tsx 의 빈 틀)도 이 색이다.
+      시작 화면이 끝나 주소가 바뀌면 AppFrame(BootBackgroundReset)이 boot-dark 를 떼어 index.css 의 바탕으로 돌아간다.
+      다른 주소로 바로 열 때는 붙이지 않는다(그 화면은 흰 바탕으로 시작한다).
+    -->
+    <style>
+      html.boot-dark,
+      html.boot-dark body,
+      html.boot-dark .app-frame {
+        background: #111111;
+      }
+    </style>
+    <script>
+      if (location.pathname === '/') document.documentElement.classList.add('boot-dark')
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

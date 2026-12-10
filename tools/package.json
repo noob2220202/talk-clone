@@ -1,0 +1,11 @@
+{
+  "name": "clone-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "기준 스크린샷과 구현 화면을 겹쳐 비교하기 위한 측정·캡처 도구",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "^1.65.2",
+    "sharp": "^0.35.6"
+  }
+}

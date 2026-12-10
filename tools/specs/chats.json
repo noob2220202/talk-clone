@@ -1,0 +1,184 @@
+{
+  "captures": [
+    {
+      "name": "chats-top",
+      "ref": "reference/screenshots/chats.jpg",
+      "route": "chats",
+      "steps": [{ "scrollY": 0 }],
+      "flags": { "promoTooltip": false },
+      "masks": [
+        { "rect": [30, 479, 90, 90], "why": "1번 줄: 알림톡을 만들지 않아(COMMON 1.6) 같은 꼴의 일반 더미 방 — 로고 대신 공용 아바타" },
+        { "rect": [140, 480, 440, 70], "why": "1번 줄 제목·미리보기 1줄째: 일반 더미 방의 이름·문장(2줄째 말줄임은 가리지 않음)" },
+        { "rect": [140, 628, 440, 80], "why": "2번 줄(1:1) 제목·미리보기: 더미 이름·문장" },
+        { "rect": [30, 1016, 90, 90], "why": "5번 줄 프로필 사진 자리: 기본 아바타로 바꿈" },
+        { "rect": [140, 1015, 120, 42], "why": "5번 줄 제목: 더미 닉네임" },
+        { "rect": [30, 1264, 43, 43], "why": "7번 줄 4칸 묶음의 사진 칸: 기본 아바타로 바꿈" },
+        { "rect": [140, 1262, 320, 48], "why": "7번 줄 제목+멤버 수: 더미 모임 이름(폭이 달라 멤버 수 위치도 바뀜)" },
+        { "rect": [140, 1310, 440, 40], "why": "7번 줄 미리보기 1줄째: 더미 문장" },
+        { "rect": [140, 1420, 140, 45], "why": "8번 줄 제목: 더미 이름" }
+      ]
+    },
+    {
+      "name": "chats-scrolled",
+      "ref": "reference/video1/frames/t077.jpg",
+      "route": "chats",
+      "steps": [
+        { "eval": "(() => { const s = document.querySelector('[data-scroll-root]'); const row = document.querySelector('[data-testid=chats-row-kakaopay]'); if (!row) return; s.scrollTop += row.getBoundingClientRect().top + 16 - 121 })()" },
+        { "wait": 300 }
+      ],
+      "flags": { "seedState": "video" },
+      "masks": [
+        { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
+        { "rect": [350, 1392, 305, 80], "why": "하단 탭 위 쇼핑 말풍선(chrome 담당)" },
+        { "rect": [140, 858, 440, 80], "why": "하나머니 미리보기: 가린 이름을 더미로 바꿈" },
+        { "rect": [30, 966, 560, 90], "why": "1:1 줄: 사진·이름·문장 더미" },
+        { "rect": [30, 1091, 560, 130], "why": "1:1(판매자) 줄: 로고 사진·이름·문장 더미" },
+        { "rect": [30, 1379, 560, 90], "why": "1:1 줄: 사진·이름·문장 더미" }
+      ]
+    },
+    {
+      "name": "chats-unread",
+      "ref": "reference/video1/frames/t085.jpg",
+      "route": "chats?filter=unread",
+      "steps": [{ "scrollY": 0 }],
+      "flags": { "seedState": "video", "chatsAd": "c" },
+      "masks": [
+        { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
+        { "rect": [350, 1392, 305, 80], "why": "하단 탭 위 쇼핑 말풍선(chrome 담당)" },
+        { "rect": [30, 479, 90, 90], "why": "1번 줄: 알림톡 대신 일반 더미 방(COMMON 1.6) — 로고 대신 공용 아바타" },
+        { "rect": [140, 480, 440, 70], "why": "1번 줄 제목·미리보기 1줄째: 일반 더미 방의 이름·문장" },
+        { "rect": [140, 628, 440, 80], "why": "1:1 줄 제목·미리보기: 더미 이름·문장" },
+        { "rect": [30, 1016, 43, 43], "why": "여럿 방 4칸 묶음의 사진 칸: 기본 아바타로 바꿈" },
+        { "rect": [140, 1014, 320, 48], "why": "여럿 방 제목+멤버 수: 더미 모임 이름" },
+        { "rect": [140, 1058, 440, 40], "why": "여럿 방 미리보기: 더미 문장" },
+        { "rect": [30, 1166, 43, 43], "why": "팀채팅 방 4칸 묶음의 사진 칸: 기본 아바타로 바꿈" },
+        { "rect": [182, 1168, 280, 48], "why": "팀채팅 방 제목+멤버 수+알림 끔: 더미 이름이라 폭이 다름" },
+        { "rect": [140, 1212, 440, 40], "why": "팀채팅 방 미리보기: 더미 문장" }
+      ]
+    },
+    {
+      "name": "chats-unread-scrolled",
+      "ref": "reference/video1/frames/t083.jpg",
+      "route": "chats?filter=unread",
+      "steps": [
+        { "eval": "(() => { const s = document.querySelector('[data-scroll-root]'); const row = document.querySelector('[data-testid=chats-row-kakaopay]'); if (!row) return; s.scrollTop += row.getBoundingClientRect().top + 16 - 483 })()" },
+        { "wait": 300 }
+      ],
+      "flags": { "seedState": "video", "chatsAd": "c" },
+      "masks": [
+        { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
+        { "rect": [350, 1392, 305, 80], "why": "하단 탭 위 쇼핑 말풍선(chrome 담당)" },
+        { "rect": [30, 90, 43, 43], "why": "맨 위 팀채팅 방 4칸 묶음의 사진 칸: 기본 아바타로 바꿈" },
+        { "rect": [182, 92, 280, 48], "why": "맨 위 팀채팅 방 제목+멤버 수+알림 끔: 더미 이름이라 폭이 다름" },
+        { "rect": [140, 136, 440, 40], "why": "맨 위 팀채팅 방 미리보기: 더미 문장" },
+        { "rect": [140, 377, 440, 40], "why": "배달의민족 미리보기 1줄째: 받는 사람 이름 자리를 더미로 바꿈" },
+        { "rect": [140, 1100, 440, 80], "why": "하나머니 미리보기: 가린 이름을 더미로 바꿈" },
+        { "rect": [30, 1350, 560, 90], "why": "1:1 줄: 사진·이름·문장 더미" }
+      ]
+    },
+    {
+      "name": "chats-press-row",
+      "ref": "reference/video2/frames/t002.jpg",
+      "route": "chats",
+      "steps": [
+        { "eval": "(() => { const b = document.querySelector('[data-testid=chats-row-library] button'); if (!b) return; const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })) })()" },
+        { "wait": 400 }
+      ],
+      "flags": { "seedState": "video", "promoTooltip": false },
+      "masks": [
+        { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
+        { "rect": [30, 479, 90, 90], "why": "1번 줄(누른 줄): 알림톡 대신 일반 더미 방 — 로고 대신 공용 아바타" },
+        { "rect": [140, 480, 440, 70], "why": "1번 줄(누른 줄) 제목·미리보기 1줄째: 일반 더미 방의 이름·문장" },
+        { "rect": [140, 628, 440, 80], "why": "2번 줄(1:1) 제목·미리보기: 더미 이름·문장" },
+        { "rect": [30, 1016, 90, 90], "why": "5번 줄 프로필 사진 자리: 기본 아바타로 바꿈" },
+        { "rect": [140, 1015, 120, 42], "why": "5번 줄 제목: 더미 닉네임" },
+        { "rect": [30, 1264, 43, 43], "why": "7번 줄 4칸 묶음의 사진 칸: 기본 아바타로 바꿈" },
+        { "rect": [140, 1262, 320, 48], "why": "7번 줄 제목+멤버 수: 더미 모임 이름" },
+        { "rect": [140, 1310, 440, 40], "why": "7번 줄 미리보기 1줄째: 더미 문장" },
+        { "rect": [140, 1420, 140, 45], "why": "8번 줄 제목: 더미 이름" }
+      ]
+    },
+    {
+      "name": "chats-new",
+      "ref": "reference/video1/frames/t104.jpg",
+      "route": "chats/new",
+      "steps": [{ "wait": 600 }],
+      "flags": { "seedState": "video" },
+      "masks": [
+        { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
+        { "rect": [350, 1392, 305, 80], "why": "하단 탭 위 쇼핑 말풍선(chrome 담당, 어둠막 아래)" },
+        { "rect": [30, 545, 90, 24], "why": "어둠막 아래 1번 줄 아바타(일반 더미 방, 시트 밑으로 드러난 부분)" },
+        { "rect": [140, 628, 440, 80], "why": "어둠막 아래 1:1 줄 제목·미리보기: 더미" },
+        { "rect": [30, 1016, 90, 90], "why": "어둠막 아래 프로필 사진 자리" },
+        { "rect": [140, 1015, 120, 42], "why": "어둠막 아래 닉네임 더미" },
+        { "rect": [30, 1264, 43, 43], "why": "어둠막 아래 4칸 묶음 사진 칸" },
+        { "rect": [140, 1262, 320, 48], "why": "어둠막 아래 모임 이름 더미" },
+        { "rect": [140, 1310, 440, 40], "why": "어둠막 아래 미리보기 더미" },
+        { "rect": [140, 1420, 140, 45], "why": "어둠막 아래 이름 더미" }
+      ]
+    },
+    {
+      "name": "chats-settings",
+      "ref": "reference/video1/frames/t107.jpg",
+      "route": "chats",
+      "steps": [{ "click": "[data-testid=chats-settings]" }, { "wait": 400 }],
+      "flags": { "seedState": "video", "chatsAd": "a" },
+      "masks": [
+        { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
+        { "rect": [350, 1392, 305, 80], "why": "하단 탭 위 쇼핑 말풍선(chrome 담당)" },
+        { "rect": [30, 479, 90, 90], "why": "1번 줄: 알림톡 대신 일반 더미 방 — 로고 대신 공용 아바타" },
+        { "rect": [140, 480, 180, 16], "why": "1번 줄 제목 윗부분(팝오버 왼쪽): 일반 더미 방의 이름" },
+        { "rect": [140, 496, 440, 54], "why": "1번 줄 제목 아랫부분·미리보기 1줄째(팝오버 아래): 일반 더미 방의 이름·문장" },
+        { "rect": [140, 628, 440, 80], "why": "1:1 줄 제목·미리보기: 더미" },
+        { "rect": [30, 1016, 90, 90], "why": "프로필 사진 자리" },
+        { "rect": [140, 1015, 120, 42], "why": "닉네임 더미" },
+        { "rect": [30, 1264, 43, 43], "why": "4칸 묶음 사진 칸" },
+        { "rect": [140, 1262, 320, 48], "why": "모임 이름 더미" },
+        { "rect": [140, 1310, 440, 40], "why": "미리보기 더미" },
+        { "rect": [140, 1420, 140, 45], "why": "이름 더미" }
+      ]
+    },
+    {
+      "name": "chats-loading-title",
+      "ref": "reference/video1/frames/t068.jpg",
+      "route": "chats",
+      "steps": [{ "wait": 300 }],
+      "flags": { "seedState": "video", "chatsLoading": "title" },
+      "masks": [
+        { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
+        { "rect": [350, 1392, 305, 80], "why": "하단 탭 위 쇼핑 말풍선(chrome 담당)" }
+      ]
+    },
+    {
+      "name": "chats-loading-ad",
+      "ref": "reference/video1/frames/t072.jpg",
+      "route": "chats",
+      "steps": [{ "wait": 300 }],
+      "flags": { "seedState": "video", "chatsLoading": "ad" },
+      "masks": [
+        { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
+        { "rect": [350, 1392, 305, 80], "why": "하단 탭 위 쇼핑 말풍선(chrome 담당)" },
+        { "rect": [30, 479, 90, 90], "why": "1번 줄: 알림톡 대신 일반 더미 방 — 로고 대신 공용 아바타" },
+        { "rect": [140, 480, 440, 70], "why": "1번 줄 제목·미리보기 1줄째: 일반 더미 방의 이름·문장" },
+        { "rect": [140, 628, 440, 80], "why": "2번 줄(1:1) 제목·미리보기: 더미 이름·문장" },
+        { "rect": [30, 1016, 90, 90], "why": "5번 줄 프로필 사진 자리: 기본 아바타로 바꿈" },
+        { "rect": [140, 1015, 120, 42], "why": "5번 줄 제목: 더미 닉네임" },
+        { "rect": [30, 1264, 43, 43], "why": "7번 줄 4칸 묶음의 사진 칸: 기본 아바타로 바꿈" },
+        { "rect": [140, 1262, 320, 48], "why": "7번 줄 제목+멤버 수: 더미 모임 이름" },
+        { "rect": [140, 1310, 440, 40], "why": "7번 줄 미리보기 1줄째: 더미 문장" },
+        { "rect": [140, 1420, 140, 45], "why": "8번 줄 제목: 더미 이름" }
+      ]
+    },
+    {
+      "name": "chats-loading-unread",
+      "ref": "reference/video1/frames/t080.jpg",
+      "route": "chats?filter=unread",
+      "steps": [{ "wait": 300 }],
+      "flags": { "seedState": "video", "chatsLoading": "list" },
+      "masks": [
+        { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
+        { "rect": [350, 1392, 305, 80], "why": "하단 탭 위 쇼핑 말풍선(chrome 담당)" }
+      ]
+    }
+  ]
+}

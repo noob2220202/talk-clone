@@ -1,0 +1,170 @@
+[
+  {
+    "pkg": "room",
+    "file": "app/src/screens/room/edit/messageSheet.ts",
+    "location": "openMessageSheet (188줄~), loadMessage (175~182줄)",
+    "problem": "말풍선을 누르면 저장소에서 메시지를 읽은 뒤(loadMessage) 시트를 여는데, 읽는 동안 들어온 두 번째 누름을 막지 않는다. 시트 더미(useEditSheets.push)도 같은 시트를 거르지 않아 메시지 시트가 두 장 겹친다. 확인: 임시 playwright 스크립트(지움)로 예시 데이터의 일반 방에서 편집 모드를 켜고 말풍선([data-editable=tap])에 같은 태스크 안에서 click 을 두 번 → [data-testid=edit-sheet-message] 가 2개(페이지 오류 없음). 같은 꼴인 방 시트는 verify-chats 가 이 문제를 재현해 let loading 으로 막아 두었다(components/edit/sheets/roomSheet.ts 230~236줄) — 한쪽만 고쳐져 있다. 사람 손의 빠른 두 번 누름(수백 ms 간격)에서도 나는지는 재지 않았다.",
+    "suggestion": "openRoomSheet 와 같은 「읽는 중이면 버린다」 가드를 넣는다. 더 낫게는 components/edit 에 「읽고 나서 여는」 도우미(예: openAfterLoad(load, open), 읽는 중 요청은 버림)를 두고 방 시트·메시지 시트가 함께 써서 다음 비동기 시트도 저절로 막히게 한다. 두 번 불러도 push 가 한 번인지 vitest 로 확인한다.",
+    "severity": "버그"
+  },
+  {
+    "pkg": "data",
+    "file": "app/src/screens/friends/friendSheets.ts · app/src/screens/friend-add/friendAddSheets.ts · app/src/data/edit/people.ts",
+    "location": "friendSheets.ts 73~88 toFriendFields, friendAddSheets.ts 86~94 checkedPhoneFriend, data/actions.ts 55~59 findFriendByPhone",
+    "problem": "「한 번호에는 친구 하나만」 규칙이 친구 추가 시트에만 있다. friendAddSheets 의 checkedPhoneFriend 는 같은 번호의 다른 친구가 있으면 거절한다 — 까닭은 그 주석대로 findFriendByPhone 이 그 번호의 첫 친구만 돌려주기 때문. 그런데 친구 탭의 친구 시트·새 친구 시트(toFriendFields → updateFriend/addFriend)는 같은 번호를 그대로 저장하고, data 쓰기 함수(data/edit/people.ts)도 보지 않는다. 재현 단계: 편집 모드 친구 탭에서 친구 A 의 전화번호 칸에 친구 B 의 번호를 적고 저장 → 저장됨 → 연락처로 추가에서 그 번호로는 둘 중 하나만 나온다. 숫자만 남기기(replace)도 4곳(friendSheets.ts 84, friendAddSheets.ts 89·103, data/actions.ts 56)에 따로 있고, 이 규칙을 확인하는 테스트가 없다.",
+    "suggestion": "data 에 normalizePhone 을 두고(findFriendByPhone 도 쓰게), 같은 번호 거절을 addFriend·updateFriend 의 트랜잭션 안으로 옮긴다(오류 글은 지금 시트의 글 그대로). 두 시트는 그 오류를 보이기만 한다. data/edit.test.ts 에 「다른 친구와 같은 번호 → 거절, 자기 번호 그대로 저장 → 통과」를 더한다.",
+    "severity": "버그"
+  },
+  {
+    "pkg": "edit",
+    "file": "app/src/components/edit/fields/SimpleFields.tsx",
+    "location": "SelectField 59~67줄(role=radiogroup), editParts.tsx 84줄(EditChip 의 aria-pressed)",
+    "problem": "고르기 칸의 바깥 상자는 role=radiogroup 인데 안의 선택지는 aria-pressed 를 단 토글 단추(EditChip)다. WAI-ARIA 의 radiogroup 은 radio 역할(aria-checked) 자식을 담는 역할이라, 화면 읽기 프로그램은 라디오 그룹을 알리고 그 안에서 라디오를 찾지 못한다(자동 접근성 검사의 aria-required-children 규칙에 걸리는 꼴 — 돌려 보지는 않음). COMMON 6절 접근성. 방 종류·광고 카드 모양·메시지 종류 등 모든 select 필드가 이 부품을 쓴다.",
+    "suggestion": "선택지 단추에 role=radio 와 aria-checked={selected} 를 주고 aria-pressed 는 뺀다(바깥 radiogroup 은 그대로). 또는 바깥을 role=group 으로 바꿔 지금의 토글 단추 뜻에 맞춘다. EditChip 이 역할을 받는 길(예: radio 속성)을 두면 aria-pressed 가 맞는 다른 칩은 그대로 둔다.",
+    "severity": "버그"
+  },
+  {
+    "pkg": "edit",
+    "file": "app/src/components/edit/PersonPicker.tsx · app/src/screens/room/edit/roomPeople.ts · app/src/components/edit/sheets/roomSheet.ts",
+    "location": "PersonPicker.tsx 34~58(FALLBACK_AVATAR·friendRef·useRoomPeople), roomPeople.ts 16·26~50(FALLBACK_AVATAR·friendRef·roomPeopleOf), roomSheet.ts 124(friendRef)",
+    "problem": "「이 방 사람」 계산(1:1 상대 → 참여자 → 글 쓴 사람, 친구면 지금 이름·그림)이 PersonPicker 의 useRoomPeople 과 room 의 roomPeopleOf 에 거의 한 줄씩 같게 두 벌 있다. roomPeople.ts 머리 주석이 「두 곳이 같은 차례여야 한다(칩과 사람 고르기에서 순서가 다르면 헷갈림)」고 적었는데, 그것을 코드가 아니라 주석으로 지키고 있다. 이미 조금 갈라졌다: roomPeopleOf 는 id 'system' 을 거르고(39줄) useRoomPeople 은 거르지 않는다. friendRef 는 세 곳, 대비 그림 FALLBACK_AVATAR 는 두 곳에 있다.",
+    "suggestion": "순수 함수 roomPeopleOf·friendRef·meRef 를 components/edit(예: people.ts)로 옮기고 PersonPicker 의 useRoomPeople 은 useMemo 안에서 그것을 부르기만 한다. room 은 components/edit 에서 가져온다(공용 → 화면 방향). roomPeople.test.ts 는 옮긴 함수를 그대로 확인한다.",
+    "severity": "품질"
+  },
+  {
+    "pkg": "edit",
+    "file": "app/src/components/edit/sheets/roomSheet.ts · app/src/screens/room/edit/messageSheet.ts",
+    "location": "roomSheet.ts 6줄(import db)·185~191 findDirectRoom·221~229 loadRoom, messageSheet.ts 6줄·175~182 loadMessage",
+    "problem": "화면·부품 가운데 @/data/db 를 직접 가져오는 곳은 이 두 편집 시트뿐이다(나머지는 @/data 의 훅·함수만 쓴다). 특히 findDirectRoom 은 data/actions.ts 44줄 openDirectRoom 의 찾기(friendId 색인 → kind 가 direct 인 첫 방)를 그대로 복사했다. 「친구마다 1:1 방은 하나」 규칙이 data 와 편집 시트 두 곳에 나뉘어, 한쪽 찾기 조건이 바뀌면 친구 시트의 1:1 채팅과 새 방 시트가 서로 다른 방을 가리킨다(그 걱정은 createOrFindRoom 머리 주석에 적혀 있다).",
+    "suggestion": "data 에 findDirectRoom(friendId) 을 내보내 openDirectRoom 과 createOrFindRoom 이 함께 쓰게 하고, 시트를 여는 순간의 읽기(loadRoom·loadMessage)도 data 의 읽기 함수로 옮겨 편집 시트가 @/data/db 를 모르게 한다.",
+    "severity": "품질"
+  },
+  {
+    "pkg": "data",
+    "file": "app/src/data/content.ts",
+    "location": "52~71줄(fitsDefaults·readContent·useContent). 쓰는 곳 예: screens/feed/FeedBanner.tsx 21·screens/feed/adSheets.ts 60, screens/chats/ChatList.tsx 60·screens/chats/adSheets.ts 137",
+    "problem": "readContent/useContent<T> 는 저장 값이 기본값과 typeof·배열 여부만 같으면 stored as T 로 돌려준다 — 형 인자가 검사 없는 단언이다. 그래서 묶음마다 화면(useContent)과 시트(readContent)가 「키·기본값·정리 함수」 세 짝을 따로 다시 적는다(예: ChatList.tsx 60 과 chats/adSheets.ts 137 이 같은 키·기본값을 각각 넘김). 짝 하나를 빠뜨려도 타입 검사가 못 잡는다: 소식 배너는 화면·시트 모두 정리 함수 없이 쓴다(가져온 백업의 feed.banner 가 아무 객체면 src·label 이 문자열이 아닌 채 그려진다). 검색 묶음만 useSearchContent.ts 에서 짝을 한 번에 묶었다.",
+    "suggestion": "data/content.ts 에 defineContent(key, defaults, sanitize) → { use(), read() } 같은 도우미를 두어 정리 함수를 빠뜨릴 수 없게 하고(T 는 sanitize 의 반환형에서), 묶음들이 search 처럼 한 곳에서 정의한 것을 화면·시트가 함께 쓴다. 소식 배너에도 정리 함수를 더한다.",
+    "severity": "품질"
+  },
+  {
+    "pkg": "room",
+    "file": "app/src/screens/room/edit/RoomEditRow.tsx",
+    "location": "40~49줄(cycle·current 계산과 onSender 효과), GeneralRoom.tsx 50·75·96줄",
+    "problem": "칩에 보이는 사람(current — 친구의 지금 이름·그림)을 자식(RoomEditRow)이 계산하고, 그 값을 효과(useEffect)로 부모(GeneralRoom)의 sender 상태에 되써 넣는다(보낼 때 쓰는 이름·그림을 칩과 맞추려고). 부모 상태를 자식이 효과로 맞추는 꼴이라 한 번 더 그려지고, 그 사이에는 칩과 보내기 값이 다르며, 데이터가 양쪽으로 흐른다(React 문서 You Might Not Need an Effect 의 상태 맞추기). 그림이 같은지는 JSON.stringify 로 견주는데, 같은 계산이 AvatarChooser.tsx 46(sameSpec)·data/edit/shared.ts 42(sameValue)에도 따로 있다.",
+    "suggestion": "GeneralRoom 은 고른 사람의 id(와 새로 만든 사람)만 상태로 들고, cycle·current 계산은 useRoomSender(room, messages, picked) 같은 훅 하나에서 해서 칩(RoomEditRow)과 보내기(sendTextAs 등)에 같은 current 를 내려 준다. 그러면 효과와 JSON 비교가 없어진다. 그림 비교가 남으면 data/avatar.ts 의 sameAvatar 하나로 모은다.",
+    "severity": "품질"
+  },
+  {
+    "pkg": "edit",
+    "file": "app/src/components/edit/editSheets.ts (모을 자리)",
+    "location": "resetTo: screens/chats/adSheets.ts 131, screens/feed/adSheets.ts 54, screens/friend-add/friendAddSheets.ts 27, screens/friends/contentSheets.ts 37(+41 RESET), screens/search/initialSheets.ts 23(내보내 resultSheets 가 씀). 변형: components/edit/editMenuActions.ts 78~86",
+    "problem": "화면 내용 시트의 「기본값으로」 동작(resetContent(key) 실패 시 알림 「기본값으로 되돌리지 못했습니다」)이 다섯 묶음에 한 글자도 다르지 않게 복사돼 있고, 단추 꼴 { label: '기본값으로', onPress } 도 열 곳에 다시 적힌다. 편집 메뉴의 탭 배지 시트만 성공 알림과 실패 글이 달라, 같은 단추가 시트마다 다르게 반응한다.",
+    "suggestion": "components/edit 에 resetContentAction(key) — 시트 동작 하나({ label, onPress })를 돌려주는 함수 — 를 두고(성공·실패 알림도 한 가지로 정해) 모든 시트가 actions 에 그것을 넣는다. 묶음마다의 resetTo 다섯 개와 friends 의 RESET 은 지운다.",
+    "severity": "품질"
+  },
+  {
+    "pkg": "edit",
+    "file": "app/src/components/edit/editTheme.ts (모을 자리)",
+    "location": "editMenuActions.ts 26 BADGE_MAX, sheets/roomSheet.ts 36 ROOM_NUMBER_MAX, screens/chats/adSheets.ts 88(숫자 그대로), screens/chats/content.ts 105 COUNT_MAX, screens/feed/postSheet.ts 29 MAX_POST_COUNT, screens/friends/contentSheets.ts 142(숫자 그대로)",
+    "problem": "편집 숫자 칸의 위 끝 99999 가 여섯 곳에 따로 있다. 주석끼리 「탭 배지 시트·게시물 시트와 같은 99999」(roomSheet.ts 35), 「방 시트·탭 배지 시트와 같은 99999」(chats/content.ts 104)처럼 서로를 가리켜 하나의 정한 값임을 밝히는데 값은 복사본이다. COMMON 6절 「여러 화면이 함께 쓰는 값은 공용 구역의 것만 쓴다」와 다르다.",
+    "suggestion": "components/edit/editTheme.ts(또는 editTypes.ts)에 EDIT_COUNT_MAX = 99_999 를 한 번 두고(까닭 주석 한 줄) 여섯 곳이 그것을 쓴다. chats/content.ts 의 정리 함수도 같은 상수로 자른다.",
+    "severity": "기준과 다름"
+  },
+  {
+    "pkg": "data",
+    "file": "app/src/data/avatar.ts (모을 자리)",
+    "location": "data/edit/rooms.ts 11, screens/friends/friendSheets.ts 33, screens/friend-add/friendAddSheets.ts 80, components/edit/PersonPicker.tsx 34·226, screens/room/edit/roomPeople.ts 16, screens/search/metrics.ts 49",
+    "problem": "「그림 없이 만든 사람·방의 기본 그림 = 파랑 기본 그림」은 docs/api/data.md E10 이 정한 값 하나인데, 제품 코드 일곱 곳에 { kind: 'default', tone: 'blue' } 가 따로 있다(friend-add 주석은 E10 을 근거로 들면서 자기 상수를 만든다). 한 곳만 바꾸면 새 친구·새 방·사람 고르기의 기본 그림이 서로 달라진다. COMMON 6절 같은 값 모으기와 다르다.",
+    "suggestion": "data/avatar.ts 에 DEFAULT_AVATAR 를 내보내고(E10 근거 주석) 일곱 곳이 그것을 쓴다. 검색 결과의 DEFAULT_FACE 가 다른 근거(기준 화면에서 잰 값 등)라면 그것만 남기고 까닭을 적는다.",
+    "severity": "기준과 다름"
+  },
+  {
+    "pkg": "data",
+    "file": "app/src/data/types.ts (모을 자리)",
+    "location": "data/edit/messages.ts 13, data/readCount.ts 16, screens/room/edit/roomPeople.ts 19",
+    "problem": "안내 문구의 보낸 사람 id 'system' 이 세 곳에 따로 정의돼 있다(roomPeople.ts 주석은 「데이터와 같은 값(data/edit/messages.ts)」이라고 복사임을 밝힌다). 하나가 바뀌면 안내 문구가 보낸 사람 정리·읽음 숫자·사람 고르기에서 서로 다르게 취급된다.",
+    "suggestion": "data/types.ts 의 ME_ID(8줄) 옆에 SYSTEM_SENDER_ID = 'system' 을 내보내고 세 곳이 가져온다.",
+    "severity": "기준과 다름"
+  },
+  {
+    "pkg": "data",
+    "file": "app/src/data/hooks.ts · app/src/data/seeding.ts",
+    "location": "hooks.ts 25~28 useFriendsByAdded, seeding.ts 62~65 resetData(+46줄 주석)",
+    "problem": "두 내보내기를 쓰는 곳이 없다(제품 코드·테스트·도구 검색). useFriendsByAdded 주석은 정렬 칩 「친구추가순」용이라 하지만 그 훅을 쓰는 곳은 없다. resetData 는 loadSampleData(data/account.ts — seedIfNeeded 를 force 로 부름)와 같은 일을 하는 두 번째 이름이다. docs/api/data.md 26·128·158·237줄은 둘을 쓸 수 있는 것처럼 적고 있다. COMMON 6절 「쓰지 않는 코드」 금지.",
+    "suggestion": "둘을 지우고 seeding.ts 46줄 주석과 data.md 의 네 줄을 고친다(개발용 다시 심기는 ?reseed 또는 편집 메뉴의 예시 데이터 불러오기(loadSampleData)로 안내).",
+    "severity": "위반"
+  },
+  {
+    "pkg": "chrome",
+    "file": "app/src/components/chrome/tabBadgeValues.ts · app/src/components/edit/editMenuActions.ts",
+    "location": "tabBadgeValues.ts 3줄(import), editMenuActions.ts 20~23줄(TAB_BADGES_KEY·TabBadgeContent·TAB_BADGES_DEFAULT)",
+    "problem": "다른 화면 내용은 모두 그 묶음의 content.ts 가 키·형·기본값을 갖고 편집 시트가 그것을 가져가는데(예: screens/chats/content.ts → chats/adSheets.ts), 탭 배지만 반대로 편집 메뉴 동작 파일이 키·형·기본값을 갖고 하단 탭(chrome)이 그것을 가져온다. 그래서 늘 그려지는 하단 탭의 가져오기 길에 백업·예시 데이터·모두 지우기 같은 편집 메뉴 동작 모듈이 들어오고, chrome 과 edit 이 서로를 가져온다(editMenuActions 는 chrome/tabBadges·chrome/content 를 가져옴).",
+    "suggestion": "TAB_BADGES_KEY·TabBadgeContent·TAB_BADGES_DEFAULT 를 components/chrome/content.ts(TAB_BADGE_CONTENT 옆)로 옮기고 editMenuActions 가 거기서 가져오게 한다. docs/api/edit.md 328줄·chrome.md 160줄의 위치 설명도 함께 고친다.",
+    "severity": "품질"
+  },
+  {
+    "pkg": "data",
+    "file": "app/src/lib (새 도우미 자리)",
+    "location": "components/edit/formValue.ts 16~18 isDict, components/edit/guards.ts 10 isObject, data/backup.ts 97~99 isRecord, screens/chats/content.ts 108, screens/friend-add/content.ts 56, screens/friends/content.ts 106 record, screens/search/contentGuards.ts 16 isObject",
+    "problem": "「null 이 아닌 일반 객체인가」 판별이 일곱 곳에 이름만 바꿔(isDict·isObject·isRecord·record) 따로 있다. 같은 편집 묶음 안에서도 formValue.ts 와 guards.ts 가 같은 함수를 둘 갖는다. 몇 곳은 배열을 빼고 몇 곳(friend-add 56·friends 106)은 빼지 않아, 같은 일을 하는 듯한 함수의 뜻이 미묘하게 다르다.",
+    "suggestion": "lib(작은 순수 함수 자리)에 isRecord(v): v is Record<string, unknown>(배열 제외) 하나를 두고 모두 그것을 쓴다. 배열도 받아야 하는 곳이 있으면 까닭을 적고 다른 이름으로 둔다.",
+    "severity": "품질"
+  },
+  {
+    "pkg": "edit",
+    "file": "app/src/components/edit/formValue.ts",
+    "location": "125~156줄(pad2·toDateInput·toTimeInput·fromDateTimeInputs·backupFileName), ClockSheet.tsx 21·fields/DateTimeField.tsx 19(MINUTE)",
+    "problem": "머리 주석은 「편집 시트의 값 다루기(key 규칙)」인데 파일 끝에 날짜·시각 입력 변환과 백업 파일 이름 만들기(backupFileName — 편집 메뉴의 백업 내보내기만 씀)가 붙어 있다(COMMON 6절 「한 파일은 한 가지 일」). pad2 는 lib/time.ts 23줄과 같은 함수의 복사본이고, 1분(60_000) 상수 MINUTE 도 ClockSheet.tsx·DateTimeField.tsx 에 따로 있다(timeText.ts 는 숫자 그대로).",
+    "suggestion": "날짜·시각 변환과 pad2·MINUTE 은 lib/time.ts 에서 내보내 함께 쓰고, backupFileName 은 data/backup.ts(exportBackup 옆)로 옮긴다. formValue.ts 에는 머리 주석이 말하는 getAt/setAt 과 목록·숫자 다루기만 남긴다.",
+    "severity": "품질"
+  },
+  {
+    "pkg": "data",
+    "file": "app/src/data/hooks.ts · app/src/data/bootstrap.ts",
+    "location": "hooks.ts 78~86 useUnreadTotal, bootstrap.ts 129~133 prepareData",
+    "problem": "채팅 배지 자동 값 「모든 방 unreadCount 의 합」을 두 곳이 따로 센다. 첫 그림 값(prepareData 의 스냅숏)과 그 뒤의 실시간 값(useUnreadTotal)은 같은 규칙이어야 첫 화면에서 숫자가 바뀌지 않는데(chrome/tabBadges.ts 머리 주석의 까닭), 규칙이 바뀌면 한쪽만 고쳐질 수 있다.",
+    "suggestion": "data 에 sumUnread(): Promise<number> 하나를 두고 useLiveQuery(sumUnread, []) 와 prepareData 가 함께 부른다.",
+    "severity": "품질"
+  },
+  {
+    "pkg": "edit",
+    "file": "app/src/components/edit/editParts.tsx",
+    "location": "editParts.tsx 14·15·108, EditForm.tsx 199, EditMenu.tsx 103",
+    "problem": "편집 부품의 본문 글자색 '#191919' 가 다섯 곳에 글자로 박혀 있다. 같은 색이 app/src/index.css 24줄에 --color-ink(text-ink)로 있고, 같은 폴더의 EditChip(editParts.tsx 86)은 이미 text-ink 를 쓴다. editTheme.ts 머리 주석은 「여러 편집 부품이 같은 값을 쓰도록 여기 모았다」고 하지만 이 색은 빠져 있다(COMMON 6절 같은 값 모으기).",
+    "suggestion": "클래스로 쓸 수 있는 곳은 text-ink, style 로 줘야 하는 곳은 var(--color-ink)(또는 editTheme 의 상수 하나)로 바꾼다.",
+    "severity": "기준과 다름"
+  },
+  {
+    "pkg": "edit",
+    "file": "app/src/components/edit/PersonPicker.tsx",
+    "location": "NewPersonForm 224~257줄(230~232·244~246 이름표, 226 기본 그림)",
+    "problem": "새 사람 만들기 칸의 이름표가 FieldBlock(editParts.tsx 44~)의 마크업(바깥 여백·이름표 글자 꼴·EDIT_SUB 색)을 손으로 두 번 복사했다. 기본 그림도 같은 파일 34줄 FALLBACK_AVATAR 대신 다시 글자로 적었다. 이름표 「프로필 그림」은 친구·내 프로필 시트의 같은 칸 「프로필 사진」과 말이 다르다.",
+    "suggestion": "두 칸을 FieldBlock(label 이름·프로필 사진)으로 바꾸고 useState(FALLBACK_AVATAR) 로 쓴다(FALLBACK_AVATAR 는 위 기본 그림 정리와 함께 공용 값으로).",
+    "severity": "품질"
+  },
+  {
+    "pkg": "chats",
+    "file": "app/src/screens/chats/adSheets.ts",
+    "location": "20줄 import { EMOTICONS } from '@/screens/room/emoticons', 121~123 emoticonNames",
+    "problem": "채팅 묶음이 채팅방 묶음의 모듈을 가져온다(묶음 사이 가져오기는 이것과 ARCHITECTURE 라우트 표에 적힌 friends → feed/FeedPanel 두 곳뿐). docs/EDITING.md 9절(390줄)에 예외로 기록돼 있지만, 이모티콘 이름은 메시지 데이터(Message.emoticon)의 값이라 room 의 그림 표에 매달릴 까닭이 없다. room 의 메시지 시트(EMOTICON_OPTIONS)도 같은 이름 목록이 필요하다.",
+    "suggestion": "이모티콘 이름 목록을 data(예: data/emoticons.ts)로 옮기고, room/emoticons.ts 는 이름 → 그림 표만 갖게 한다. chats 시트·room 시트는 data 의 이름 목록을 쓴다. 그러면 EDITING 9절의 예외 기록을 지울 수 있다.",
+    "severity": "기준과 다름"
+  },
+  {
+    "pkg": "edit",
+    "file": "app/src/components/edit/EditScenes.tsx · app/src/components/edit/editGallery.ts",
+    "location": "EditScenes.tsx 16줄 머리 주석, 두 파일 전체(281줄 + 43줄)",
+    "problem": "개발용 갤러리 장면이 제품 부품 폴더 components/edit 에 있다. 쓰는 곳은 dev/Gallery.tsx 뿐이고, 다른 갤러리 장면은 src/dev/galleryUiScenes.tsx 에 있다. 머리 주석은 「갤러리가 editScenes.ts 의 목록을 그대로 더한다」인데 그런 파일은 없고 목록은 editGallery.ts 의 EDIT_SCENES 다(주석과 코드가 다름).",
+    "suggestion": "두 파일을 src/dev/ 로 옮기고(예: dev/galleryEditScenes.tsx) 주석의 파일 이름을 고친다. components/edit 에는 제품 코드만 남아 편집 묶음의 구조를 읽기 쉬워진다.",
+    "severity": "품질"
+  },
+  {
+    "pkg": "edit",
+    "file": "app/src/components/edit/editTypes.ts",
+    "location": "40줄 export type FieldKind",
+    "problem": "내보내지만 쓰는 곳이 없다(프로젝트 전체 검색, 테스트 포함). COMMON 6절 「쓰지 않는 코드」 금지.",
+    "suggestion": "지운다(필요해지면 Field['kind'] 를 바로 쓴다).",
+    "severity": "위반"
+  }
+]

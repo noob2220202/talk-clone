@@ -1,0 +1,228 @@
+{
+  "captures": [
+    {
+      "name": "friend-add-sheet",
+      "ref": "reference/screenshots/friend-add-qr.jpg",
+      "route": "friends/add",
+      "flags": { "promoTooltip": false },
+      "steps": [{ "wait": 600 }],
+      "masks": [
+        { "rect": [205, 645, 110, 75], "why": "QR 카드 이름·아이디: 더미(홍길동, gildong)라 글자가 다름" },
+        { "rect": [222, 741, 276, 276], "why": "QR 무늬: 개인정보라 더미 주소로 새로 그림" },
+        { "rect": [0, 540, 180, 165], "why": "아래 친구 탭의 업데이트 프로필 사진·이름(friends 더미)" },
+        { "rect": [540, 540, 180, 165], "why": "아래 친구 탭의 업데이트 프로필 사진·이름(friends 더미)" },
+        { "rect": [180, 540, 360, 75], "why": "아래 친구 탭의 업데이트 프로필 사진(friends 더미), 카드 위쪽" },
+        { "rect": [20, 815, 160, 245], "why": "아래 친구 탭의 생일인 친구 프로필 사진·이름(friends 더미), 카드 왼쪽" },
+        { "rect": [20, 1058, 280, 415], "why": "아래 친구 탭의 생일인 친구 프로필 사진·이름(friends 더미), 카드 아래" },
+        { "rect": [440, 325, 250, 123], "why": "아래 친구 탭의 움직이는 배너 그림·PLAY: 기준 스크린샷과 다른 장면(diff 빨강 x 456..643 · y 325..438)" }
+      ]
+    },
+    {
+      "name": "friend-add-sheet-press-contact",
+      "ref": "reference/video1/frames/t039.jpg",
+      "route": "friends/add",
+      "flags": { "seedState": "video" },
+      "steps": [
+        { "wait": 600 },
+        { "eval": "(() => { const b = document.querySelector('[data-testid=friend-add-contact]'); const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + 50, pointerId: 1, isPrimary: true })) })()" },
+        { "wait": 100 }
+      ],
+      "masks": [
+        { "rect": [205, 645, 110, 75], "why": "QR 카드 이름·아이디: 더미(홍길동, gildong)라 글자가 다름" },
+        { "rect": [222, 741, 276, 276], "why": "QR 무늬: 개인정보라 더미 주소로 새로 그림" },
+        { "rect": [0, 540, 180, 165], "why": "아래 친구 탭의 업데이트 프로필 사진·이름(friends 더미)" },
+        { "rect": [540, 540, 180, 165], "why": "아래 친구 탭의 업데이트 프로필 사진·이름(friends 더미)" },
+        { "rect": [180, 540, 360, 75], "why": "아래 친구 탭의 업데이트 프로필 사진(friends 더미), 카드 위쪽" },
+        { "rect": [20, 815, 160, 245], "why": "아래 친구 탭의 생일인 친구 프로필 사진·이름(friends 더미), 카드 왼쪽" },
+        { "rect": [20, 1058, 280, 415], "why": "아래 친구 탭의 생일인 친구 프로필 사진·이름(friends 더미), 카드 아래" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-qr",
+      "ref": "reference/video1/frames/t031.jpg",
+      "route": "add-friend/qr",
+      "steps": [{ "wait": 600 }],
+      "masks": [
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-qr-pending",
+      "ref": "reference/video1/frames/t030.jpg",
+      "route": "add-friend/qr",
+      "flags": { "qrFlashPending": true },
+      "steps": [{ "wait": 600 }],
+      "masks": [
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-contact-empty",
+      "ref": "reference/video1/frames/t035.jpg",
+      "route": "add-friend/contact",
+      "steps": [{ "wait": 300 }],
+      "masks": [
+        { "rect": [26, 305, 12, 48], "why": "전화번호 칸 커서: 깜빡여서 찍을 때마다 다름" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-contact-keyboard",
+      "ref": "reference/video1/frames/t040.jpg",
+      "route": "add-friend/contact",
+      "insets": { "top": 48, "bottom": 0, "keyboard": 672 },
+      "steps": [{ "wait": 300 }],
+      "masks": [
+        { "rect": [26, 305, 12, 48], "why": "전화번호 칸 커서: 깜빡여서 찍을 때마다 다름" },
+        { "rect": [0, 928, 720, 672], "why": "시스템 숫자 키보드(앱이 그리지 않음)" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-contact-phone",
+      "ref": "reference/video1/frames/t042.jpg",
+      "route": "add-friend/contact",
+      "insets": { "top": 48, "bottom": 0, "keyboard": 672 },
+      "steps": [
+        { "type": "[data-testid=friend-add-phone]=>01000000001" },
+        { "wait": 300 }
+      ],
+      "masks": [
+        { "rect": [26, 305, 230, 48], "why": "전화번호 숫자(더미)와 커서" },
+        { "rect": [0, 928, 720, 672], "why": "시스템 숫자 키보드(앱이 그리지 않음)" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-contact-active",
+      "ref": "reference/video1/frames/t043.jpg",
+      "route": "add-friend/contact",
+      "insets": { "top": 48, "bottom": 0, "keyboard": 672 },
+      "steps": [
+        { "type": "[data-testid=friend-add-phone]=>01000000001" },
+        { "type": "[data-testid=friend-add-name]=>하" },
+        { "wait": 300 }
+      ],
+      "masks": [
+        { "rect": [26, 305, 230, 48], "why": "전화번호 숫자(더미)" },
+        { "rect": [26, 408, 60, 52], "why": "이름 글자(더미 '하', 기준은 조합 중 글자)와 커서" },
+        { "rect": [0, 928, 720, 672], "why": "시스템 한글 키보드(앱이 그리지 않음)" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-contact-registered-purple",
+      "ref": "reference/video1/frames/t046.jpg",
+      "route": "add-friend/contact",
+      "steps": [
+        { "type": "[data-testid=friend-add-phone]=>01000000001" },
+        { "type": "[data-testid=friend-add-name]=>하" },
+        { "click": "[data-testid=friend-add-confirm]" },
+        { "wait": 500 }
+      ],
+      "masks": [
+        { "rect": [26, 305, 230, 48], "why": "전화번호 숫자(더미)" },
+        { "rect": [26, 408, 60, 52], "why": "이름 글자(더미)" },
+        { "rect": [280, 758, 160, 40], "why": "결과 카드의 친구 이름(데이터의 더미 이름)" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-contact-registered",
+      "ref": "reference/video1/frames/t066.jpg",
+      "route": "add-friend/contact",
+      "steps": [
+        { "type": "[data-testid=friend-add-phone]=>01000000002" },
+        { "type": "[data-testid=friend-add-name]=>하" },
+        { "click": "[data-testid=friend-add-confirm]" },
+        { "wait": 500 }
+      ],
+      "masks": [
+        { "rect": [26, 305, 230, 48], "why": "전화번호 숫자(더미)" },
+        { "rect": [26, 408, 60, 52], "why": "이름 글자(더미)" },
+        { "rect": [280, 758, 160, 40], "why": "결과 카드의 친구 이름(데이터의 더미 이름 = 빈 방 상대)" },
+        { "rect": [0, 1572, 720, 28], "why": "시스템 제스처 영역(앱이 그리지 않음). t066 만 맨 아래 4줄이 어둡다(영상 가장자리)" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-contact-registered-press",
+      "ref": "video1@68.05",
+      "route": "add-friend/contact",
+      "steps": [
+        { "type": "[data-testid=friend-add-phone]=>01000000002" },
+        { "type": "[data-testid=friend-add-name]=>하" },
+        { "click": "[data-testid=friend-add-confirm]" },
+        { "wait": 500 },
+        { "eval": "(() => { const b = document.querySelector('[data-testid=friend-add-chat]'); if (!b) return; const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: 1, isPrimary: true })) })()" },
+        { "wait": 120 }
+      ],
+      "masks": [
+        { "rect": [26, 305, 230, 48], "why": "전화번호 숫자(더미)" },
+        { "rect": [26, 408, 60, 52], "why": "이름 글자(더미)" },
+        { "rect": [280, 758, 160, 40], "why": "결과 카드의 친구 이름(데이터의 더미 이름 = 빈 방 상대)" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-contact-error",
+      "ref": "reference/video1/frames/t054.jpg",
+      "route": "add-friend/contact",
+      "insets": { "top": 48, "bottom": 0, "keyboard": 672 },
+      "steps": [
+        { "type": "[data-testid=friend-add-phone]=>01000000009" },
+        { "type": "[data-testid=friend-add-name]=>하" },
+        { "click": "[data-testid=friend-add-confirm]" },
+        { "wait": 500 }
+      ],
+      "masks": [
+        { "rect": [26, 305, 230, 48], "why": "전화번호 숫자(더미)" },
+        { "rect": [26, 408, 60, 52], "why": "이름 글자(더미)와 커서" },
+        { "rect": [0, 928, 720, 672], "why": "시스템 한글 키보드(앱이 그리지 않음)" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-contact-error-phone",
+      "ref": "reference/video1/frames/t057.jpg",
+      "route": "add-friend/contact",
+      "insets": { "top": 48, "bottom": 0, "keyboard": 672 },
+      "steps": [
+        { "type": "[data-testid=friend-add-phone]=>01000000009" },
+        { "type": "[data-testid=friend-add-name]=>하" },
+        { "click": "[data-testid=friend-add-confirm]" },
+        { "wait": 300 },
+        { "click": "[data-testid=friend-add-phone]" },
+        { "type": "[data-testid=friend-add-phone]=>010" },
+        { "wait": 300 }
+      ],
+      "masks": [
+        { "rect": [79, 305, 10, 48], "why": "전화번호 칸 커서(기준 x 81..84): 깜빡여서 찍을 때마다 다름. 글자 '010' 은 기준과 같은 값(번호 앞자리)이라 가리지 않음" },
+        { "rect": [26, 408, 60, 52], "why": "이름 글자(더미 '하')" },
+        { "rect": [0, 928, 720, 672], "why": "시스템 숫자 키보드(앱이 그리지 않음)" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    },
+    {
+      "name": "friend-add-contact-error-name-empty",
+      "ref": "reference/video1/frames/t065.jpg",
+      "route": "add-friend/contact",
+      "insets": { "top": 48, "bottom": 0, "keyboard": 672 },
+      "steps": [
+        { "type": "[data-testid=friend-add-phone]=>01000000009" },
+        { "type": "[data-testid=friend-add-name]=>하" },
+        { "click": "[data-testid=friend-add-confirm]" },
+        { "wait": 300 },
+        { "type": "[data-testid=friend-add-name]=>" },
+        { "wait": 300 }
+      ],
+      "masks": [
+        { "rect": [26, 305, 230, 48], "why": "전화번호 숫자(더미)" },
+        { "rect": [26, 408, 12, 52], "why": "이름 칸 커서: 깜빡여서 찍을 때마다 다름" },
+        { "rect": [0, 928, 720, 672], "why": "시스템 한글 키보드(앱이 그리지 않음)" },
+        { "rect": [0, 195, 14, 235], "why": "영상의 시스템 가장자리 손잡이(앱이 아님)" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+import type { ComponentType, ReactNode, SVGProps } from 'react'
+import { NavLink } from 'react-router'
+import { CountBadge } from '@/components/chrome/CountBadge'
+import { TAB_BAR_H } from '@/components/chrome/metrics'
+import { useFriendsView } from '@/components/chrome/friendsView'
+import { useTabBadgeValues } from '@/components/chrome/tabBadgeValues'
+import { type TabKey, useBottomTabPress } from '@/components/chrome/tabNavigation'
+import { TabChatsIcon, TabFriendsIcon, TabMoreIcon, TabNowIcon, TabShopIcon } from '@/components/icons/TabIcons'
+import { u } from '@/lib/u'
+
+/*
+ * 하단 탭(친구·채팅·지금·쇼핑·더보기). 글자 없이 아이콘만 있다.
+ *
+ * 잰 값(friends/chats/now/more-top-page1.jpg, 넷 모두 같다):
+ *   - 위 가장자리 y 1467, 위 경계선 없음, 바탕 #ffffff(불투명).
+ *   - 아이콘 가운데 x 79.2 / 219.6 / 360 / 500.4 / 640.8 → 간격 140.4 = (720 − 9 − 9) / 5.
+ *     그래서 좌우 여백 9 + 같은 폭 5칸으로 나눈다. 아이콘 세로 가운데 y 1519.5 = 내용 높이(105)의 가운데.
+ *   - 선택: --color-tab-on(#2f363e), 비선택: --color-tab-off(#b8bcbf). 모양은 같다.
+ *   - 배지 윗변 y 1489(내용 위에서 22). 왼쪽 변: 채팅 229.5(아이콘 가운데 +10), 지금 367.8(+8).
+ *   - 더보기 빨간 점: 가운데 (675, 1493), 지름 9 → 아이콘 가운데에서 +34.2, 위에서 21.5.
+ * 배지 값은 tabBadgeValues.ts(편집 메뉴 "탭 배지"에서 바꾼 값, 채팅은 기본이 안 읽은 수 합계).
+ * 숫자가 999 를 넘으면 "999+"(CountBadge 기본값. 카카오 고객센터: 채팅 목록 배지는 999+ 까지 — CountBadge 주석).
+ *
+ * 누르면: 친구 → 친구 탭(마지막에 본 보기, friendsView.ts), 채팅 → 채팅 탭. 기록을 쌓는 방법은 tabNavigation.ts
+ *   (안드로이드 탐색 원칙: 채팅 탭에서 뒤로 = 친구 탭, 친구 탭에서 뒤로 = 앱 밖).
+ * 지금·쇼핑·더보기 탭의 화면은 만들지 않는다(사용자 결정 2026-12-09).
+ * 진짜 카톡과 같은 모양을 지키려고 아이콘과 배지는 그대로 두고, 눌러도 아무 일이 없게 한다.
+ */
+type TabDef = {
+  /** 검수용 이름(data-testid="tab-<key>") */
+  key: string
+  /** 누르면 갈 탭. 없으면 눌러도 아무 일이 없다 */
+  tab?: TabKey
+  label: string
+  Icon: ComponentType<SVGProps<SVGSVGElement>>
+  /** 배지 왼쪽 변이 탭 가운데에서 몇 u 오른쪽인가 */
+  badgeLeft?: number
+}
+
+const TABS: TabDef[] = [
+  { key: 'friends', tab: 'friends', label: '친구', Icon: TabFriendsIcon },
+  { key: 'chats', tab: 'chats', label: '채팅', Icon: TabChatsIcon, badgeLeft: 10 },
+  { key: 'now', label: '지금', Icon: TabNowIcon, badgeLeft: 8 },
+  { key: 'shop', label: '쇼핑', Icon: TabShopIcon },
+  { key: 'more', label: '더보기', Icon: TabMoreIcon },
+]
+
+const TAB_CLASS = 'relative flex flex-1 items-center justify-center'
+
+export function BottomTabBar() {
+  const { chats, now, moreDot } = useTabBadgeValues()
+  const counts: Record<string, number> = { chats, now }
+  // 친구 탭은 마지막에 본 보기(처음에는 소식)로 연다. friendsView.ts 참고.
+  const friendsView = useFriendsView((s) => s.view)
+  const pressTab = useBottomTabPress()
+
+  return (
+    <nav aria-label="하단 탭" className="relative shrink-0 bg-surface" style={{ paddingBottom: 'var(--inset-bottom)' }}>
+      <div className="flex px-9" style={{ height: u(TAB_BAR_H) }}>
+        {TABS.map(({ key, tab, label, Icon, badgeLeft }) => {
+          const count = counts[key] ?? 0
+          const marks: ReactNode = (
+            <>
+              <Icon />
+              {badgeLeft !== undefined && count > 0 && (
+                <CountBadge count={count} className="absolute top-22" style={{ left: `calc(50% + ${u(badgeLeft)})` }} />
+              )}
+              {key === 'more' && moreDot && (
+                <span className="absolute top-21.5 size-9 rounded-full bg-badge" style={{ left: `calc(50% + ${u(34.2 - 4.5)})` }} />
+              )}
+            </>
+          )
+          if (!tab) {
+            return (
+              <button key={key} type="button" aria-label={label} data-testid={`tab-${key}`} className={`${TAB_CLASS} text-tab-off`}>
+                {marks}
+              </button>
+            )
+          }
+          const to = tab === 'friends' && friendsView === 'feed' ? '/friends?view=feed' : `/${tab}`
+          return (
+            <NavLink
+              key={key}
+              to={to}
+              aria-label={label}
+              data-testid={`tab-${key}`}
+              className={({ isActive }) => `${TAB_CLASS} ${isActive ? 'text-tab-on' : 'text-tab-off'}`}
+              // NavLink 는 선택 표시(isActive)와 주소(href)만 맡고, 이동은 tabNavigation 이 정한다(기본 이동을 막는다).
+              onClick={(e) => {
+                e.preventDefault()
+                pressTab(tab, to, e.timeStamp)
+              }}
+            >
+              {marks}
+            </NavLink>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}

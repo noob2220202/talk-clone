@@ -1,0 +1,42 @@
+[
+  {
+    "pkg": "friends",
+    "file": "app/src/data/seed/friends.ts",
+    "location": "24·26행 업데이트 프로필 4·5번째 칸(friend-updated-03·04), 96행 'ㅇ' 칸 12번(friend-o-12), 61·62행 목록 2·3번(friend-list-02·03). 약한 것: 68행 목록 8번(friend-list-08), 48행 생일 5번(friend-birthday-5), 94행 'ㅇ' 칸 10번 상태(friend-o-10)",
+    "problem": "글자는 모두 새로 지었지만(기준과 같은 글자 없음) 기준 값의 짜임을 자리마다 그대로 둔다. tools/crop.mjs 로 같은 자리를 견줬다. (1) friends.jpg 0,660,720,40(업데이트 이름 줄): 4번째 칸은 [이름 3자 + 끝에 붙인 글자 이모티콘], 5번째 칸은 [이름 3자 + 기호 1자 + 말줄임]이 기준과 같고 기호 글자만 바꿨다(25행 주석도 기준의 잘린 모양을 따라 넣었다고 적음). (2) video1 t016 120,40,520,1560: 'ㅇ' 칸 12번은 이름 [4자 + 끝 기호 1자], 상태 [낱말 + 끝 기호]가 기준과 같은 배열이다. (3) t010 120,900,600,700: 목록 2번은 [자모 둘 머리 + 4자 낱말], 3번은 [자모 하나 머리 + 사람 이름 3자]에 같은 길이(28자)의 영어 문장 상태까지 기준과 같다. 명세 4.2 더미 조건이 요구하는 것은 'ㄱ 칸 자모 머리 이름'(정렬 자리)뿐이다. 약한 것: 목록 8번의 [3자 + 빈칸 + 3자 + 빈칸 + 2자] 낱말 배열과 한 줄 넘는 업체 안내 상태(t012 120,600,600,1000), 생일 5번의 영문 3자 이름 꼴(friends.jpg 0,760,720,800), 'ㅇ' 칸 10번의 이모지 1자 상태. 모두 흔한 꾸밈 습관이고 글자는 달라 의심으로 둔다. 이 이름·상태 칸은 tools/specs/friends.json 에서 가려져 있어(77~104·113~149행 why) 모양을 흉내 낼 까닭이 없다. 지난 점검(docs/audit/before-edit.json byPkg.friends)은 목록 1번·'ㅇ' 칸 11번·자모 이름만 짚었고 이 자리들은 다루지 않았다.",
+    "suggestion": "정렬 자리와 그림 색 순서만 지키고 짜임을 바꾼다. 업데이트 4·5번은 기호 없는 이름으로(잘린 모양이 필요하면 화면이 스스로 자르는 긴 이름), 'ㅇ' 칸 12번은 기호를 빼거나 다른 자리에, 목록 2·3번은 자모 머리 하나 뒤에 사람 이름이 아닌 낱말과 다른 길이의 한국어 상태로. 약한 것은 고칠 때 함께 본다. seed.test.ts 기대값(178~203·225행 부근), docs/spec/friends.md 4.1~4.3 표, docs/api/data.md 339행을 함께 맞추고 data 에 SEED_VERSION 을 부탁한다.",
+    "severity": "의심"
+  },
+  {
+    "pkg": "feed",
+    "file": "app/src/data/seed/feed.ts, docs/spec/feed.md",
+    "location": "feed.ts 19~20행 FEED_FRIENDS(게시물 3·4·5 쓴 사람)와 그 주석, docs/spec/feed.md 303행(4절 표 '게시물 3·4·5 이름' 줄의 기준의 형태 칸)",
+    "problem": "쓴 사람 더미가 기준 쓴 사람 이름(video1 t022 100,455,480,50)의 짜임 [업체를 뜻하는 앞말 + 빈칸 + 사람 이름 3자]를 따른다. 낱말은 다르다. 명세 4절 '기준의 형태' 칸과 feed.ts 19행 주석이 이 짜임을 글로 적고 있다. 2차 개인정보 재점검에서 friends·chats·search·friend-add·room 명세는 이 칸을 글자 수·줄 수만 남겼는데(각 명세 4절 머리말) feed 명세는 빠졌다. 이 사람은 기준 친구 목록 1번 줄(t010)과 같은 사람이고, 그 자리 더미는 before-edit.json(byPkg.friends)의 지적으로 이미 다시 지었다. 이름 칸은 tools/specs/feed.json 에서 가려져 있다(277·341행 why).",
+    "suggestion": "다른 짜임의 이름(빈칸 없는 이름이나 별명 등)으로 다시 짓고, 명세 303행 기준의 형태 칸은 '[이름 10자], 1줄'처럼 글자 수만, feed.ts 19행 주석의 꼴 설명도 지운다. seed.test.ts 에 이 이름 기대값이 있으면 맞추고 data 에 SEED_VERSION 을 부탁한다.",
+    "severity": "의심"
+  },
+  {
+    "pkg": "chats",
+    "file": "app/src/data/seed/chats.ts",
+    "location": "169행 team-2 이름(채팅 목록 26번 줄, 기준 video1 t078 아래쪽 팀채팅 줄). 약한 것: 43행 direct-b 친구 이름(8번 줄, 기준 chats.jpg·t075)",
+    "problem": "team-2 이름이 기준 팀채팅 이름처럼 대괄호로 감싼 모임 이름이다(t078 130,0,590,1600 으로 견줌, 낱말은 모두 다름). 2차 점검(docs/requests/chats.md 7)에서 '&'만 빼고 대괄호는 남겼다. 같은 대괄호 짜임은 before-edit.json(byPkg.chats, team-1)에서 위반으로 짚혀 team-1 은 대괄호를 뺐는데 team-2 는 그대로다. 이 줄에 필요한 것은 멤버 수 앞에서 '…'로 잘릴 만큼 긴 이름뿐이고(명세 2.3·4절), 겹침 검사에는 이 줄을 견주는 캡처가 없다(chats.json 의 스크롤 캡처는 t077). 약한 것: direct-b 이름이 기준 8번 줄 이름과 같은 [1자 + 빈칸 + 2자] 배열이다(글자는 다름, 흔한 성·이름 띄어쓰기라 약함).",
+    "suggestion": "team-2 는 대괄호 없는 긴 모임 이름으로(잘림은 그대로 나게), direct-b 는 띄어쓰기 없는 이름으로. seed.test.ts 140·149행, docs/spec/chats.md 4절 8·26번 줄, docs/api/data.md 340행, docs/requests/data.md 67행을 맞추고 data 에 SEED_VERSION 을 부탁한다.",
+    "severity": "의심"
+  },
+  {
+    "pkg": "search",
+    "file": "app/src/data/seed/search.ts",
+    "location": "32행 friend-search-06, 45행 friend-search-19 이름(검색 '남' 친구 결과 중 '+18' 뒤에 있는 18명 안). 참고: 29행 friend-search-03",
+    "problem": "두 이름이 기준 친구 목록 'ㄴ' 칸(video1 t017 120,40,520,1560, 아래쪽 줄)의 실제 2자 이름을 글자 그대로 품고, 앞에 성 하나 또는 기호 하나만 붙였다('몇 글자만 바꾼 값'). 기준 앱에서는 그 친구도 '남' 검색 결과에 들어갈 이름이다. 화면에 바로 보이는 4명 밖이라 검사와는 무관하고, 2자 이름이 흔한 꼴이라 의심으로 둔다. 기준 이름 78개와 '한 글자 차이·포함' 관계를 저장소 글 전체에서 찾았을 때 손으로 만든 더미에서 나온 것은 이 둘과 29행(같은 두 글자를 품지만 가게 이름으로 읽힘)뿐이다.",
+    "suggestion": "'남'은 두되 그 두 글자를 이루지 않는 이름으로 바꾼다. 검색 친구 수(22)와 이름 순(첫 넷 다음에 올 것, seed.test.ts 304행·store.test.ts 147행이 지킴)은 그대로 두고, data 에 SEED_VERSION 을 부탁한다.",
+    "severity": "의심"
+  },
+  {
+    "pkg": "tools",
+    "file": "compare/_tmp/_textfit/, compare/_tmp/audit-nav/, compare/_tmp/verify-edit-data/, node_modules/(저장소 맨 위), tools/_tmp-audit-complete-final-flow2.mjs",
+    "location": "폴더별 파일 수·만든 때·표본으로 본 내용(2026-12-10 05:15 기준)",
+    "problem": "끝난 작업의 임시물이 남아 있다(지우지 않고 목록만 적는다). _textfit 1개(12-09 20:28, 720x1600 흰 그림), audit-nav 12개(01:30~01:47, 기록 7·앱 캡처 5. 720x1600 셋은 2차 재점검 전의 옛 더미 이름이 보이는 채팅 목록·친구 추가 화면), verify-edit-data 16개(01:53~02:06, 기록 5·빈 계정 앱 캡처 11). 셋 다 기준 프레임·조각은 없다(모두 앱 캡처). 저장소 맨 위 node_modules/ 는 package.json 없이 vitest 캐시 6개(04:23, .vite/vitest·.vitest-cache)만 있다. 누군가 저장소 맨 위에서 vitest 를 돌린 흔적이고 results.json 에 roomSheet.test.ts 가 실패로 적혀 있다(@ 별칭이 풀리지 않은 실행). app/dist·tools/node_modules/.cache·compare/_scout 는 없다. 아직 도는 작업의 임시물(tools/_tmp-* 35개 — 05:17 에 audit-complete-final 9·audit-fidelity-final 8·edit-polish 2·motion 3·user-guide 13, compare/_tmp 의 audit-complete-final 46·audit-fidelity-final 311·cleanup 18·edit-polish 19·motion 246(빌드 사본 dist-before 포함)·user-guide 2494(헤드리스 브라우저 프로필 p1~p9 포함))은 주인이 끝에 지울 몫이라 목록에서 뺐다. 다만 tools/_tmp-audit-complete-final-flow2.mjs 64·115·164·172행은 새 사람 이름으로 기준 친구 목록(video1 t012)의 실제 2자 이름에 성 하나를 붙인 값을 친다. 도구 캐시 compare/_frames(영상 프레임 48장)·compare/_report(256개, .side 그림은 기준을 품음)는 도구가 만드는 것이라 넣지 않았다.",
+    "suggestion": "끝난 세 폴더와 맨 위 node_modules/ 를 지운다(cleanup 또는 총괄). 아직 도는 작업이 끝날 때 자기 tools/_tmp-<이름>*·compare/_tmp/<이름>/ 를 지웠는지 마지막에 다시 본다. audit-complete-final 은 그 새 사람 이름을 기준과 무관한 더미로 바꾸고, 보고서·캡처에 그 값을 옮기지 않는다.",
+    "severity": "품질"
+  }
+]

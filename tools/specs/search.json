@@ -1,0 +1,924 @@
+{
+  "captures": [
+    {
+      "name": "search-initial",
+      "ref": "reference/video1/frames/t089.jpg",
+      "route": "search",
+      "insets": {
+        "top": 48,
+        "bottom": 0,
+        "keyboard": 672
+      },
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "[data-testid=search-input]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            0,
+            928,
+            720,
+            672
+          ],
+          "why": "시스템 키보드(앱이 그리지 않음)"
+        },
+        {
+          "rect": [
+            0,
+            200,
+            24,
+            232
+          ],
+          "why": "시스템 엣지 패널 손잡이(앱이 그리지 않음)"
+        },
+        {
+          "rect": [
+            108,
+            86,
+            14,
+            40
+          ],
+          "why": "깜박이는 입력 커서"
+        },
+        {
+          "rect": [
+            50,
+            258,
+            655,
+            68
+          ],
+          "why": "최근 검색어 칩 줄: 더미 검색어라 칩 폭과 × 위치가 달라짐"
+        }
+      ]
+    },
+    {
+      "name": "search-waiting",
+      "ref": "reference/video1/frames/t090.jpg",
+      "route": "search",
+      "flags": {
+        "searchPhase": "waiting"
+      },
+      "insets": {
+        "top": 48,
+        "bottom": 0,
+        "keyboard": 672
+      },
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "[data-testid=search-input]"
+        },
+        {
+          "type": "[data-testid=search-input]=>남"
+        },
+        {
+          "wait": 500
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            0,
+            928,
+            720,
+            672
+          ],
+          "why": "시스템 키보드(앱이 그리지 않음)"
+        },
+        {
+          "rect": [
+            0,
+            200,
+            24,
+            232
+          ],
+          "why": "시스템 엣지 패널 손잡이"
+        },
+        {
+          "rect": [
+            108,
+            116,
+            36,
+            7
+          ],
+          "why": "조합 중인 글자의 밑줄: 키보드(IME)가 그림, 브라우저 입력(fill)에는 없음"
+        },
+        {
+          "rect": [
+            134,
+            86,
+            10,
+            40
+          ],
+          "why": "깜박이는 입력 커서"
+        }
+      ]
+    },
+    {
+      "name": "search-loading",
+      "ref": "reference/video1/frames/t091.jpg",
+      "route": "search",
+      "flags": {
+        "searchPhase": "loading"
+      },
+      "insets": {
+        "top": 48,
+        "bottom": 0,
+        "keyboard": 672
+      },
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "[data-testid=search-input]"
+        },
+        {
+          "type": "[data-testid=search-input]=>남"
+        },
+        {
+          "wait": 500
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            0,
+            928,
+            720,
+            672
+          ],
+          "why": "시스템 키보드(앱이 그리지 않음)"
+        },
+        {
+          "rect": [
+            0,
+            200,
+            24,
+            232
+          ],
+          "why": "시스템 엣지 패널 손잡이"
+        },
+        {
+          "rect": [
+            108,
+            116,
+            36,
+            7
+          ],
+          "why": "조합 중인 글자의 밑줄: 키보드(IME)가 그림, 브라우저 입력(fill)에는 없음"
+        },
+        {
+          "rect": [
+            134,
+            86,
+            10,
+            40
+          ],
+          "why": "깜박이는 입력 커서"
+        },
+        {
+          "rect": [
+            160,
+            400,
+            415,
+            36
+          ],
+          "why": "채팅방 미리보기: 가린 이름을 더미로 바꿈"
+        },
+        {
+          "rect": [
+            36,
+            694,
+            520,
+            32
+          ],
+          "why": "친구 이름: 더미"
+        }
+      ]
+    },
+    {
+      "name": "search-typed-keyboard",
+      "ref": "video1@92.5",
+      "route": "search",
+      "insets": {
+        "top": 48,
+        "bottom": 0,
+        "keyboard": 672
+      },
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "[data-testid=search-input]"
+        },
+        {
+          "type": "[data-testid=search-input]=>남"
+        },
+        {
+          "wait": 500
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            0,
+            928,
+            720,
+            672
+          ],
+          "why": "시스템 키보드(앱이 그리지 않음)"
+        },
+        {
+          "rect": [
+            0,
+            200,
+            24,
+            232
+          ],
+          "why": "시스템 엣지 패널 손잡이"
+        },
+        {
+          "rect": [
+            134,
+            86,
+            10,
+            40
+          ],
+          "why": "깜박이는 입력 커서"
+        },
+        {
+          "rect": [
+            160,
+            400,
+            415,
+            36
+          ],
+          "why": "채팅방 미리보기: 가린 이름을 더미로 바꿈"
+        },
+        {
+          "rect": [
+            50,
+            595,
+            480,
+            92
+          ],
+          "why": "친구 사진 4개 → 기본 아바타"
+        },
+        {
+          "rect": [
+            36,
+            694,
+            520,
+            32
+          ],
+          "why": "친구 이름: 더미"
+        },
+        {
+          "rect": [
+            155,
+            885,
+            420,
+            43
+          ],
+          "why": "메시지 0번 줄 글자: 더미 문장"
+        }
+      ]
+    },
+    {
+      "name": "search-results-top",
+      "ref": "reference/video1/frames/t093.jpg",
+      "route": "search",
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "[data-testid=search-input]"
+        },
+        {
+          "type": "[data-testid=search-input]=>남"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "eval": "document.activeElement && document.activeElement.blur()"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            0,
+            200,
+            24,
+            232
+          ],
+          "why": "시스템 엣지 패널 손잡이"
+        },
+        {
+          "rect": [
+            160,
+            400,
+            415,
+            36
+          ],
+          "why": "채팅방 미리보기: 가린 이름을 더미로 바꿈"
+        },
+        {
+          "rect": [
+            50,
+            595,
+            480,
+            92
+          ],
+          "why": "친구 사진 4개 → 기본 아바타"
+        },
+        {
+          "rect": [
+            36,
+            694,
+            520,
+            32
+          ],
+          "why": "친구 이름: 더미"
+        },
+        {
+          "rect": [
+            155,
+            885,
+            420,
+            80
+          ],
+          "why": "메시지 0번: 더미 문장·이름"
+        },
+        {
+          "rect": [
+            50,
+            1112,
+            92,
+            92
+          ],
+          "why": "메시지 2번 사진 → 기본 아바타"
+        },
+        {
+          "rect": [
+            155,
+            1115,
+            420,
+            82
+          ],
+          "why": "메시지 2번: 더미 문장·이름"
+        },
+        {
+          "rect": [
+            50,
+            1436,
+            92,
+            92
+          ],
+          "why": "프로필 0번 사진 → 기본 아바타"
+        },
+        {
+          "rect": [
+            155,
+            1430,
+            420,
+            150
+          ],
+          "why": "프로필 0번: 더미 아이디·상태·태그"
+        }
+      ]
+    },
+    {
+      "name": "search-results-profile",
+      "ref": "reference/video1/frames/t094.jpg",
+      "route": "search",
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "[data-testid=search-input]"
+        },
+        {
+          "type": "[data-testid=search-input]=>남"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "eval": "document.activeElement && document.activeElement.blur()"
+        },
+        {
+          "eval": "new Promise((ok, fail) => { const t0 = performance.now(); const tick = () => { if (['rooms', 'friends', 'messages', 'profiles', 'channels', 'reserve', 'shop'].every((k) => document.querySelector('[data-testid=search-card-' + k + ']'))) return ok(); if (performance.now() - t0 > 5000) return fail(new Error('결과 카드 7개가 다 나오지 않았습니다')); setTimeout(tick, 50) }; tick() })"
+        },
+        {
+          "scrollY": 302
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            0,
+            200,
+            24,
+            232
+          ],
+          "why": "시스템 엣지 패널 손잡이"
+        },
+        {
+          "rect": [
+            50,
+            293,
+            480,
+            92
+          ],
+          "why": "친구 사진 4개 → 기본 아바타"
+        },
+        {
+          "rect": [
+            36,
+            392,
+            520,
+            32
+          ],
+          "why": "친구 이름: 더미"
+        },
+        {
+          "rect": [
+            155,
+            583,
+            420,
+            80
+          ],
+          "why": "메시지 0번: 더미 문장·이름"
+        },
+        {
+          "rect": [
+            50,
+            810,
+            92,
+            92
+          ],
+          "why": "메시지 2번 사진 → 기본 아바타"
+        },
+        {
+          "rect": [
+            155,
+            813,
+            420,
+            82
+          ],
+          "why": "메시지 2번: 더미 문장·이름"
+        },
+        {
+          "rect": [
+            50,
+            1134,
+            92,
+            92
+          ],
+          "why": "프로필 0번 사진 → 기본 아바타"
+        },
+        {
+          "rect": [
+            155,
+            1128,
+            420,
+            150
+          ],
+          "why": "프로필 0번: 더미 아이디·상태·태그"
+        },
+        {
+          "rect": [
+            155,
+            1290,
+            320,
+            90
+          ],
+          "why": "프로필 1번: 더미 이름·태그"
+        },
+        {
+          "rect": [
+            155,
+            1406,
+            320,
+            90
+          ],
+          "why": "프로필 2번: 더미 이름·태그"
+        },
+        {
+          "rect": [
+            50,
+            1522,
+            92,
+            58
+          ],
+          "why": "프로필 3번 사진 → 기본 아바타"
+        },
+        {
+          "rect": [
+            155,
+            1520,
+            450,
+            60
+          ],
+          "why": "프로필 3번: 더미 이름"
+        }
+      ]
+    },
+    {
+      "name": "search-results-press",
+      "ref": "reference/video1/frames/t095.jpg",
+      "route": "search",
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "[data-testid=search-input]"
+        },
+        {
+          "type": "[data-testid=search-input]=>남"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "eval": "document.activeElement && document.activeElement.blur()"
+        },
+        {
+          "eval": "new Promise((ok, fail) => { const t0 = performance.now(); const tick = () => { if (['rooms', 'friends', 'messages', 'profiles', 'channels', 'reserve', 'shop'].every((k) => document.querySelector('[data-testid=search-card-' + k + ']'))) return ok(); if (performance.now() - t0 > 5000) return fail(new Error('결과 카드 7개가 다 나오지 않았습니다')); setTimeout(tick, 50) }; tick() })"
+        },
+        {
+          "scrollY": 941
+        },
+        {
+          "wait": 300
+        },
+        {
+          "eval": "(() => { const b = document.querySelector('[data-testid=search-profile-3] button'); const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })) })()"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            0,
+            200,
+            24,
+            232
+          ],
+          "why": "시스템 엣지 패널 손잡이"
+        },
+        {
+          "rect": [
+            50,
+            242,
+            530,
+            22
+          ],
+          "why": "메시지 2번 사진·글자의 아래 끝: 더미"
+        },
+        {
+          "rect": [
+            50,
+            495,
+            92,
+            92
+          ],
+          "why": "프로필 0번 사진 → 기본 아바타"
+        },
+        {
+          "rect": [
+            155,
+            489,
+            420,
+            150
+          ],
+          "why": "프로필 0번: 더미 아이디·상태·태그"
+        },
+        {
+          "rect": [
+            155,
+            651,
+            320,
+            90
+          ],
+          "why": "프로필 1번: 더미 이름·태그"
+        },
+        {
+          "rect": [
+            155,
+            767,
+            320,
+            90
+          ],
+          "why": "프로필 2번: 더미 이름·태그"
+        },
+        {
+          "rect": [
+            50,
+            883,
+            92,
+            92
+          ],
+          "why": "프로필 3번 사진 → 기본 아바타"
+        },
+        {
+          "rect": [
+            155,
+            883,
+            450,
+            140
+          ],
+          "why": "프로필 3번: 더미 이름·상태·태그"
+        }
+      ]
+    },
+    {
+      "name": "search-results-channel",
+      "ref": "reference/video1/frames/t096.jpg",
+      "route": "search",
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "[data-testid=search-input]"
+        },
+        {
+          "type": "[data-testid=search-input]=>남"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "eval": "document.activeElement && document.activeElement.blur()"
+        },
+        {
+          "eval": "new Promise((ok, fail) => { const t0 = performance.now(); const tick = () => { if (['rooms', 'friends', 'messages', 'profiles', 'channels', 'reserve', 'shop'].every((k) => document.querySelector('[data-testid=search-card-' + k + ']'))) return ok(); if (performance.now() - t0 > 5000) return fail(new Error('결과 카드 7개가 다 나오지 않았습니다')); setTimeout(tick, 50) }; tick() })"
+        },
+        {
+          "scrollY": 1511
+        },
+        {
+          "wait": 300
+        },
+        {
+          "eval": "(() => { const b = document.querySelector('[data-testid=search-channel-coupon-0]'); const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })) })()"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            0,
+            200,
+            24,
+            232
+          ],
+          "why": "시스템 엣지 패널 손잡이"
+        },
+        {
+          "rect": [
+            155,
+            242,
+            320,
+            45
+          ],
+          "why": "프로필 2번 태그: 더미"
+        },
+        {
+          "rect": [
+            50,
+            313,
+            92,
+            92
+          ],
+          "why": "프로필 3번 사진 → 기본 아바타"
+        },
+        {
+          "rect": [
+            155,
+            313,
+            450,
+            140
+          ],
+          "why": "프로필 3번: 더미 이름·상태·태그"
+        },
+        {
+          "rect": [
+            50,
+            1071,
+            92,
+            92
+          ],
+          "why": "채널 2번 로고(사람 사진) → 자리표시"
+        },
+        {
+          "rect": [
+            155,
+            1154,
+            280,
+            34
+          ],
+          "why": "채널 2번 주소: 더미 지역명"
+        }
+      ]
+    },
+    {
+      "name": "search-results-reserve",
+      "ref": "reference/video1/frames/t097.jpg",
+      "route": "search",
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "[data-testid=search-input]"
+        },
+        {
+          "type": "[data-testid=search-input]=>남"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "eval": "document.activeElement && document.activeElement.blur()"
+        },
+        {
+          "eval": "new Promise((ok, fail) => { const t0 = performance.now(); const tick = () => { if (['rooms', 'friends', 'messages', 'profiles', 'channels', 'reserve', 'shop'].every((k) => document.querySelector('[data-testid=search-card-' + k + ']'))) return ok(); if (performance.now() - t0 > 5000) return fail(new Error('결과 카드 7개가 다 나오지 않았습니다')); setTimeout(tick, 50) }; tick() })"
+        },
+        {
+          "scrollY": 2195
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            0,
+            200,
+            24,
+            232
+          ],
+          "why": "시스템 엣지 패널 손잡이"
+        },
+        {
+          "rect": [
+            50,
+            387,
+            92,
+            92
+          ],
+          "why": "채널 2번 로고(사람 사진) → 자리표시"
+        },
+        {
+          "rect": [
+            155,
+            470,
+            280,
+            34
+          ],
+          "why": "채널 2번 주소: 더미 지역명"
+        },
+        {
+          "rect": [
+            50,
+            960,
+            242,
+            240
+          ],
+          "why": "예약 0번 사진: 사람이 찍힌 가게 사진이라 잘라 오지 않고 회색 자리표시로 둠"
+        },
+        {
+          "rect": [
+            310,
+            1087,
+            260,
+            32
+          ],
+          "why": "예약 0번 주소: 더미 지역명"
+        },
+        {
+          "rect": [
+            310,
+            1381,
+            260,
+            32
+          ],
+          "why": "예약 1번 주소: 더미 지역명"
+        }
+      ]
+    },
+    {
+      "name": "search-results-shop",
+      "ref": "reference/video1/frames/t099.jpg",
+      "route": "search",
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "[data-testid=search-input]"
+        },
+        {
+          "type": "[data-testid=search-input]=>남"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "eval": "document.activeElement && document.activeElement.blur()"
+        },
+        {
+          "eval": "new Promise((ok, fail) => { const t0 = performance.now(); const tick = () => { if (['rooms', 'friends', 'messages', 'profiles', 'channels', 'reserve', 'shop'].every((k) => document.querySelector('[data-testid=search-card-' + k + ']'))) return ok(); if (performance.now() - t0 > 5000) return fail(new Error('결과 카드 7개가 다 나오지 않았습니다')); setTimeout(tick, 50) }; tick() })"
+        },
+        {
+          "scrollY": 3023
+        },
+        {
+          "wait": 300
+        },
+        {
+          "eval": "(() => { const b = document.querySelector('[data-testid=search-back]'); const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })) })()"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            0,
+            200,
+            24,
+            232
+          ],
+          "why": "시스템 엣지 패널 손잡이"
+        },
+        {
+          "rect": [
+            50,
+            242,
+            242,
+            130
+          ],
+          "why": "예약 0번 사진의 아래 끝: 사람이 찍힌 가게 사진이라 잘라 오지 않고 회색 자리표시로 둠"
+        },
+        {
+          "rect": [
+            310,
+            553,
+            260,
+            32
+          ],
+          "why": "예약 1번 주소: 더미 지역명"
+        },
+        {
+          "rect": [
+            310,
+            783,
+            260,
+            32
+          ],
+          "why": "예약 2번 주소: 더미 지역명"
+        },
+        {
+          "rect": [
+            310,
+            1038,
+            260,
+            32
+          ],
+          "why": "예약 3번 주소: 더미 지역명"
+        }
+      ]
+    }
+  ]
+}

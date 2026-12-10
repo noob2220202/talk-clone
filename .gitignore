@@ -1,0 +1,13 @@
+# 개인정보가 든 기준 자료·검사 결과·보관본: 저장소에 올리지 않는다(로컬 전용)
+/reference/
+/compare/
+/_removed/
+# 기준 화면에서 잘라 만든 설명용 그림(앱 빌드에 필요 없음)
+/docs/spec/crops/
+
+node_modules/
+dist/
+*.local
+.DS_Store
+# 도구의 임시 파일
+tools/_tmp-*

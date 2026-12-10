@@ -1,0 +1,611 @@
+{
+ "byPkg": {
+  "search": [
+   {
+    "pkg": "search",
+    "file": "app/src/screens/search/content.ts",
+    "location": "132~135행 FIXED_RESULTS profiles 의 profile-3 (기준 video1 t094·t095 프로필 3번 줄)",
+    "problem": "이름이 기준과 같은 별명 모양이다. [자음 1자 + \".\" + 검색어로 시작하는 별명 3자] + 빈칸 + 점으로 끊은 010.XXXX.XXXX 꼴 휴대폰 번호를 그대로 두고, 자음·별명·번호 숫자만 바꿔 끼웠다. 태그도 [검색어로 시작하는 2자][검색어 1자]로 자리와 첫 글자가 같다. 첫 태그가 별명에서 나온 낱말이라는 짜임도 같고, 상태 메시지도 같은 갈래(가게 안내 문장)다. [판정]의 \"같은 별명 모양(같은 기호 배열)\"에 해당한다. 이 줄의 글자는 검사에서 가려져 있어(tools/specs/search.json \"프로필 3번: 더미 별명·전화번호·상태·태그\") 폭을 맞출 까닭도 없다.",
+    "suggestion": "이름에서 \"자음 + 점\" 머리와 이름 속 전화번호 꼴을 뺀다. 예를 들어 검색어가 든 평범한 가게 이름 하나로 짓는다. 태그는 별명에서 따오지 않은 다른 갈래 낱말로 새로 짓는다. 지킬 것은 검색 결과의 프로필 수와 검색어 강조뿐이다.",
+    "severity": "위반",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "search",
+    "file": "app/src/screens/search/content.ts",
+    "location": "128~130행 profile-0·1·2 (기준 video1 t094 프로필 0~2번 줄, 명세 search.md 269~271행)",
+    "problem": "태그가 기준 태그 칸의 갈래를 자리마다 따른다. [검색어][사람 이름 3자], [검색어][2자 낱말], [지역 2자][두 자리 수][검색어]다. 1번 줄 이름도 기준처럼 검색어로 시작하는 4자 이름이다. 검색어 태그는 강조 때문에 있어야 하지만, 사람 이름 태그나 지역+나이 같은 수 태그까지 같은 갈래로 둘 까닭은 없다. 일반 지명은 써도 되므로(COMMON 1.2) 의심으로 둔다.",
+    "suggestion": "사람 이름이나 지역+수 대신 다른 갈래의 태그(취미 낱말 등)로 바꾸고, 1번 줄 이름도 다른 꼴로 새로 짓는다. 프로필 수와 검색어 강조는 그대로 둔다.",
+    "severity": "의심",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "search",
+    "file": "app/src/screens/search/metrics.ts",
+    "location": "21줄 TAB_ROW_H, 35줄 CARD_GAP, 9줄 주석 · ResultTabs.tsx 31줄 h-96 · InitialView.tsx 20줄, ResultsView.tsx 61줄 gap-24 … pb-24",
+    "problem": "TAB_ROW_H 와 CARD_GAP 은 어디서도 쓰이지 않는다. 저장소 전체를 검색하면 TAB_ROW_H 는 metrics 9줄의 자기 주석에만, CARD_GAP 은 선언한 곳에만 나온다. 그러면서 같은 값이 ResultTabs 의 h-96, InitialView·ResultsView 의 gap-24·pb-24 로 따로 적혀 있다. metrics 4줄의 '여러 부품이 함께 쓰는 값만 여기에 둔다'와 반대이고, COMMON 6절 '쓰지 않는 코드 남기기 금지'와 '같은 값은 상수로'에 걸린다. 상수를 고쳐도 화면은 그대로인 함정이 된다.",
+    "suggestion": "두 상수를 실제로 쓰거나(style={{ height: u(TAB_ROW_H) }}, gap·padding 에 u(CARD_GAP)) 지운다. 지우면 9줄 주석의 '← TAB_ROW_H' 도 고친다.",
+    "severity": "위반",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "search",
+    "file": "app/src/screens/search/RoomResults.tsx",
+    "location": "RoomResults.tsx 26~30·47·56줄 · MessageResults.tsx 31~34·73·76줄 · FriendResults.tsx 38줄 · content.ts 116줄 · snippet.ts 30~32줄",
+    "problem": "채팅방 줄과 메시지 줄이 같은 값을 같은 근거로 따로 적었다: TEXT_RIGHT(566 − CARD_LEFT), DATE_RIGHT(31 — '일'의 오른쪽 여백 2.5 계산까지 주석이 같음). 불러오는 중·없는 사람의 기본 그림 { kind: 'default', tone: 'blue' } 은 네 번 나온다(content.ts 의 DEFAULT_FACE 는 내보내지 않음). RoomResults 47줄의 '줄바꿈 → 빈칸' 정규식도 snippet.ts 의 oneLine 과 같다. 한쪽만 고치면 두 줄 모양이 어긋난다(COMMON 6절 '같은 값은 화면 폴더 안의 상수로').",
+    "suggestion": "TEXT_RIGHT·DATE_RIGHT·기본 그림을 metrics.ts 로 옮기고, snippet.ts 의 oneLine 을 내보내 RoomResults 가 쓰게 한다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   }
+  ],
+  "chats": [
+   {
+    "pkg": "chats",
+    "file": "app/src/data/seed/chats.ts",
+    "location": "85행 team-1 title (기준 video1 t075, 명세 2.4 표 9번 줄: 팀채팅·멤버 15·알림 끔). 함께 걸린 곳: data/seed.test.ts 140행, docs/spec/chats.md 4절 9번 줄, docs/api/data.md 338행",
+    "problem": "기준 모임 이름과 짜임이 같다. 대괄호 + [끝 글자가 단위를 뜻하는 3자 모임 이름] + 빈칸 + [무리를 뜻하는 3자] + 대괄호이고, 낱말만 같은 성격의 다른 낱말로 자리마다 바꿔 끼웠다. docs/requests/data.md 5-1도 \"명세 더미와 글자 구성이 같아 폭이 같다\"고 적어, 기준을 따르던 옛 더미의 짜임을 일부러 지켰음을 보여 준다. [판정]의 \"같은 짜임의 고유한 모임 이름\"에 해당한다. 제목 칸은 검사에서 가려져 있다(chats.json \"팀채팅 방 제목+멤버 수+알림 끔: 더미 이름이라 폭이 다름\").",
+    "suggestion": "대괄호와 3자+빈칸+3자가 아닌 새 이름을 짓는다(글자 수·낱말 수를 다르게). data에 알려 seed.test.ts 기대값을 고치고, 명세 4절 표와 data.md 12절 표도 함께 고친다.",
+    "severity": "위반",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "chats",
+    "file": "app/src/data/seed/chats.ts",
+    "location": "72행 group-club title (기준 chats.jpg 7번 줄, 멤버 24)",
+    "problem": "기준 단체방 이름의 짜임을 따른다. 낱말 둘 + 괄호 안에 숫자로 시작하는 때 표시가 붙는다. 낱말 성격은 바뀌었지만(학교 → 동호회), 괄호 안 때 표시 자리는 같은 역할의 값으로 바꿔 끼웠다. 팀채팅 방 이름보다는 닮은 정도가 약하다. 제목은 검사에서 가려져 있다(chats.json \"7번 줄 제목+멤버 수: 더미 모임 이름\").",
+    "suggestion": "괄호 때 표시가 없는 모임 이름으로 새로 짓는다. seed.test.ts 137행 기대값(data)과 명세 4절 7번 줄을 함께 고친다.",
+    "severity": "의심",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "chats",
+    "file": "app/src/data/seed/chats.ts",
+    "location": "35행 direct-a 친구 이름(기준 chats.jpg 2번 줄), 39·40행 teacher-a·teacher-b 친구 이름(기준 video1 t077·t078의 20·23번 줄)",
+    "problem": "[영문 소문자 1자 + \".\" + 빈칸 + 이름] 배열을 그대로 쓴다. 2번 줄은 영문 글자와 한글 낱말이 모두 바뀌었다. 20·23번 줄은 앞의 영문 글자와 뒤의 호칭이 기준과 같은 글자이고 가운데 이름 3자만 바뀌어, '실제 값에서 몇 글자만 바꾼 것'에 가깝다. 연락처에 글자 머리를 붙이는 흔한 습관이라 의심으로 둔다.",
+    "suggestion": "머리 글자와 호칭을 기준과 다르게 하거나 빼고 새로 짓는다. seed.test.ts 135·145·147행(data)과 명세 4절 2·20·23번 줄을 함께 고친다.",
+    "severity": "의심",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "chats",
+    "file": "app/src/screens/chats/ChatsTab.tsx",
+    "location": "51줄 새 채팅 onClick navigate('/chats/new') (30줄 filter 를 params 에서 읽음)",
+    "problem": "/chats?filter=unread 에서 새 채팅(chats-new)을 누르면 주소가 /chats/new 로 바뀌면서 filter 값이 빠진다. 그래서 시트가 열려 있는 동안 ChatsTab 이 '전체'로 다시 그려진다. 잰 값: 목록 줄 28(안읽음) → 시트 열림 36(전체) → ← 로 닫으면 다시 28. 눌린 칩도 chats-filter-unread → chats-filter-all → chats-filter-unread 로 바뀐다. 70% 어둠막 밑 목록(y 545 아래)이 눈에 띄게 바뀌었다가 닫을 때 한 번 더 바뀐다. 재현: /chats → 안읽음 → 새 채팅(그림 compare/_tmp/audit-nav/G4-unread-newchat.png, 기록 log-C.txt G3~G5). 설정 팝오버는 같은 주소를 쌓아서 필터가 그대로다. 근거: 시트는 채팅 탭 위에 뜨는 것이고 밑 화면이 바뀌는 장면은 없다(SCENES 3.1, v1 t102→t104). 필터는 주소 값이 상태다(ARCHITECTURE 7절).",
+    "suggestion": "시트 주소에 지금의 검색 값을 붙여 연다: navigate({ pathname: '/chats/new', search: window.location.search }). ChatsTab 은 /chats/new?filter=unread 에서도 같은 params 를 읽으므로 안읽음이 유지되고, NewChatSheet 의 ←(navigate(-1))는 그대로 /chats?filter=unread 로 돌아간다. 원하면 주소로 바로 연 경우의 대체 주소도 '/chats' + window.location.search 로 바꾼다.",
+    "severity": "버그",
+    "from": "audit-nav"
+   },
+   {
+    "pkg": "chats",
+    "file": "app/src/screens/chats/ChatsTab.tsx",
+    "location": "35~37줄 selectFilter, 50줄 검색 onClick, 51줄 새 채팅 onClick",
+    "problem": "같은 자리를 빠르게 두 번 누르면(마우스 클릭 두 번) 같은 주소가 history 에 두 칸 쌓인다. 새 채팅 /chats/new: 30ms 간격이면 처음이든 불러온 뒤든 매번, 60ms 간격이면 처음 불러올 때 재현된다. 검색 /search: 처음 불러올 때 30ms 간격, 3번 중 2번. 칩 안읽음·전체: 30ms 간격에서 재현. 80ms 간격에서는 이 PC(개발 서버)에서 재현되지 않았다. 결과는 세 가지다. (a) 새 채팅: 시트 ← 를 누르면 시트는 사라지는데 주소는 /chats/new 그대로다(idx 2→1). 그 뒤 새 채팅을 다시 눌러도 기록만 쌓이고 시트가 나오지 않는다(compare/_tmp/audit-nav/stuck-chats-new.png). 시스템 뒤로를 한 번 더 눌러야 풀린다. 시스템 뒤로로 닫을 때는 첫 번째에 시트가 그대로 남는다(I4: idx 2→1, 시트 그대로). (b) 검색: 검색어를 입력하고 ← 를 한 번 누르면 /search 에 그대로 있고 검색어도 남는다. ← 가 듣지 않는 것처럼 보인다. (c) 칩: 이전 필터로 가려면 뒤로를 한 번 더 눌러야 한다. 원인: 누르는 순간의 주소를 보지 않고 push 한다(useNavigate 는 같은 주소도 PUSH). selectFilter 는 다시 그리기 전의 filter 값과 비교한다. 새 채팅이 멈추는 까닭: 공용 OverlayOutlet 의 useVisitKey(OverlayOutlet.tsx 24줄)가 pathname 만 본다. 그래서 ← 의 navigate(-1) 뒤에도 같은 /chats/new 면 닫힌 시트(open=false)를 그대로 붙잡고, 같은 주소로 다시 와도 새로 열지 않는다.",
+    "suggestion": "누르는 순간의 실제 주소로 막는다. 새 채팅은 `if (window.location.pathname !== '/chats/new')` 일 때만 navigate 하고(위 finding 처럼 search 도 붙여서), 검색도 같게 한다. selectFilter 는 new URLSearchParams(window.location.search).get('filter') 와 비교한다. 여러 화면에 같은 처리가 필요하니 '지금 주소와 같으면 아무것도 하지 않는 navigate' 공용 훅을 ui 에 두는 방법도 있다. 고친 뒤 30ms 간격 두 번 누름 → ← → 새 채팅 다시 누름으로 시트가 열리는지 확인한다.",
+    "severity": "버그",
+    "from": "audit-nav"
+   },
+   {
+    "pkg": "chats",
+    "file": "docs/spec/chats.md",
+    "location": "1.x 목록 광고 줄 표의 '\"알아보기\" 버튼' 줄(약 174줄 '#f6f6f6 (영상. 칩과 같은 #f2f2f2 일 수 있음, 미확정)'), 7절의 '알아보기 버튼 바탕색(#f6f6f6 vs #f2f2f2)' 항목",
+    "problem": "미확인으로 남은 버튼 바탕색은 같은 영상끼리 비교해 정할 수 있다. 같은 video1 에서 칩(스크린샷에서 #f2f2f2)은 #f3f3f3 이다(t085, 34..48 × 170..220, 89%). 반면 목록 광고 줄 버튼은 #f7f7f7~#f9f9f9 다(t077, 568..582 × 436..474 와 672..684 × 436..474). 따라서 칩 색이 아니다. 앱의 #f6f6f6(캡처 같은 자리 99%)은 허용 안이다.",
+    "suggestion": "표에서 '칩과 같은 #f2f2f2 일 수 있음, 미확정' 을 지우고, 7절의 이 항목을 근거와 함께 확인된 것으로 옮긴다. 코드는 그대로 둔다.",
+    "severity": "품질",
+    "from": "audit-complete-B"
+   },
+   {
+    "pkg": "chats",
+    "file": "docs/spec/chats.md",
+    "location": "3.1 끝 '시트: 약 0.27초', 3.2 끝 '시트+말풍선: 약 0.23초', 1.1.1 눌림 표시 '지름 약 72, #e1e1e1'",
+    "problem": "화면에 보이는 구간만 잰 숫자라 공용 구현(화면 높이 층 350ms — ui 명세 3.2, motion.ts TOP_SHEET)과 어긋나 보인다. 직접 맞춰 보니 구현이 맞다. 닫힘의 시트 아래 끝을 60fps 로 뽑은 값(video1 105.55~105.75: 545, 540, 525, 500, 465, 422, 367, 301, 230, 145, 49)은 350ms cubic-bezier(0.5,0,0.7,0.8) 층 이동과 RMS 1.86u(최대 4.2u)로 맞는다. 200~420ms 중에서도 350ms 가 가장 잘 맞는다. 어둠막도 층이 다 올라간 뒤 한 프레임에 사라진다(105.933 → 105.95). 눌림 원 역시 기준 102.75~103.1 에서 왼쪽 끝 550·위 끝 66(지름 76)으로 앱과 같다. 명세 숫자만 보고 누군가 구현을 0.27초로 '고칠' 수 있다.",
+    "suggestion": "3.1·3.2 의 시간 줄을 '보이는 구간. 층 전체는 350ms(ui 명세 3.2)' 로 고친다. 1.1.1 의 눌림 원은 chrome 명세 2절 값(지름 76, 검정 약 11.5%)을 가리키게 한다.",
+    "severity": "품질",
+    "from": "audit-complete-B"
+   },
+   {
+    "pkg": "chats",
+    "file": "app/src/screens/chats/AdCard.tsx",
+    "location": "47줄 key={note}, 57줄 key={tag}",
+    "problem": "광고의 notes·tags 글자를 그대로 React key 로 쓴다. 이 값은 content.ts 33~34줄에 있고, 편집 단계에서 사용자가 바꿀 내용이다(ARCHITECTURE 10.1). 같은 태그를 두 개 넣으면 key 가 겹쳐 React 가 같은 key 오류를 내고 줄을 잘못 재사용한다. 프로젝트의 다른 곳은 이를 막아 두었다(room/ReactionRow.tsx 67~69줄 '같은 종류가 두 번 들어와도 key 가 겹치지 않게', search/ProfileResults.tsx 52줄 key={i}).",
+    "suggestion": "순서가 바뀌지 않는 고정 목록이므로 key={i}(또는 `${i}:${tag}`)로 바꾼다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "chats",
+    "file": "app/src/screens/chats/RoomPreview.tsx",
+    "location": "11줄 주석",
+    "problem": "근거로 'compare/_tmp/build-chats 의 시험'을 적었는데 그 폴더가 없다(compare/_tmp 를 열어 봐도 build-chats 가 없음). compare/_tmp 는 작업이 끝나면 지우는 임시 자리라 근거를 남길 곳이 아니다. 읽는 사람이 근거를 따라갈 수 없다.",
+    "suggestion": "무엇을 그려 무엇과 견줬는지 확인 방법을 주석에 직접 적거나, docs/spec/chats.md 의 해당 절로 옮기고 그 절을 가리킨다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   }
+  ],
+  "docs": [
+   {
+    "pkg": "docs",
+    "file": "docs/requests/friends.md, docs/requests/data.md",
+    "location": "friends.md 56·57·69행, data.md 17행",
+    "problem": "기준과 너무 닮아 이미 바꾼 옛 더미 두 개가 요청서 기록에 그대로 적혀 있다. (1) 친구 목록 7번 줄 자리의 옛 2자 이름은 기준 video1 t012 7번 줄 이름과 모음 하나만 다르다. 이 값은 기준과 똑같던 더미를 바꾼 것이었다. (2) 'ㅇ' 칸 12번 줄 자리의 옛 이름은 기준 t016 12번 줄 이름과 음절 셋과 끝 기호가 같다. 데이터와 코드에서는 빠졌지만, 문서가 '실제 값에서 몇 글자만 바꾼 값'을 들고 있다. 다른 요청서(chats 7번 등)는 \"바꾸기 전 값은 다시 적지 않는다\"로 처리했다.",
+    "suggestion": "두 값을 \"옛 더미(2자)\", \"옛 더미(4자+기호)\" 같은 자리 표기로 바꾼다. 바꾼 뒤 저장소 전체에서 두 값이 더 남지 않았는지 찾아본다.",
+    "severity": "위반",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "docs",
+    "file": "docs/spec/friends.md, docs/spec/chats.md, docs/spec/search.md, docs/spec/friend-add.md, docs/spec/room.md",
+    "location": "friends.md 4.2 표 1·4번 줄과 4.3 표 11번 줄, chats.md 4절 2·20·23번 줄, search.md 272행, friend-add.md 182·259행, room.md 280행의 '기준의 형태' 칸",
+    "problem": "명세 4절의 '기준의 형태' 칸이 글자 수·줄 수를 넘어 기준 값의 기호 배열과 실제 글자 일부까지 적는다. 친구 4번 줄은 실제 이름 둘째 글자의 초성을, 채팅 20·23번 줄은 실제 이름의 앞 글자와 호칭을, 검색 프로필 3번은 이름 속 전화번호 꼴을 적었다. friends.md 4절 머리는 \"형태는 글자 수·줄 수만\"이라고 적어 두었다. 이 칸 때문에 위 더미들이 기준 배열을 그대로 따르게 됐다.",
+    "suggestion": "'기준의 형태' 칸에는 글자 수·줄 수(필요하면 잉크 폭)만 남기고 기호 배열과 글자는 지운다. 정렬 때문에 필요한 조건은 \"○○ 앞·뒤에 정렬될 것\"처럼 더미 쪽 조건으로 적는다.",
+    "severity": "품질",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "docs",
+    "file": "docs/ARCHITECTURE.md",
+    "location": "9절 (코드: app/src/components/chrome/BottomTabBar.tsx 75~83줄 NavLink 가 push)",
+    "problem": "하단 탭을 오갈 때마다 history 에 한 칸씩 쌓여서, 시스템 뒤로가 탭과 칩을 거꾸로 하나씩 되짚는다. 재현: 시작 화면 → 채팅 → 친구 → 칩 친구 → 채팅 → 친구 → 칩 소식 → 친구 탭. 이 뒤 history.back 을 8번 눌러야 첫 항목을 지나 앱 밖으로 나간다(log-A.txt A18). PLATFORM.md 214줄의 backButton 리스너(canGoBack ? history.back() : exitApp())와 맞물리면, 앱을 끄려면 오간 탭 수만큼 눌러야 한다. 탭 화면에서 시스템 뒤로를 누른 장면은 기준에 없고(SCENES 3.2 의 뒤로는 모두 안쪽 화면에서), ARCHITECTURE 9절에도 정한 것이 없다. 칩이 기록을 쌓는 것은 7절에 정해져 있다.",
+    "suggestion": "기준이 없으니 총괄이 정해 9절에 적는다. 두 갈래가 있다: 지금처럼 탭도 쌓기, 또는 하단 탭 이동은 replace 로 해서 탭 화면에서는 뒤로 한 번에 첫 항목으로 가기. 바꾸기로 하면 chrome 이 BottomTabBar 의 NavLink 에 replace 를 준다.",
+    "severity": "의심",
+    "from": "audit-nav"
+   },
+   {
+    "pkg": "docs",
+    "file": "docs/spec/feed.md",
+    "location": "3절 285줄 '약 0.23초', 288줄 '약 0.27초'(칩 전환 가로 밀림)",
+    "problem": "칩 전환 시간이 30fps 어림값으로 적혀 있어 실제 코드·friends 명세와 다르다. app/src/screens/friends/slide.ts 16~17줄은 원래 프레임에 맞춘 값이다.\n- 친구→소식: 0.179초, cubic-bezier(0.02,0,0.43,1)\n- 소식→친구: 0.308초, cubic-bezier(0.12,0,0.40,0.91)\n명세를 보고 고치는 사람이 코드를 틀린 값으로 되돌릴 수 있다.",
+    "suggestion": "feed.md 3절 두 줄의 시간을 slide.ts 값으로 바꾸고, 출처(slide.ts 주석 8~11줄)를 적는다.",
+    "severity": "품질",
+    "from": "audit-complete-A"
+   },
+   {
+    "pkg": "docs",
+    "file": "docs/spec/friends.md",
+    "location": "3절 266줄('ㄱ' 에서 위로)의 풍선 시각, 7절 376~377줄",
+    "problem": "266줄은 풍선이 '19.37초까지 보이고 19.40초에 없음'이라고 적어, 1절 D(19.28→19.49초, 0.2초 동안 사라짐)·IndexBar 35줄과 어긋난다.\n60fps 로 잰 풍선 불투명도(풍선 자리 밝기로 환산):\n| 시각 | 불투명도 |\n|---|---|\n| 19.267 까지 | 1 |\n| 19.283 | 0.91 |\n| 19.317 | 0.83 |\n| 19.333 | 0.70 |\n| 19.35 | 0.38 |\n| 19.367 | 0.31 |\n| 19.383 | 0.25 |\n| 19.40 | 0.19 |\n| 19.417 | 0.15 |\n| 19.45 | 0.08 |\n| 19.483 | 0.02 |\n약 0.2초 동안 서서히 사라진다. 그래서 7절 376줄('서서히인지, 정확한 시간')은 닫을 수 있다. 색인 막대 글자는 19.75 까지 그대로였다가 19.77~19.95 에 사라졌고, 이는 IndexBar 의 '0.5초 뒤 0.2초'와 맞다.",
+    "suggestion": "266줄의 풍선 시각을 위 표로 바꾸고 376줄을 지운다. 377줄(맨 위로 간 원인)에는 friends 첫 항목의 근거(풍선이 다 보이는 채로 맨 위까지 감 → 손을 떼기 전)를 덧붙여 정리한다.",
+    "severity": "품질",
+    "from": "audit-complete-A"
+   }
+  ],
+  "tools": [
+   {
+    "pkg": "tools",
+    "file": "compare/_tmp/ (끝난 작업 폴더), compare/_scout/",
+    "location": "폴더별로 파일 수 / 720x1600·480x1066 크기 그림 수 / 표본으로 본 내용",
+    "problem": "끝난 작업의 임시 폴더에 기준을 자른 조각과 연속 프레임이 남아 있다(지우지 않았고 목록만 적는다). chrome 281/229(채팅 탭 조각, bc·bs 연속 프레임) · lead 5/0(t070 상단바 이름이 든 조각, 범위에서 빠진 알림톡 배경 조각) · measure-chats 278/244(팀채팅 방 이름 조각, 연속 프레임) · measure-feed 492/461(사람과 차 번호판이 보이는 게시물 프레임) · measure-friend-add 13/0(QR 카드 글자·카드 조각) · measure-room 690/652(대화·계좌 번호·이체 화면이 보이는 프레임) · measure-search 120/97(검색 결과 이름 조각) · scenes 45/12(일반 방 대화, 알림톡 장면) · ui 1750/1672(대화·최근 사진 미리보기 프레임). compare/_tmp 밖의 compare/_scout(29/18)도 어떤 도구도 만들지 않는 남은 폴더다. 여기에는 기준 QR 카드(이름·아이디·QR 무늬)와 목록 조각이 들어 있다. 위 폴더들에는 그림이 아닌 파일 66개(.mjs·.sh 스크립트 포함)도 남아 있는데, 규칙상 스크립트는 tools/_tmp-*.mjs에만 둔다. compare/_tmp/_textfit/48376.png는 중단된 textfit 실행이 찍은 빈 시험 화면이라 기준 조각이 아니다.",
+    "suggestion": "총괄이 위 폴더를 지운다. 진행 중인 audit-complete-A·B와 audit-nav는 끝난 뒤에 지운다. compare/_frames(tools/lib.mjs 캐시)와 compare/_report(tools/report.mjs 결과)는 도구가 만드는 것이라 목록에서 뺐다. tools/textfit.mjs가 캡처에 실패해도 임시 그림을 지우게(try/finally) 하면 _textfit 이 쌓이지 않는다.",
+    "severity": "위반",
+    "from": "audit-privacy-2"
+   }
+  ],
+  "friends": [
+   {
+    "pkg": "friends",
+    "file": "app/src/data/seed/friends.ts",
+    "location": "83~90행 O_SECTION_FRIENDS 1·2·3·5·6·7·8번 이름 (기준 video1 t016 'ㅇ' 칸 같은 줄)",
+    "problem": "자모만으로 된 이름 7개가 기준의 같은 줄 이름과 글자까지 같다. 명세 friends.md 4.3은 \"자모만으로 된 이름은 누구인지 알 수 없는 꼴이라 같은 꼴을 쓴다\"고 정했지만, 이번 [판정]의 \"기준과 같은 값 = 위반\"과 맞지 않는다. 1·2번(낱자 하나)은 정렬 규칙상 다른 값이 없다. 3·5~8번은 다른 자모 조합으로 바꿀 수 있다. 총괄의 결정이 필요하다.",
+    "suggestion": "바꾸기로 하면 3·5~8번을 기준에 없는 자모 조합으로 바꾼다. 정렬 순서(낱자 하나 → 공백 → 낱자 여럿 → 음절)와 색 순서는 그대로 둔다. seed.test.ts 190~205행 표(data)와 명세 4.3 표를 함께 고친다.",
+    "severity": "의심",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "friends",
+    "file": "app/src/data/seed/friends.ts",
+    "location": "59행 목록 1번 줄(기준 video1 t012 1번 줄), 93행 'ㅇ' 칸 11번 줄(기준 t016 11번 줄)",
+    "problem": "2026-12-10 검증에서 새로 지은 값이지만, 낱말만 바꾸고 기준의 기호 배열은 그대로다. 1번은 [ㄱ + \".\" + 4자 + 빈칸 + 사람 이름 3자], 11번은 [3자 + 빈칸 + 괄호 안 사람 이름 3자]로 기준과 같다. 정렬로 보면 1번은 'ㄱㄱ…' 앞에, 11번은 '아름'과 '아침햇살♪' 사이에 오기만 하면 된다. 그러니 점·빈칸·괄호 배열은 필요 없고, 목록 글자도 검사에서 가려져 있다(friends.json \"더미 친구 이름·상태 메시지\"). [판정]의 \"같은 별명 모양(같은 기호 배열)\"에 걸릴 수 있지만, 흔한 연락처 표기라 의심으로 둔다. 목록 2~5번의 'ㄱ' 머리 꼴은 기준의 정렬 갈래를 보여 주려면 필요해 지적하지 않았다.",
+    "suggestion": "정렬 자리를 지키는 다른 짜임으로 새로 짓는다. 1번은 점+빈칸+사람 이름이 아닌 꼴, 11번은 괄호 없는 이름으로 한다. seed.test.ts 178~205행 표(data)와 명세 4.2·4.3 표를 함께 고친다.",
+    "severity": "의심",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "friends",
+    "file": "app/src/screens/friends/FriendsTab.tsx",
+    "location": "54줄 사람+ onClick navigate('/friends/add'), 46~48줄 changeView",
+    "problem": "사람+(friends-add)를 처음 불러올 때 빠르게 두 번 누르면 /friends/add 가 두 칸 쌓인다. 60ms 간격(I3)과 30ms 간격(처음)에서 재현됐다. 간헐적이라 약 12번 중 2번이고, 불러온 뒤에는 10~60ms 간격 모두 한 칸이었다. 쌓인 뒤에는 시스템 뒤로 첫 번째에 시트가 그대로 남는다(I3: idx 2→1, friend-add-sheet 그대로, 두 번째에 닫힘). ← 로 닫으면 chats 의 새 채팅처럼 주소는 /friends/add 에 남고 시트가 다시 열리지 않는 상태가 된다. TopSheet·OverlayOutlet·useGoBack 이 같은 부품이라 같은 흐름이다(chats 쪽에서 재현). 칩 '친구'를 30ms 간격으로 두 번 누르면(소식에서) /friends 가 두 칸 쌓여(idx 0→2), 소식으로 가려면 뒤로를 두 번 눌러야 한다. 원인: 누르는 순간의 주소를 보지 않고 push 하고, changeView 는 다시 그리기 전의 view 와 비교한다.",
+    "suggestion": "사람+ 는 `if (window.location.pathname !== '/friends/add') navigate('/friends/add')` 로 막는다. changeView 는 new URLSearchParams(window.location.search).get('view') 로 지금 보기를 읽어 비교한다. chats 와 같은 공용 훅을 쓰면 한 번에 정리된다.",
+    "severity": "버그",
+    "from": "audit-nav"
+   },
+   {
+    "pkg": "friends",
+    "file": "app/src/screens/friends/IndexBar.tsx",
+    "location": "113~115줄 pick, 133~137줄 onPointerDown/onPointerMove; app/src/screens/friends/indexLabels.ts 43~46줄 labelIndexAt",
+    "problem": "명세 friends.md 3절 266줄에 따르면 'ㄱ' 에서 위로 끌면 목록이 맨 위로 올라가고 상단바·칩 줄이 다시 나타나며, 그동안 풍선 'ㄱ' 은 계속 떠 있다. 앱에는 이 동작이 없다.\n재현: /friends 에서 색인 막대의 ㄱ 칸(y≈365)을 누르고 막대 위(y 250, 120)까지 끈 뒤 뗀다. scrollTop 이 ㄱ 첫 줄 자리(1870)에 그대로 있다. labelIndexAt 이 0 에서 멈추고 그 밖의 처리가 없기 때문이다.\n기준 video1(60fps 연속 프레임):\n- 18.93: ㄱ 첫 줄이 목록 맨 위\n- 18.963: 상단바가 다시 다 보이고 목록이 약 +390 움직임\n- 19.0: 친구 머리줄\n- 19.063: 생일 줄\n- 19.13: 배너\n- 약 19.16: 맨 위. 그 뒤 약 6 튕기는 것은 시스템 효과라 만들지 않는다.\n그동안 풍선 자리의 평균 밝기는 238~240 으로 그대로이고, 풍선이 옅어지기 시작한 것은 19.28 이다. 앱의 모델(IndexBar 35줄: 손을 떼면 바로 0.2초 동안 사라짐)대로라면 목록은 손을 떼기 전에 맨 위로 간 것이다. 손가락은 영상에 보이지 않으므로 정확히 어디서 발동하는지는 추정이다.",
+    "suggestion": "끌기 중 손가락 y 가 ㄱ 칸 위쪽 경계(FIRST_LABEL_CENTER − LABEL_PITCH/2)보다 위로 가면, 막대 위 바깥까지 포함해 다음처럼 한다.\n- 활성 글자와 풍선은 'ㄱ' 그대로 둔다.\n- TabScreen 스크롤러를 0 까지 약 0.23초 ease-out 으로 부드럽게 올린다. 머리 영역은 보통 위로 스크롤할 때처럼 다시 나타난다. 튕김은 넣지 않는다.\n- 다시 ㄱ 칸 아래 글자로 내려오면 지금처럼 그 글자 첫 줄로 간다.\nfriends.md 7절 377줄에는 '풍선이 다 보이는 채로 맨 위까지 감'을 근거로 적는다.",
+    "severity": "기준과 다름",
+    "from": "audit-complete-A"
+   },
+   {
+    "pkg": "friends",
+    "file": "tools/specs/friends.json",
+    "location": "flags(불러오는 중 플래그 없음); docs/spec/friends.md 0절 18~19줄 '(참고) 칩 전환 직후', '(참고) 탭 진입 직후'",
+    "problem": "COMMON 4.4(196줄)는 명세에 있는 불러오는 중 화면을 플래그를 켰을 때만 그 모습이 되게 만들라고 한다. 친구 탭의 불러오는 중 모습 두 가지는 명세 0절에 '참고'로만 있고, 플래그도 검사 캡처도 없다. chats 에는 chatsLoading, feed 에는 feedLoading 이 있다.\n- t004(탭 진입 직후): 상단바에 아바타만 있고 이름·아이콘이 없다. 칩은 둘 다 선택 안 된 회색이고 본문은 비어 있다.\n- t007(칩 소식→친구 직후 약 0.5초): 배너와 업데이트한 프로필이 없다. 생일 머리줄이 업데이트 머리줄 자리(잉크 y 501..524)에 있고, 생일 줄 아바타는 y 559 에 있다.",
+    "suggestion": "friends.json 에 플래그 friendsLoading('entry' | 'banner')을 정한다. 친구 탭은 그 값일 때만 위 모습을 그리고, 기본 동작은 그대로 둔다. 상단바 부분은 chrome 과 맞춘다. 검사 캡처 friends-loading-entry(t004)와 friends-loading-banner(t007)를 더하고, friends.md 0절·8절에 적는다.",
+    "severity": "빠짐",
+    "from": "audit-complete-A"
+   },
+   {
+    "pkg": "friends",
+    "file": "app/src/screens/friends/IndexBar.tsx",
+    "location": "65줄 letterStyle, NEIGHBOR_OPACITY [1, 0, 0.3, 0.6]; docs/spec/friends.md 202~203줄",
+    "problem": "앱은 이웃 글자 진하기가 위아래 같다. 가장 어두운 밝기가 ±1 247, ±2 211, ±3 175 다.\n기준은 프레임마다 위아래가 다르고, 어느 쪽이 진한지도 바뀐다(위 −3/−2/−1 | 아래 +1/+2/+3):\n- t014 ㅎ: 171/210/239 | 245/224/192 → 위가 진함\n- t015 ㅌ: 186/220/238 | 232/205/160 → 아래가 진함\n- t016 ㅇ: 190/222/247 | 231/198/155 → 아래가 진함\n- t017 ㄴ: −/−/237 | 242/220/186 → 거의 같음\n명세 202~203줄에는 t016 하나만 적혀 있다. 한 프레임 안의 차이가 밝기로 최대 약 20 이라 색 허용치(±6) 밖이다. 하지만 방향이 바뀌므로 고정된 위아래 표로는 네 프레임을 다 맞출 수 없다. 글자 칸 안에서 손가락이 위인지 아래인지, 또는 글자 진하기 전환이 원인일 수 있다. 손가락이 영상에 보이지 않아 정하지 못했다.",
+    "suggestion": "지금 값(평균)은 그대로 둔다. 먼저 끌기 구간(약 14.7~18.9초)을 60fps 로 이어 재서, 글자 진하기가 프레임 사이에 서서히 바뀌는지 확인한다.\n- 서서히 바뀌면 letterStyle 에 opacity 전환을 넣는다.\n- 아니면 손가락 y 와 글자 가운데 사이의 거리로 진하기를 정하는 방식을 검토한다.\n명세 202~203줄에 위 네 프레임 값을 더한다.",
+    "severity": "의심",
+    "from": "audit-complete-A"
+   },
+   {
+    "pkg": "friends",
+    "file": "app/src/screens/friends/indexLabels.ts",
+    "location": "17~25줄 HANGUL_KEYS·rankOf",
+    "problem": "색인 칸의 순서(한글 초성 14개 → A~Z → #)를 여기서 다시 적었다. 같은 순서가 lib/hangul.ts 21줄 INDEX_BAR_LABELS 와 52~56줄 groupOf(목록 정렬)에도 있다. 19줄 주석은 'compareNames 와 같은 순서다'라고 하지만 둘을 묶어 주는 코드가 없어서, 한쪽만 고치면 색인을 눌렀을 때 엉뚱한 줄로 간다.",
+    "suggestion": "HANGUL_KEYS 를 INDEX_BAR_LABELS 에서 잘라 쓰거나(slice(0, 14)), rankOf 를 lib/hangul 의 indexRankOf 로 옮겨 compareNames 와 한 파일에 둔다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   }
+  ],
+  "friend-add": [
+   {
+    "pkg": "friend-add",
+    "file": "app/src/data/seed/friend-add.ts",
+    "location": "18·19행 번호로 찾는 친구 두 명의 이름(기준 video1 t046·t066 결과 카드, t070 빈 방 상단바)",
+    "problem": "결과 카드 이름이 기준의 [영문 1자 + \". \" + 이름 3자] 배열을 그대로 쓴다. 영문 글자와 이름은 다르다. 빈 방(room) 이름과 일반 방 상단바도 이 값을 따른다. 위 chats 2·20·23번 줄과 같은 갈래의 꼴인데, 다른 장면이고 담당도 다르다.",
+    "suggestion": "배열이 다른 이름으로 새로 짓는다. 폭은 검사에서 가려져 있다(friend-add.json \"결과 카드의 친구 이름(데이터의 더미 이름)\"). seed.test.ts 234·235·244행(data)과 friend-add·room 명세의 해당 줄을 함께 고친다.",
+    "severity": "의심",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "friend-add",
+    "file": "tools/specs/friend-add.json",
+    "location": "103·119·136·155·173·194행의 이름 칸 입력, docs/spec/friend-add.md 258행 (기준 video1 t066 이름 칸)",
+    "problem": "검사에서 이름 칸에 치는 더미 한 글자가 기준 t066 이름 칸에 친 글자와 같다. 그 글자는 t066 결과 카드에 나온 실제 친구 이름의 첫 글자이기도 하다. 한 음절이라 누구인지 알아볼 힘은 아주 작다.",
+    "suggestion": "기준의 t043~t057과 t066 어느 쪽에서도 치지 않은 음절로 바꾸고, 명세 4절 표를 함께 고친다. 글자 자리는 검사에서 가려져 있다.",
+    "severity": "의심",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "friend-add",
+    "file": "app/src/screens/friend-add/AddByContactPage.tsx",
+    "location": "34·74줄 goBack(←), 56~59줄 startChat; app/src/screens/friend-add/QrScanPage.tsx 20·26줄 goBack",
+    "problem": "기준에서는 QR·연락처 화면을 닫을 때마다(세 경우 모두) 상태바 아래 화면 전체가 약 70 아래로 밀린 뒤 다음 화면이 나온다. 앱은 바로 바뀐다.\nframe.mjs 60fps 로 잰 제목 줄 이동량:\n- 연락처 ←: 38.273 +1 → 38.29 +5 → 38.323 +14 → 38.34 +30 → 38.357 +60 → 38.39 +70 → 38.407 친구 탭\n- QR 뒤로: 33.097 +1 → 33.13 +5 → 33.147 +30 → 33.18 +47 → 33.213 +70 → 33.23 친구 탭\n- 1:1채팅: 명세 226줄의 표(+5 @68.167 → +70 @68.267)와 같은 꼴\n점점 빨라지는 약 0.12초짜리 움직임이다. +70 프레임에서도 글자 진하기가 그대로라 옅어짐은 없다. 밀려서 드러나는 윗부분은 38.34 한 프레임만 검정이고 그 뒤는 흰 바탕이다. 앱(APK)은 WebView 하나라 시스템이 이 전환을 그려 주지 않는다.\n명세도 서로 어긋난다:\n- 219줄(연락처 ←): '즉시'로 적혀 있다.\n- 215줄(QR): '원인 미확인'.\n- 299줄(7절): '앱인지 시스템인지 미확인'.",
+    "suggestion": "두 화면의 바깥 상자를 motion 으로 감싼다. 닫을 때(←, 시스템 뒤로, 1:1채팅) y 를 0 → 70u 로 0.12초 ease-in(예 cubic-bezier(0.4,0,1,1)) 동안 옮긴 뒤 지금의 navigate 를 부른다. 불투명도는 바꾸지 않는다. 시스템 뒤로(popstate)에서도 나오게 하려면 라우트 바깥의 AnimatePresence 로 나가는 화면을 잠깐 남겨 둔다. friend-add.md 3절 215·219·226줄과 7절 299줄을 위 값으로 고친다.",
+    "severity": "기준과 다름",
+    "from": "audit-complete-A"
+   },
+   {
+    "pkg": "friend-add",
+    "file": "app/src/screens/friend-add/RegisteredFriendCard.tsx",
+    "location": "36줄 '1:1채팅' 버튼(data-testid friend-add-chat) className 의 active:bg-[#e8d300]",
+    "problem": "눌림 색을 CSS :active 로만 준다.\n- CDP 터치 흉내(touchStart 를 30~450ms 누른 채): 바탕이 rgb(253,229,0) 그대로였다.\n- 마우스로 누를 때만 rgb(232,211,0) 이 됐다.\n- 같은 조건에서 PressFade(pointer 상태로 그림)는 불투명도 0.28 로 바뀌었다.\n기준은 누르는 동안 #fde500 → #e8d300 이다(friend-add.md 226줄, @68.0~68.133). 이 눌림 모습에는 검사 캡처가 없다. 실제 기기 WebView 에서 :active 가 어떻게 되는지는 재지 않았다.",
+    "suggestion": "PressFade 처럼 pointerdown/up 상태로 바탕을 #e8d300 으로 바꾸거나, 공용 Pressable 의 rect 모양과 pressColor #e8d300 을 쓴다. friend-add.json 에 눌린 모습 캡처를 더한다(기준 @68.0~68.133 프레임).",
+    "severity": "의심",
+    "from": "audit-complete-A"
+   },
+   {
+    "pkg": "friend-add",
+    "file": "tools/specs/friend-add.json",
+    "location": "4줄 friend-add-sheet 캡처의 masks(이름·QR·업데이트·생일 자리만 가림)",
+    "problem": "기준 friend-add-qr.jpg 와 앱의 배너는 움직이는 그림의 서로 다른 장면이다. 기준은 PLAY 알약이 약 x 560..630, y 395..445 에 있고, 앱은 538..642 × 400..437 에 있다. 그래서 y 300~400 띠에 설명할 수 없는 빨강·청록이 남는다(그 띠 불일치 3.5~4.6%). 구조 차이가 아닌데 가려져 있지 않아서, 진짜 차이를 찾기 어렵게 만든다.",
+    "suggestion": "masks 에 [440,325,250,123] 을 더하고 why 에 '움직이는 배너 그림 — 기준과 다른 장면'이라고 적는다.",
+    "severity": "품질",
+    "from": "audit-complete-A"
+   }
+  ],
+  "data": [
+   {
+    "pkg": "data",
+    "file": "app/src/data/seed/random.ts",
+    "location": "makeKoreanName의 외자 갈래(name.slice(0, 2)), buildSeed 결과 friend-0558 (기준 friends.jpg 업데이트 프로필 1번 이름)",
+    "problem": "buildSeed(2026-12-09 19:08)로 만든 친구 1496명을 기준에서 읽은 이름과 맞춰 보니, 생성된 friend-0558의 2자 이름이 기준 업데이트 프로필 1번 이름과 글자까지 같았다. 흔한 이름이 난수로 우연히 나온 것이고, 같은 자리(업데이트 프로필)도 아니다(목록 ㅈ 칸). 다른 생성 이름·상태 메시지는 기준 낱말과 같거나 기준 낱말을 품은 것이 없었다.",
+    "suggestion": "우연으로 받아들일지 총괄이 정한다. 바꾸려면 씨앗이나 음절 목록을 바꿔 다시 대조한다. 기준 이름 목록을 코드에 넣어 거르는 방식은 그 자체가 기준 값 복사이므로 쓰지 않는다.",
+    "severity": "의심",
+    "from": "audit-privacy-2"
+   },
+   {
+    "pkg": "data",
+    "file": "app/src/lib/time.ts",
+    "location": "68줄 주석",
+    "problem": "formatPostTime 설명이 '(소식 화면이 먼저 정해 쓰던 값 — screens/feed/postTime.ts — 을 그대로 옮겼다)'고 하는데, 그 파일은 없다(screens/feed 에 postTime 이 없음). 지난 이동 기록이 근거처럼 남아 있어 읽는 사람이 없는 파일을 찾게 된다.",
+    "suggestion": "괄호를 지우거나, 경계값을 정한 문서(docs/spec/feed.md 의 해당 절)를 가리키게 고친다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   }
+  ],
+  "chrome": [
+   {
+    "pkg": "chrome",
+    "file": "app/src/components/chrome/TabScreen.tsx",
+    "location": "스크롤 요소([data-scroll-root]) — 방 주소 chat/:roomId 가 TabLayout 밖(app/src/app/router.tsx 73줄)이라 방에서 돌아오면 탭 화면을 새로 그림",
+    "problem": "채팅 목록을 900 내린 뒤 방(/chat/team-1)에 들어갔다가 ← 를 누르면 scrollTop 이 0 이다. history.back 도 0 이다(log-C.txt C2~C5). 방이 열리는 동안 TabLayout·ChatsTab 이 지워졌다가 새로 그려지기 때문이다. 검색 ← 도 같은 까닭으로 0 이 된다. 기준: video1 t115 는 지금 목록을 내려 머리 영역이 숨은 상태다. t116 에서 방에 들어가고 t119 에서 ← 를 누른다. t120 에서는 머리 영역이 다시 보이고 그 아래에 t115 맨 위에 있던 줄들이 그대로 보인다(목록 맨 위의 광고 배너가 아니다). SCENES t120 '스크롤된 위치 그대로', 3.2절 '오픈채팅방 1 → 지금 탭(스크롤 위치 유지)'과 같다. 같은 앱의 '방 → 뒤로 → 탭 목록' 흐름이고, chrome.md 6절의 '탭 화면을 새로 그림' 결정도 이 경로(채팅방에서 뒤로)는 다루지 않는다고 적었다. 채팅 탭 자체에서 내린 채 방을 오간 장면은 기준에 없어서 지금 탭을 근거로 삼았다.",
+    "suggestion": "뒤로(POP)로 탭 화면에 돌아올 때만, 떠날 때의 scrollTop 을 되살린다. TabScreen 이 지워질 때 location.key(또는 pathname+search)별로 모듈 Map 에 저장하고, useNavigationType()==='POP' 이고 저장 값이 있을 때 내용이 그려진 뒤 복원한다. 하단 탭을 눌러 오갈 때(PUSH)의 '맨 위부터'(chrome.md 6절)는 그대로 둔다. 복원 직후 머리 영역은 다 보이게 한다(t120). 친구 목록은 react-virtuoso 라 복원 시점에 주의한다. 다른 길로, 방을 탭 틀 위에 겹쳐 그려 탭 화면을 지우지 않으면(app) 아래 '방 나가기 전환'과 함께 풀린다.",
+    "severity": "기준과 다름",
+    "from": "audit-nav"
+   },
+   {
+    "pkg": "chrome",
+    "file": "app/src/components/icons/AppBarIcons.tsx",
+    "location": "52~58줄 AddFriendIcon(머리 원 cx 508, '+' 경로 M516.4 113.5 H531.2 / M523.8 106.1 V120.9)",
+    "problem": "요청 docs/requests/friends.md 6번(처리 표시 없음)이 그대로 남아 있다. friends.jpg 와 friends-top 캡처를 probe ink tol 60 으로 다시 쟀다.\n- 머리 원 잉크 열: 기준 499..519, 앱 498..517\n- y 95..101 의 오른쪽 끝: 기준 519, 앱 517\n- '+' 가로 획(y 113..120) 왼쪽 끝: 기준 516, 앱 515\n겹침 그림에서도 아이콘 왼쪽 테두리가 빨갛다.",
+    "suggestion": "요청 6번대로 고친다.\n- 머리 원 cx 508 → 약 509.5(오른쪽 끝이 519 에 오게)\n- '+' 세로 획 x 523.8 → 524.8, 가로 획 시작 516.4 → 517.4\n어깨 곡선은 따로 재지 않았으므로 머리만 옮긴 뒤 friends-top 겹침으로 확인한다.",
+    "severity": "기준과 다름",
+    "from": "audit-complete-A"
+   },
+   {
+    "pkg": "chrome",
+    "file": "app/src/components/chrome/tabBadges.ts",
+    "location": "22줄 `chats: 124`(설명 6~8줄) · app/src/app/TabLayout.tsx 19~21줄 설명, 41~49줄 UnreadBadgeSync · screens/chats/ChatsTab.tsx 31줄 · docs/spec/chrome.md 45줄",
+    "problem": "하단 채팅 탭 배지는 저장소를 처음 읽기 전까지 스토어 기본값 124(기준 스크린샷의 숫자를 코드에 박은 값)를 그린다. 그래서 안 읽은 수가 124 가 아닌 계정에서는 틀린 숫자가 잠깐 보인다. 잰 것: 새 브라우저 저장소로 http://127.0.0.1:5173/friends?seed=empty(빈 계정. EDITING.md 108줄: 배포 빌드의 기본)를 열고 [data-testid=tab-chats] 의 글자를 처음부터 기록했다(임시 스크립트, 지움). 563ms(11번째 프레임)에 '124', 599ms(14번째 프레임)에 '' — 약 36ms, 3프레임 동안 없는 숫자가 그려졌다. 예시 데이터로 열면 573ms 에 바로 '124' 가 나온다. TabLayout 19~21줄과 tabBadges 8줄의 '0 으로 숨었다 나타나는 깜빡임을 막는다'는 설명은 예시 데이터에서만 맞다. 원인은 구조다: 저장소 값(useUnreadTotal)을 effect 안에서 Zustand 스토어로 복사하기 때문에 복사본에 가짜 첫 값이 필요해졌다. 같은 값을 읽는 채팅 탭 '안읽음' 칩도 코드상 같은 길을 탄다(칩은 재지 않음).",
+    "suggestion": "chats 를 number | null('아직 모름')로 두고, null 이면 배지·칩 숫자를 그리지 않는다. 첫 읽기 전에 아무것도 안 보이는 편이 틀린 숫자보다 낫다. 또는 TabLayout 이 useUnreadTotal() 값을 BottomTabBar 에 props 로 넘기고, ChatsTab 은 useUnreadTotal() 을 직접 읽어서 effect 복사를 없앤다. docs/requests/edit-core.md 1(탭 배지를 편집 값으로)을 처리할 때 함께 고치고, chrome.md 45줄과 두 주석도 바꾼다.",
+    "severity": "버그",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "chrome",
+    "file": "app/src/components/chrome/CountBadge.tsx",
+    "location": "4줄, 9줄 주석",
+    "problem": "4줄 '공용 Badge(components/ui) 가 생기기 전까지 탭 틀에서 쓰는 것'은 지난 설명이다. ui 의 Badge 는 이미 있고, docs/api/ui.md 261줄과 Badge.tsx 6줄은 크기가 달라서 탭·칩 배지에 이 CountBadge 를 쓴다고 정했다. 9줄은 글자 크기를 '19.5u 쯤'이라 하는데 코드는 fs-19 이고 docs/api/chrome.md 137줄도 19u 다.",
+    "suggestion": "4줄은 '탭·칩용 높이 29 배지(목록 배지 35 는 ui Badge)'로 고친다. 9줄은 실제 값 19 와 그렇게 정한 근거를 적는다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "chrome",
+    "file": "app/src/components/chrome/ChipTabs.tsx",
+    "location": "22줄 prop 설명, 53줄 `item.badgeGap ?? 11`",
+    "problem": "기본값 11 의 근거가 now.jpg(지금 탭의 칩)다. 지금 탭은 만들지 않기로 했고(COMMON 1.7, chrome.md 6줄), 배지를 쓰는 유일한 곳인 ChatsTab.tsx 69줄은 9 를 넘긴다. 결국 기본값은 만들지 않는 화면만을 위해 남아 있다.",
+    "suggestion": "기본값을 9(chats.jpg)로 바꾸거나 badgeGap 을 필수로 하고, 설명에서 now.jpg 근거를 뺀다. 기본값을 9 로 바꾸면 ChatsTab 의 badgeGap: 9 도 지울 수 있다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   }
+  ],
+  "app": [
+   {
+    "pkg": "app",
+    "file": "app/src/app/AppFrame.tsx",
+    "location": "9줄 <Outlet /> (router.tsx 73줄 chat/:roomId 가 TabLayout 과 형제 경로)",
+    "problem": "방에서 나갈 때의 전환이 없다. 기준은 room.md 3절 '뒤로' 행이다. 방이 오른쪽으로 밀려 나가며(방 왼쪽 가장자리 71.883초 296 · 71.900초 390.5 · 72.017초 471 · 72.033초 사라짐, 약 0.15~0.2초) 밑의 채팅 목록이 드러나고, 목록은 처음에 검정 약 11%로 덮였다가 0 이 된다(video1@71.85~@72.03). SCENES t071(전환), t123(목록 위로 방이 오른쪽으로 밀려 나가는 중)도 같다. 지금은 ← 와 history.back 모두 첫 프레임(22ms)에 방이 사라지고 목록이 바로 보인다(방 ← 뒤 프레임마다 room·chats-list 유무를 잼). 방 주소가 TabLayout 과 형제라 주소가 바뀌는 순간 방이 지워지고, 밑에 그려 둘 채팅 탭도 없다. 들어갈 때는 기준도 한 프레임 사이에 바뀌므로 맞다.",
+    "suggestion": "AppFrame 의 Outlet 을 OverlayOutlet 처럼 빠지는 화면을 잠시 붙잡는 꼴(AnimatePresence + 처음 받은 자식 고정)로 바꾼다. 빠지는 것이 방일 때만 x 0 → 720(약 0.15~0.2초, 곡선은 미확인이라 room.md 7절 표의 위치에 맞춤)으로 밀어 내고, 밑 화면 어둠막을 0.11 → 0 으로 걷는다. 다른 길: 방을 탭 틀 위 겹침 자리로 옮겨 채팅 탭을 지우지 않는다. 그러면 위의 스크롤 위치 문제도 함께 풀린다. 시스템 뒤로도 같은 전환이 되게 한다.",
+    "severity": "빠짐",
+    "from": "audit-nav"
+   },
+   {
+    "pkg": "app",
+    "file": "app/src/app/AppFrame.tsx (함께: app/src/app/router.tsx, app/src/screens/room/useRoomBack.ts)",
+    "location": "AppFrame 의 <Outlet /> — /chat/:roomId 에서 다른 주소로 나갈 때(room-back 누름, 브라우저 뒤로)",
+    "problem": "방에서 채팅 목록으로 돌아갈 때 전환이 없다. 기준(room 명세 3절 '뒤로', video1@71.85~72.03)에서는 방이 오른쪽으로 밀려 나가고, 밑의 목록이 어둡게 덮였다가 밝아진다. 재현: /chats(seedState=video)에서 첫 줄을 눌러 방에 들어간 뒤 room-back 을 누르고, rAF 마다 [data-testid=room] 위치를 기록했다. 6ms 에는 방(left 0)이고, 93ms 에는 이미 /chats 이며 방 요소가 없다. 중간 프레임은 0개다. 라우터 어디에도 전환이 없으므로 브라우저 뒤로도 같다. 기준을 60fps 로 다시 뽑아(71.75~72.15) 잰 값: 방 왼쪽 가장자리는 296 → 390 → 470 → 사라짐(명세와 같음). 밑 목록은 옆으로도 밀려 있었다(명세 7절 '밑 목록이 얼마나 밀려 있다가 돌아오는지'의 답). 하단 탭 채팅 아이콘+배지 묶음의 왼쪽 끝이 94 → 118 → 138 → 200(최종)이므로, 목록 x = −0.25 × (720 − 방 왼쪽 가장자리)다(−106·−82·−62, 세 점의 비 0.248~0.25). 목록 흰 면은 #e2e2e2 → #e8e8e8 → #eeeeee → #fdfdfd 로, 검정 10.7%·8.3%·5.9%·0 이다. 이는 방이 아직 덮고 있는 비율(0.589·0.458·0.347)의 약 0.18배다. 시간은 영상이 프레임을 건너뛰어(71.9~72.0 이 같은 프레임 7장) 대략 0.15~0.2초이고, 곡선은 미확인.",
+    "suggestion": "라우터 수준에서 나가는 화면을 잠깐 붙잡아 두는 전환을 넣는다. /chat/* 에서 다른 주소로 갈 때(POP·replace 포함), 직전 outlet 요소(useOutlet 결과를 ref 로 얼려 둠)를 위에 두고 translateX 0 → 720 을 약 0.15~0.2초에 움직인다. 같은 진행도로 새 화면에는 x = −0.25 × (720 − 방 가장자리)와 검정 막(0.18 × 남은 비율)을 준다. 끝나면 얼린 요소를 뺀다. 움직이지 않을 때는 지금과 화소가 같아야 한다(EditHost·캡처에 영향 없음). 들어갈 때(목록 → 방)는 기준에 중간 프레임이 없으니 지금처럼 바로 바꾼다. room 명세 3절·7절의 해당 줄을 위 값으로 고친다.",
+    "severity": "빠짐",
+    "from": "audit-complete-B"
+   },
+   {
+    "pkg": "app",
+    "file": "app/src/index.css",
+    "location": "index.css 61줄 body 바탕 #e9eaec; app/src/main.tsx 12~14줄(await prepareData() 뒤 createRoot); app/index.html 10~11줄",
+    "problem": "요청 docs/requests/feed.md 3번(처리 표시 없음)이 그대로 남아 있다. 그 요청에서 '미확인'이던 길이를 쟀다. 개발 서버에서 새 브라우저로 세 번 열었다.\n- 첫 그림(first-paint): 472 / 324 / 332ms\n- 시작 화면(#111111)이 그려진 때: 486 / 395 / 369ms\n그래서 시작 화면 전에 14~71ms 동안 body 바탕이 화면 전체에 보인다. 그 색은 흰색이 아니라 #e9eaec 다. 기준 video1 0.27~1.80초는 시스템 애니메이션 뒤 바로 검은 시작 화면이다(feed.md 1.S·3절).",
+    "suggestion": "index.html 에 <style>html,body{background:#111111}</style> 을 넣어 첫 그림부터 시작 화면 색이 되게 한다. 시작 화면이 끝나 /friends 로 넘어갈 때(또는 첫 렌더 뒤) html·body 바탕을 index.css 값으로 되돌린다. 다른 방법은 시작 화면을 먼저 그리고 prepareData 를 그 1.13초 안에서 기다리는 것이다. 어느 쪽이든 SplashPage 는 바꾸지 않는다. 고친 뒤 같은 방법(새 브라우저, paint 시각)으로 #111111 이 아닌 프레임이 없는지 본다.",
+    "severity": "기준과 다름",
+    "from": "audit-complete-A"
+   },
+   {
+    "pkg": "app",
+    "file": "app/src/app/RouteError.tsx",
+    "location": "8줄 className 'p-4 text-[13px] …', 10줄 'mt-2'",
+    "problem": "`text-[13px]` 는 CSS px 값이다(COMMON 6절 금지). 같은 줄의 p-4·mt-2 는 일반 Tailwind 습관(16px·8px)으로 쓴 것으로 보이지만, 이 프로젝트의 간격 단위는 1u(index.css 16줄 --spacing = 100cqw/720)라 실제로는 4u·2u 로 거의 붙어 버린다. 배우는 사람이 Tailwind 기본 크기로 잘못 읽게 되는 자리다.",
+    "suggestion": "u 로 다시 쓴다(예: p-30, fs-26 leading-36, mt-12). 오류 화면 모양은 기준이 없으니 값을 정하고 주석에 '정한 값'이라 적는다.",
+    "severity": "위반",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "app",
+    "file": "app/src/screens/friend-add/useGoBack.ts",
+    "location": "friend-add/useGoBack.ts 14~21줄 · chats/NewChatSheet.tsx 129~142줄(파일 안 복사본) · search/useSearchBack.ts 9~16줄 · room/useRoomBack.ts 9~16줄",
+    "problem": "'앱 안에 앞 화면이 있으면 navigate(-1), 없으면 fallback 주소로 replace' 하는 훅을 네 묶음이 따로 만들었다. 셋은 history.state.idx 를 보는 같은 코드를 복사했다(NewChatSheet 주석도 '같은 방법을 friend-add 의 useGoBack 도 쓴다'고 적음). 방만 location.key === 'default' 로 가르는데, friend-add/useGoBack.ts 12줄은 바로 그 방법이 '첫 항목을 replace 한 화면을 놓친다'고 적어 두었다. 지금은 /chat/:id 로 replace 해 들어가는 길이 없어 방도 맞게 동작한다(AddByContactPage 59줄은 push). 하지만 읽는 사람은 서로 어긋난 규칙 둘을 보게 되고, 한 곳을 고쳐도 나머지는 그대로 남는다. COMMON 6절 '여러 화면이 함께 쓰는 것은 공용 구역'에 어긋난다.",
+    "suggestion": "라우터 곁(예: app/src/app/useGoBack.ts)에 근거 주석을 단 useGoBack(fallback) 하나를 두고 네 곳을 그것으로 바꾼다. 묶음별 담당(friend-add·chats·search·room)은 자기 복사본을 지우고, docs/api/room.md 의 useRoomBack 줄도 고친다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   }
+  ],
+  "ui": [
+   {
+    "pkg": "ui",
+    "file": "app/src/screens/room/useRoomBack.ts",
+    "location": "전체(같은 일: screens/friend-add/useGoBack.ts, screens/chats/NewChatSheet.tsx 135~142줄 useGoBack, screens/search/useSearchBack.ts)",
+    "problem": "'← 로 돌아가되 앱 안에 이전 항목이 없으면 정한 주소로 replace' 로직이 네 벌 있다. docs/requests/friend-add.md 3 은 두 벌이라고 적었지만 search 와 room 에도 있다. 셋은 history.state.idx > 0 으로 가르고, 방(useRoomBack)만 location.key === 'default' 로 첫 항목을 가린다. friend-add/useGoBack.ts 주석은 key 방식이 '첫 항목을 replace 한 화면'을 놓친다고 적었다. 지금 흐름에서는 방이 replace 로 첫 항목이 되는 길이 없어 실제 오동작은 찾지 못했다. 주소로 바로 연 /chat/general·/chat/empty 의 ← 는 /chats 로 바르게 갔다.",
+    "suggestion": "공용 useGoBack(fallback) 을 하나 두고(요청 friend-add 3 에 search·room 을 더해) 네 곳이 쓰게 한다. 첫 항목 판정은 idx 로 통일한다. 위의 '빠른 두 번 누름' 방어(지금 주소와 같으면 push 하지 않기)도 같은 곳에 두면 좋다.",
+    "severity": "품질",
+    "from": "audit-nav"
+   },
+   {
+    "pkg": "ui",
+    "file": "app/src/components/ui/SubAppBar.tsx",
+    "location": "33~42줄 ← Pressable(circleSize 74, 나머지는 기본값); docs/spec/ui.md 286줄",
+    "problem": "머리줄 ← 의 눌림 원은 Pressable 기본값을 쓴다. 가운데에서 24/38 크기로 시작해 65ms 동안 일정한 빠르기로 커진다.\n기준(연락처 화면 ←, video1 37.997~38.18, 60fps):\n- 첫 프레임에 이미 약 56x58 원이 중심 (57.5,107.5) 에 보이고, 커지면서 중심이 (52,104) 로 옮겨 간다.\n- 진하기는 밝기 246→239→232→226→223 으로, 약 0.067초에 다 찬다.\n- 지름은 38.097 에 약 75, 끝 크기는 75(50% 기준)~77, 색은 223(바탕 253)이다.\n이 꼴은 상단바 아이콘 눌림(ui.md 216줄: 누른 자리에서 시작해 아이콘 가운데로 옮겨 가며 커짐, 진하기 63~80ms)과 같다. ui.md 286줄은 '따로 재지 않음 → 가운데에서 커짐'으로 남아 있다. 앱의 끝 모습은 허용치 안이다. 누른 자리 +5,+3 에서 500ms 뒤 캡처하면 16..89 × 67..140(지름 74), 중심 (52.5,103.5), 색 226.",
+    "suggestion": "SubAppBar 의 ← Pressable 에 MainAppBar.tsx 38줄 PRESS_CIRCLE 과 같은 움직임 값을 준다.\n- circleFrom=\"pointer\"\n- circleGrowDuration 0.24, ease [0.2,0.8,0.5,1]\n- 진하기 0.07초\n- pressMinDuration 0.25\n- 떼기 0.1\n- 지름은 74 그대로\n두 곳이 같은 값을 쓰도록 PRESS_CIRCLE 을 ui 로 옮겨 공유하는 편이 낫다. ui.md 286줄은 위 잰 값으로 바꾼다.",
+    "severity": "기준과 다름",
+    "from": "audit-complete-A"
+   },
+   {
+    "pkg": "ui",
+    "file": "app/src/components/overlay/BottomSheet.tsx",
+    "location": "91줄 setPointerCapture, 119~129줄(header 가 손잡이 div 안에 있음), 12~13줄 머리 주석",
+    "problem": "header 는 손잡이 div 안에 그려지고, 손잡이는 pointerdown 때마다 조건 없이 setPointerCapture 를 한다. 그래서 마우스로 누르면 click 이 손잡이로 가고 header 안 단추가 눌리지 않는다. edit-core 가 Edge·playwright 로 확인해 docs/requests/edit-core.md 3 에 요청했지만(EDITING 9절에도 적힘) 코드는 그대로다. 지금은 header 를 넘기는 곳이 없어 드러나지 않을 뿐이고, 34줄 props 설명만 보고 쓰면 그대로 걸린다. 또 13줄 '지금은 쓰는 화면이 없다'는 틀렸다: components/edit 의 EditSheet·EditMenu·ClockSheet·PersonPicker 가 이 시트를 쓴다. 12줄 '(채팅방 첨부)'도 지난 설명이다.",
+    "suggestion": "onPointerDown 에서 e.target.closest('button, input, textarea, select, a') 이면 붙잡지 않거나, header 를 손잡이 div 밖(바로 아래)에 그린다. 머리 주석은 '편집 시트들이 쓴다'로 고친다.",
+    "severity": "버그",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "ui",
+    "file": "app/src/components/ui/Pressable.tsx",
+    "location": "16~19줄 머리 주석",
+    "problem": "'상단바 아이콘은 130~160ms 동안 커지고, 떼면 처음에 빨리 나중에 천천히 옅어진다 → pressOutEase 등으로 chrome 이 그 값을 준다'고 적혀 있다. 그러나 실제 chrome 은 MainAppBar.tsx 38~45줄 PRESS_CIRCLE 에서 커짐 0.24초 cubic-bezier(0.2,0.8,0.5,1), 옅어짐 0.1초 직선을 쓰고 pressOutEase 를 넘기지 않는다(MainAppBar 27~28줄 '곡선은 정하지 못했다 → 0.1초 직선', docs/spec/chrome.md 90·105줄). 공용 부품 설명이 지난 측정값을 가르치고 있다.",
+    "suggestion": "숫자를 지우고 'MainAppBar 의 PRESS_CIRCLE·chrome.md 2절 참고'로 가리키게 하거나, 지금 쓰는 값으로 고친다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "ui",
+    "file": "app/src/components/ui/Avatar.tsx",
+    "location": "Avatar.tsx 36~50줄 superellipse · screens/search/Squircle.tsx 7~20줄",
+    "problem": "검색의 Squircle.tsx 가 Avatar 의 초타원 계산(superellipse, n = 2.5, 96점)을 글자 그대로 복사했다. Squircle 머리 주석과 docs/requests/search.md 3 이 ui 에 공용화를 요청했지만 아직 그대로다. 친구 카드의 '+N' 칸은 바로 옆 아바타와 같은 모양이어야 하는데, Avatar 의 n 이나 점 수를 고치면 이 칸만 옛 모양으로 남는다.",
+    "suggestion": "Avatar.tsx 에서 모양을 내보낸다(예: export function SquircleFill({ color }), 또는 AvatarSpec 에 { kind: 'color', color }). 그 뒤 search 담당이 Squircle.tsx 를 지운다. Avatar 는 지금 edit-core 가 고치는 중이니 그 작업이 끝난 뒤에 한다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "ui",
+    "file": "app/src/components/ui/Badge.tsx",
+    "location": "6줄 주석, 18줄",
+    "problem": "6줄은 '하단 탭·칩의 배지(높이 30·27)는 CountBadge 를 쓴다'고 하는데, 이 높이가 CountBadge(7줄 '29 로 통일')와 docs/api/chrome.md 137줄(높이 29)과 다르다. 18줄 `props.kind === 'count' ? (props.max ?? 999) : 0` 은 15~17줄에서 dot 을 먼저 돌려보낸 뒤라 늘 앞쪽 가지만 탄다(TypeScript 가 이미 count 로 좁혔다). 읽는 사람이 0 이 나오는 경우를 헛되이 찾게 된다.",
+    "suggestion": "6줄은 '높이 29(CountBadge)'로, 18줄은 `const max = props.max ?? 999` 로 고친다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   }
+  ],
+  "room": [
+   {
+    "pkg": "room",
+    "file": "app/src/screens/room/MessageList.tsx (함께: app/src/screens/room/ScrollOverlays.tsx)",
+    "location": "scrollToBottom(약 196줄), onScroll/onInput 의 USER_INPUT_WINDOW_MS 조건(약 104~118줄), <ScrollIndicator visible={forceIndicator || userScrolling}>",
+    "problem": "맨 아래로 버튼을 누르면 기준은 움직이는 동안 오른쪽 스크롤 막대와 날짜 칩을 보이는데, 앱은 둘 다 보이지 않는다. 앱의 막대·칩은 스크롤 요소 안의 입력(wheel·touch·pointerdown·keydown) 뒤 1초 안에 일어난 스크롤에만 뜬다. 그런데 버튼은 스크롤 요소 밖에 있어 입력으로 잡히지 않는다. 재현: chat/general 에서 맨 아래보다 2766 위로 올린 뒤 room-scroll-down 을 누르고 rAF 마다 기록했다. room-scroll-thumb·room-date-chip 은 끝까지 없었다. 기준(video2 를 60fps 로 뽑음): 막대는 @22.083 에 처음 보이며(바로 앞 @22.067 에는 없음), 그 프레임에서 이미 다 진하다. 자리는 x 711.5..720, y 780..961, 색은 #738394 로 뒤 프레임과 같다. 즉 페이드 인이 보이지 않는다. 막대는 맨 아래 1203..1462 까지 내려간다. 날짜 칩은 시작 약 0.2초 뒤부터 보이고, 멈춘 자리는 x 517..697, y 1306..1360 이다. 막대 위 끝이 1204 에 닿은 프레임부터 세면, 막대는 약 0.15초(9프레임), 칩은 약 0.3초(18프레임) 뒤에 옅어지기 시작한다. 막대는 그 뒤 0.18초에 약 82% 옅어졌고, 그다음은 이모티콘 패널이 열려 보이지 않는다. 손으로 굴린 @11.3~11.95 에서는 막대가 0.65초 넘게 진한 채 그대로였다. 앱은 나타날 때 0.15초 페이드 인하고, 마지막 스크롤 0.8초 뒤 0.15초에 사라진다(wheel 로 재현해 기록).",
+    "suggestion": "scrollToBottom 에서 '자동 이동이지만 막대를 띄움' 표시를 남긴다. 예: lastInput 을 ref 로 꺼내 지금 시각으로 두거나, setUserScrolling(true) 을 한 뒤 이동이 끝나면 숨김 타이머를 시작한다. 버튼으로 내린 경우의 사라짐은 잰 값(멈춘 뒤 막대 0.15초, 칩 0.3초에 옅어지기 시작)을 쓰고, 손으로 굴린 경우는 지금 값(0.8초)을 그대로 둘 수 있다. ScrollIndicator 의 나타날 때 0.15초 페이드 인은 기준에서 보이지 않으니 빼는 것을 검토한다. 명세 2.5·7절('막대와 날짜 칩이 사라지는 시간')에 이 값을 적는다.",
+    "severity": "기준과 다름",
+    "from": "audit-complete-B"
+   },
+   {
+    "pkg": "room",
+    "file": "app/src/screens/room/MessageList.tsx",
+    "location": "scrollToBottom 의 virtuoso.scrollToIndex({ index: 'LAST', align: 'end', behavior: 'smooth' })",
+    "problem": "맨 아래로 이동하는 시간을 앱이 정하지 않고 브라우저의 부드러운 스크롤에 맡긴다. 이 저장소의 캡처 브라우저(Playwright msedge headless)에서는 한 프레임 만에 끝까지 간다(남은 거리 2766 → 0 이 연속 rAF 두 번 사이). 같은 브라우저에서 element.scrollTo({behavior:'smooth'}) 도 바로 간다. 기준(명세 3절): @22.08 에 시작해 @22.25 에 거의 맨 아래에 닿고, 약간 되튀며 @22.55 에 멈춘다. 60fps 추출에서는 막대 위 끝이 779 → 1204 로 15프레임(0.25초) 걸렸고, 1194 로 10 되튄 뒤 15프레임(0.25초)에 걸쳐 1204 로 돌아왔다. 실제 휴대폰 브라우저에서의 시간은 재지 못했다.",
+    "suggestion": "네이티브 smooth 대신 rAF 로 scrollTop 을 직접 움직여 시간을 고정한다(약 0.25초 감속 이동, 원하면 약 0.25초 되튐 안착). 가상 목록 높이가 바뀌므로 끝 위치는 프레임마다 scrollHeight 로 다시 계산한다. 그러면 캡처로도 움직임을 확인할 수 있다.",
+    "severity": "의심",
+    "from": "audit-complete-B"
+   },
+   {
+    "pkg": "room",
+    "file": "app/src/screens/room/ScrollOverlays.tsx (막대 h-152.5), app/src/screens/room/metrics.ts INDICATOR.thumbH, docs/spec/room.md 7절",
+    "location": "ScrollIndicator 의 room-scroll-thumb 길이, 명세 7절 '스크롤 막대 길이가 150~155 일 때와 286 일 때의 차이(끄는 중인지)'",
+    "problem": "기준의 막대 길이는 위치에 따라 다르다. 맨 아래 근처에서는 약 256~270 이다. 손으로 굴리기 시작한 video2 @8.9~9.5 에서 1182..1438, 1095..1364, 1077..1346 이었고, 버튼으로 맨 아래에 간 뒤(@22.25~22.9, 손을 대지 않은 상태)에는 1203..1462 로 약 259 였다. 더 위에서는 약 150 이다(@9.62 976..1124, @11.3~11.95 726..878). 앱은 늘 152.5 다. 버튼 이동 뒤 손을 대지 않았는데도 259 이므로, 명세 7절의 '끄는 중인지' 가설은 맞지 않는다. 길이를 정하는 규칙은 미확인.",
+    "suggestion": "명세 7절에 위 잰 값을 적고 '끄는 중' 가설을 지운다. 길이 규칙(예: 맨 아래에서의 거리에 따른 길이)을 정할 근거가 생기면 그 규칙으로 막대 길이를 바꾸고, 그전까지는 코드를 그대로 두고 남은 차이로 기록한다.",
+    "severity": "의심",
+    "from": "audit-complete-B"
+   },
+   {
+    "pkg": "room",
+    "file": "tools/specs/room.json",
+    "location": "captures 목록(뒤로 누름 상태가 없음)",
+    "problem": "명세 1.1 끝의 '뒤로를 누른 상태'(video1@71.85, 지름 76, 중심 52.5,103.5, #92a7b5)에 해당하는 검사 캡처가 없다. 직접 재 보니 앱은 맞다. 앱에서 y 76 에서는 x 27..78, x 30 에서는 y 73..134 로, 지름 76·중심 (52.5,103.5) 이다. 색은 #96abb8 로 명세와 4 차이라 허용 안이다. 기준 프레임(60fps 추출 71.867)에서도 원 왼쪽 끝이 y 76 에서 25~27 이다.",
+    "suggestion": "room-empty 캡처와 같은 주소에서 room-back 에 pointerdown 만 보내고(chats-press-row 의 eval 방식), 300ms 기다려 video1@71.85 와 겹쳐 보는 캡처 room-empty-back-press 를 더한다.",
+    "severity": "빠짐",
+    "from": "audit-complete-B"
+   },
+   {
+    "pkg": "room",
+    "file": "app/src/screens/room/MessageList.tsx",
+    "location": "209줄 scrollerRef={(el) => setScroller(…)}",
+    "problem": "렌더할 때마다 새 함수를 scrollerRef 로 넘긴다. react-virtuoso 4.18.24 는 이 콜백을 effect 의존성에 넣는다(node_modules/react-virtuoso/dist/index.mjs 2487~2492줄: 정리할 때 old(null) 를 부르고 scroll 듣개를 떼고, 다시 new(el) 를 부르고 듣개를 붙임, 2704줄에서 prop 을 받음). 그래서 콜백이 바뀔 때마다 듣개를 다시 붙이고 setScroller(null)→setScroller(el) 이 불린다. MessageList 는 스크롤하는 동안 프레임마다 setState(read) 를 하므로 그때마다 이 일이 되풀이된다. 잰 것(임시 스크립트, 지움): 채팅 목록 첫 방에서 휠 −120 을 30ms 간격으로 20번 굴리자 room-list 요소에 scroll 듣개가 21번 새로 붙었다. wheel 듣개는 1번 그대로라 MessageList 자기 effect 는 다시 돌지 않았다 — 다시 붙은 것은 Virtuoso 안쪽이다. 방에 들어오는 동안에도 MessageList 의 3개 말고 7번 더 붙었다. 보이는 고장은 없지만 '인라인 콜백 prop 이 라이브러리 effect 를 매번 다시 돌린다'를 배우기 좋은 자리다.",
+    "suggestion": "한 번만 만든 함수를 넘긴다. 예: const onScroller = useCallback((el: HTMLElement | Window | null) => setScroller(el instanceof HTMLElement ? el : null), []). 고친 뒤 같은 측정에서 스크롤 중 다시 붙는 수가 0 인지 본다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "room",
+    "file": "app/src/screens/room/MessageList.tsx",
+    "location": "85~182줄(useEffect 하나), 142줄, 220줄",
+    "problem": "(1) effect 하나가 약 100줄에 걸쳐 다섯 가지 일을 한다: 스크롤 위치를 상태로 옮기기(read), 사용자 입력 판정과 막대 숨김 타이머, 끝에 붙이기(stickToEnd), 붙음·떨어짐(keepPinned), 키보드·제스처 바 변화 보정(ResizeObserver). 닫힌 변수(lastInput·height·area·top)를 서로 나눠 써서 한 부분만 떼어 읽기 어렵다(컴포넌트 전체 약 165줄). (2) 142줄은 react-virtuoso 내부 속성 [data-testid=virtuoso-item-list] 로 목록 요소를 찾는다. 이 이름은 dist/index.mjs 에만 있고 형 선언(dist/index.d.ts)에는 없어 공개 API 가 아니다. 이름이 바뀌면 `if (itemList)` 때문에 오류 없이 끝 붙이기 관찰만 조용히 빠진다. (3) 220줄 increaseViewportBy={{ top: 1600 * unit, bottom: 800 * unit }} 의 1600·800 에 까닭이 적혀 있지 않다.",
+    "suggestion": "일 단위로 훅을 나눈다(예: useScrollReadout, usePinToBottom, useFollowInputArea). 목록 요소는 공개 API 로 얻는다: components={{ List }} 에 forwardRef 로 ref 를 받거나, 이미 쓰는 totalListHeightChanged 에서 stickToEnd 를 부른다. 1600·800 은 이름 붙인 상수와 근거 주석으로 바꾼다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "room",
+    "file": "app/src/screens/room/MessageContent.tsx",
+    "location": "96줄 `message.image ?? { width: 9, height: 20 }`, 39줄 주석",
+    "problem": "사진 메시지에 image 가 없으면 { width: 9, height: 20 } 을 넘겨 360x800u 세로 사진 자리를 그린다. 그런데 PhotoView 설명(39줄)은 '크기를 모르면 정사각형'이라 하고, 그 정사각형은 width·height 가 0 이하일 때만 나온다. '크기를 모름'의 기본값이 두 곳에 서로 다르게 있고, 9:20 에는 이름도 근거도 없다(metrics.ts PHOTO 설명의 720x1600 비율로 보이지만 적혀 있지 않음).",
+    "suggestion": "기본 비율을 metrics 의 이름 붙은 상수(예: PHOTO.defaultRatio = 1600 / 720, 근거 video2@9.62 의 사진)로 두고 PhotoView 한 곳에서만 정한다. 39줄 주석은 실제 규칙으로 고친다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   },
+   {
+    "pkg": "room",
+    "file": "app/src/screens/room/Bubble.tsx",
+    "location": "59·62·149줄",
+    "problem": "답장 머리줄·인용 줄의 줄 높이 27(className 의 leading-27)의 절반인 13.5 가 이름 없이 계산식 네 곳에 들어 있다: REPLY.headCenter - 13.5, REPLY.quoteCenter - 13.5 - (REPLY.headCenter + 13.5), REPLY.quoteCenter + 13.5. 줄 높이를 바꾸면 className 만 바뀌고 위치 계산은 그대로 남는다. 13.5 가 무엇인지도 바로 알기 어렵다.",
+    "suggestion": "metrics.REPLY 에 lineH: 27 을 두고, 글 줄 높이(style lineHeight)와 위치 계산(lineH / 2)이 모두 그 값을 쓰게 한다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   }
+  ],
+  "feed": [
+   {
+    "pkg": "feed",
+    "file": "app/src/screens/splash/SplashPage.tsx",
+    "location": "16줄 주석",
+    "problem": "머무는 시간의 근거로 compare/_tmp/measure-feed/b-splash 를 적었다. 지금은 있지만 compare/_tmp 는 작업이 끝나면 지우는 임시 자리라 곧 없는 경로가 된다. chats/RoomPreview.tsx 11줄이 가리키는 compare/_tmp/build-chats 는 이미 없어졌다.",
+    "suggestion": "바로 아래 17~20줄의 프레임 표가 이미 근거이므로 경로를 뺀다. 또는 그 표를 docs/spec/feed.md 로 옮기고 그 절을 가리킨다.",
+    "severity": "품질",
+    "from": "audit-quality"
+   }
+  ]
+ },
+ "summaries": {
+  "audit-privacy-2": "2차 검증 뒤 새로 지은 더미를 기준 프레임과 자리마다 다시 맞춰 봤다. 기준 프레임은 friends.jpg, chats.jpg, video1 t006·t010~t017·t020~t024·t043~t070·t074~t078·t089~t096, video2 t006~t011이다. 여기에 두 가지 기계 대조를 더했다. 하나는 기준에서 읽은 실제 값 약 150개를 저장소 전체에서 글자 그대로 찾은 것이고, 다른 하나는 buildSeed가 만든 예시 데이터 2353개 글과 기준 낱말 97개를 맞춘 것이다. 기준 값이 글자 그대로 남은 곳은 두 군데뿐이었다. 명세가 일부러 같게 둔 'ㅇ' 칸 자모 이름 7개, 그리고 이름 생성기가 우연히 만든 2자 이름 하나다. 대신 새 더미 여럿이 낱말만 바꾸고 기준의 짜임이나 기호 배열을 자리마다 그대로 지키고 있었다. 이 가운데 검색 프로필 3번(자음+점+별명+이름 속 전화번호 꼴)과 팀채팅 방 이름(대괄호 속 3자+빈칸+3자 모임 이름)은 [판정]의 위반에 해당한다. 친구 목록 1번과 'ㅇ' 칸 11번, 단체방 이름, 영문 한 글자 머리를 붙인 이름(채팅 2·20·23번 줄, 친구 추가 결과 카드), 검색 프로필 태그의 갈래, 친구 추가 입력 글자는 의심으로 적었다. 흔한 표기이거나 정렬·검색 조건과 얽혀 있어서다. 문서 쪽 문제는 두 가지다. 기준과 너무 닮아 바꿨던 옛 더미 두 개가 요청서 기록에 그대로 남아 있다. 또 명세 4절의 \"기준의 형태\" 칸이 기호 배열과 실제 글자 일부까지 적어, 더미가 그 배열을 따르게 만들고 있다. 그림(자산 54장, 명세 조각 84장)에는 얼굴·개인 사진·이름·번호·QR이 없었다. 끝난 작업의 임시 폴더 9개와 compare/_scout에는 대화·계좌 번호·QR 카드가 보이는 기준 조각과 연속 프레임이 남아 있어 목록만 적었다. 아무것도 고치지 않았고, 내 임시 파일은 모두 지웠다.",
+  "audit-nav": "플레이라이트 임시 스크립트로 한 브라우저 안에서 시작 화면, 하단 탭, 친구·소식 칩, 친구 추가 시트, QR·연락처, 1:1채팅, 채팅 탭, 방, 검색, 새 채팅 시트, 설정 팝오버, 안읽음 필터를 차례로 눌러 봤습니다. 주소로 바로 연 15개 화면, 빠른 두 번 누르기, ←와 history.back이 겹치는 경우도 해 봤고, 단계마다 주소·history idx·보이는 화면·오류를 기록했습니다. 보통의 흐름은 모두 기준(SCENES 3.1·3.2, ARCHITECTURE 7·9절)대로였습니다. QR·연락처에서 뒤로 가면 시트 없이 친구 탭으로 오고, 1:1채팅 뒤 뒤로를 누르면 채팅 탭, 한 번 더 누르면 친구 탭입니다. 시트·팝오버가 열려 있으면 뒤로 가기가 그것부터 닫고, ←와 시스템 뒤로의 결과도 같았습니다. pageerror·console.error·warning은 모든 흐름에서 0이었습니다. 찾은 것 가운데 가장 중요한 것은 두 가지입니다. 하나는 같은 버튼을 30~60ms 간격으로 두 번 누르면 같은 주소가 history에 두 칸 쌓이는 것입니다. 새 채팅이 이렇게 쌓인 뒤 ←를 누르면 주소는 /chats/new에 남은 채 시트가 사라지고, 새 채팅을 다시 눌러도 열리지 않습니다. 다른 하나는 안읽음 필터에서 새 채팅 시트를 열면 주소에서 filter가 빠져, 시트 밑 목록과 칩이 '전체'로 바뀌었다가 닫을 때 되돌아오는 것입니다. 방에서 돌아오면 채팅 목록이 맨 위로 돌아갑니다(기준 v1 t115→t120은 스크롤 자리를 지킴). 방에서 나갈 때 오른쪽으로 밀려 나가는 전환(room.md 3절)도 없습니다. 하단 탭 이동이 history에 쌓여 시스템 뒤로가 탭을 거꾸로 되짚는 것은 기준에 근거가 없어 '의심'으로 적었습니다. 뒤로 가기 대체 로직이 네 벌로 흩어진 것은 '품질'로 적었습니다.",
+  "audit-complete-B": "chats·search·room 세 묶음의 검사 캡처 26장을 두 번 돌렸다. 수치는 앞서 잰 값과 같았고 페이지 오류는 없었다. 캡처마다 side 그림을 다 보고, 의심 구역은 겹침 그림을 잘라 보았다. 정지 화면에서는 가림·더미·영상 번짐으로 설명되지 않는 새 차이를 찾지 못했다. 대신 움직임에서 기준과 다른 것이 나왔다. 첫째, 방에서 뒤로 갈 때 기준은 방이 오른쪽으로 밀려 나간다. 그동안 밑의 목록은 방이 덜 비운 폭의 0.25배만큼 왼쪽에 있다가 따라 들어오고, 검정 약 18%에서 밝아진다. 앱은 한 프레임에 바뀐다. 라우터 수준의 전환이 필요하며, 잰 값을 함께 적었다. 둘째, 맨 아래로 버튼을 누르면 기준은 스크롤 막대와 날짜 칩을 띄우고, 멈춘 뒤 0.15초(막대)·0.3초(칩)에 옅어진다. 앱은 버튼이 스크롤 요소 밖에 있어 막대와 칩이 전혀 뜨지 않는다. 또 그 이동을 브라우저 smooth 에 맡겨, 캡처 브라우저에서는 한 프레임에 끝난다(의심). 막대 길이가 맨 아래 근처에서 약 259로 길어지는 것도 재어 보니 명세 7절의 '끄는 중' 설명과 맞지 않았다. chats 는 칩·팝오버·시트·검색 이동과 방에 다녀온 뒤 128→124 가 모두 맞았다. 상단바 눌림 원과 시트 열림·닫힘도 기준 프레임과 맞았다(시트 닫힘 350ms 맞춤 RMS 1.86u). chats 명세 쪽은 두 가지를 적었다. 미확인이던 '알아보기' 버튼 색은 칩 색이 아님을 확인했고, 3.1·3.2 의 시간 표기는 공용 구현과 어긋나 보이니 정리가 필요하다. search 는 새로 고칠 것을 찾지 못했다.",
+  "audit-complete-A": "friends, friend-add, feed 세 묶음의 check 25개를 모두 돌렸고, 문제 줄 없이 통과했다. 겹침 차이는 대부분 더미 글자·사진·글꼴·영상 흐림으로 설명된다. 남은 차이는 주로 움직임과 행동에 있다. 첫째, 친구 색인 막대를 'ㄱ' 위로 끌어도 목록이 맨 위로 가지 않는다. 기준에서는 18.93~19.16초에 풍선 'ㄱ'이 다 보이는 채로 목록이 맨 위까지 올라가고, 명세 3절 266줄에도 적혀 있다. 둘째, QR·연락처 화면을 닫을 때 기준은 세 번 모두 화면이 아래로 70만큼 약 0.12초 동안 밀린 뒤 바뀌는데, 앱은 바로 바뀐다. 공용 부분은 세 가지다. 머리줄 ← 의 눌림 원은 기준에서 상단바 아이콘처럼 누른 자리에서 시작해 가운데로 옮겨 가며 커지는데, 앱은 가운데에서 65ms 만에 커진다. 상단바 사람+ 아이콘의 안쪽 그림 위치(요청 friends 6번)는 아직 고쳐지지 않았다. 시작 화면 전에 #e9eaec 화면이 보이는 문제(요청 feed 3번)도 남아 있고, dev 서버에서 세 번 재 보니 14~71ms 동안 보였다. 친구 탭의 불러오는 중 모습(t004·t007)은 명세에 '참고'로만 있고 플래그도 검사 캡처도 없다. 그래서 COMMON 4.4와 chats·feed 와 어긋난다. 검사 품질 쪽 문제는 두 가지다. friend-add-sheet 캡처가 움직이는 배너를 가리지 않아 설명할 수 없는 빨강·청록이 남는다. '1:1채팅' 버튼의 눌림 색은 CSS :active 로만 주어 터치 흉내에서는 나타나지 않는다. 명세 미확인 항목 가운데 풍선이 사라지는 모습과 닫힘 밀림의 이동량·시간은 다시 재서 값을 적었다. feed.md 의 칩 전환 시간과 friends.md 의 풍선 시각은 코드와 다른 절과 어긋나서 고칠 곳을 적었다. 색인 이웃 글자의 위아래 비대칭은 프레임마다 방향이 바뀌어 원인을 정하지 못했고 '의심'으로 남겼다. 앱 코드는 하나도 바꾸지 않았고, 임시 스크립트와 그림은 모두 지웠다.",
+  "audit-quality": "범위 안의 코드를 모두 읽었습니다(app/src/app, components/chrome·overlay·ui, clock.ts 를 뺀 lib, screens 7묶음). 타입 검사(tsc -b)와 린트(oxlint)는 처음과 끝 두 번 모두 오류·경고 0이었고, COMMON 6절 규칙 검색도 함께 돌렸습니다. 규칙 위반은 두 가지뿐입니다: RouteError 의 px 값 하나, search/metrics 에서 쓰이지 않는 상수 둘. 가장 무거운 것은 임시 스크립트로 직접 잰 두 가지입니다. 첫째, 빈 계정으로 열면 하단 채팅 배지에 스토어 기본값 124 가 약 3프레임 보였다가 사라집니다. 배포 빌드의 기본이 빈 계정이라 앱을 열 때마다 일어납니다. 둘째, 채팅방 목록에 인라인 scrollerRef 를 넘겨서 휠을 20번 굴리는 동안 react-virtuoso 의 scroll 듣개가 21번 다시 붙습니다. 공용 BottomSheet 에서 header 안 단추가 마우스로 눌리지 않는 문제는 edit-core 가 요청했지만 코드가 아직 그대로이고, 머리 주석도 지난 내용입니다. 여러 곳에 복사된 계산도 있습니다: 뒤로 가기 훅 4벌(방만 다른 규칙), Avatar 초타원 계산 2벌, 검색 결과 줄의 오른쪽 한계·날짜 자리·기본 그림, 색인 순서. 주석이 코드와 어긋난 곳은 Pressable(지난 상단바 눌림 값), Badge·CountBadge(높이·글자 크기·'임시'라는 설명), MessageContent(정사각형이라 적었지만 실제 9:20), lib/time(없는 파일 경로), 그리고 근거로 compare/_tmp 를 가리킨 두 곳(하나는 이미 지워짐)입니다. 구조로는 MessageList 의 100줄짜리 effect 하나, 공개되지 않은 라이브러리 내부 선택자에 기대는 코드, Bubble 의 이름 없는 13.5 가 배우는 사람에게 어렵습니다. friend-add 는 뒤로 가기 훅 말고는 걸리는 것이 없었습니다."
+ },
+ "notChecked": {
+  "audit-privacy-2": [
+   "화면을 tools/shot.mjs로 찍어 그려진 글을 보지는 않았다. 캡처는 늘 빈 저장소에서 같은 buildSeed로 심으므로 코드와 buildSeed 결과 대조로 갈음했다. 편집 모드에서 사용자가 넣는 값은 범위 밖이다",
+   "기준 화면에 안 보이는 더미(생성기의 나머지 이름, extra-1~10 방, 게시물 5, 검색 친구 18명)는 맞출 기준이 없어 '기준과 같은 값'만 기계로 봤다",
+   "기준 실제 값 목록은 내가 프레임에서 읽은 것(약 150개 + 97개)이다. 빠른 스크롤 중 흐린 줄 등 영상 모든 프레임의 글자를 다 읽지는 못했다",
+   "compare/<묶음>/의 검사 결과 그림(.side 등은 기준 그림을 품음)과 compare/_frames·_report는 도구가 만드는 결과라 '끝난 작업의 임시 폴더' 목록에서 뺐다",
+   "진행 중인 작업의 임시 폴더(audit-complete-A, audit-complete-B, audit-nav)는 끝나지 않아 목록에 넣지 않았다. compare/_tmp의 연속 프레임은 표본만 열어 봤고, 모든 장을 열어 보지는 않았다"
+  ],
+  "audit-nav": [
+   "실제 안드로이드 기기·APK 의 뒤로 버튼(@capacitor/app 리스너): 브라우저 history.back 으로만 흉내 냈다",
+   "손가락 터치의 빠른 두 번 누름과 폰에서 재현되는 간격: 마우스 클릭 두 번으로 흉내 냈고, 이 PC(개발 서버)에서 30~60ms 는 재현, 80ms 이상은 재현되지 않았다. 폰(배포 빌드)의 간격 창은 재지 못했다",
+   "편집 모드(EditHost·편집 시트·편집 메뉴)의 뒤로 가기: 편집 단계 기초를 다른 작업자가 만드는 중이라 다루지 않았다(평소 모드 흐름에서 그쪽 오류는 나오지 않았다)",
+   "빈 계정(--empty)에서의 이동 흐름",
+   "시트가 내려오고 올라가는 움직임과 칩 가로 밀기의 모양·시간: ui·friends 검증에서 본 것이라 다시 재지 않았다. 방 나가기만 프레임으로 확인했다",
+   "키보드가 떠 있을 때의 시스템 뒤로(키보드 먼저 내림): 시스템 동작이라 확인할 수 없다",
+   "QR·연락처에서 돌아왔을 때 친구 목록(가상화)의 스크롤: 기준이 맨 위에서만 있어 견주지 않았다",
+   "typecheck·lint: 이동 점검 범위가 아니어서 돌리지 않았다"
+  ],
+  "audit-complete-B": [
+   "실제 휴대폰 브라우저에서의 smooth 스크롤 시간: 브라우저 창·데스크톱 도구를 쓰지 않는다는 규칙 때문에 캡처 브라우저(headless msedge)로만 재서, 그 브라우저에서 바로 끝나는 것만 확인.",
+   "방 뒤로 전환의 정확한 시간·곡선: 기준 영상이 71.9~72.0 을 같은 프레임 7장으로 건너뛰어 잴 수 없음(위치·밝기 관계만 잼).",
+   "맨 아래로 버튼이 나타나는 스크롤 거리(명세 7절): video2 9.35~9.55 가 멈춘 프레임이고 다음 프레임에서 내용이 크게 건너뛰어 문턱을 정하지 못함.",
+   "입력줄 영역 판(87%)의 위 가장자리(명세 7절): 판만 있는 띠(x 0..19, 701..720)로 지나가는 내용이 기준에 없어 잴 수 없음.",
+   "팝오버 닫힘 곡선: 밝기로 재면 약 0.23~0.28초에 양 끝이 느린 꼴이지만, 중복·누락 프레임 때문에 ui 의 200ms 직선과 다르다고 말할 근거가 모자라 적지 않음.",
+   "위 시트 열림에서 어둠막과 층의 시작 시차: 프레임 누락 때문에 ±2프레임이 흔들려(ui 명세는 125~148ms 로 동시 시작이라 판단) 적지 않음.",
+   "search 메시지 0번 줄이 내 글인지(그림 색 차이): 영상만으로는 가릴 수 없고, 확인하려면 개인정보를 비교해야 해서 하지 않음.",
+   "편집 모드(EditHost)를 켠 상태의 세 화면: 다른 작업자가 만드는 중이라 이번 점검 범위 밖. 평소 화면에 그쪽에서 오는 오류는 두 번 돌린 동안 없었음."
+  ],
+  "audit-complete-A": [
+   "실제 안드로이드 기기·WebView 에서의 터치 눌림(:active 포함)과 첫 그림: 기기가 없어 dev 서버와 CDP 터치 흉내로만 봤다.",
+   "시스템 뒤로 제스처 자체의 움직임: 시스템이 그린다.",
+   "편집 모드: 이번 점검 범위 밖이다.",
+   "compare/_baseline-before-edit.json 과의 비교: 아직 없는 파일이라 명세 8절 수치와만 비교했다.",
+   "칩 전환 가로 밀림 곡선 다시 맞추기: 명세와 slide.ts 값이 어긋나는지만 봤다.",
+   "색인 이웃 글자 진하기가 어떻게 바뀌는지(전환인지 손가락 자리인지): 손가락이 영상에 보이지 않고, 끌기 구간(14.7~18.9초)을 연속으로 재지 않았다.",
+   "QR 카메라 미리보기와 처음 4프레임의 다른 배치: 명세에서 재현하지 않기로 했다.",
+   "시스템 키보드 모습: 시스템이 그리고 검사에서 가린다.",
+   "돌아온 뒤 배너가 나타나는 모습: 불러오는 중이라 기본 동작에서 빠진다.",
+   "'1:1채팅' 눌림 시간·색의 프레임: 다시 재지 않고 명세 226줄 값을 그대로 썼다.",
+   "시트 열림·닫힘 움직임(28.0~29.2초)과 어둠막 시간: 다시 재지 않고 명세 값만 봤다.",
+   "소식 글의 공감·댓글 같은 버튼의 누름 모습: 기준 프레임에서 따로 찾지 않았다."
+  ],
+  "audit-quality": [
+   "data/**, components/edit/**, lib/clock.ts — 작업 범위 밖(다른 작업자가 만드는 중)",
+   "components/ui/Avatar.tsx 세부 — edit-core 가 고치는 중이라 초타원 중복만 봄",
+   "dev/Gallery.tsx(387줄) — 개발용 화면이라 범위 밖",
+   "node tools/check.mjs 겹침 검사와 기준 화면 캡처 비교 — 코드 품질 점검이라 돌리지 않음",
+   "실제 기기(안드로이드 웹뷰) 동작 — BottomSheet header 문제는 edit-core 의 Edge·playwright 확인을 근거로 적었고 직접 재현하지 않음",
+   "배포 빌드(APK)에서 배지가 보이는 시간 — 개발 서버 seed=empty 로만 잼",
+   "채팅 탭 '안읽음' 칩의 깜빡임 — 같은 스토어 값을 읽는 것은 코드로만 확인했고 따로 재지 않음",
+   "아이콘 SVG 좌표와 잰 숫자가 기준 프레임과 맞는지 — 다시 재지 않고 주석과 코드가 서로 맞는지만 봄",
+   "tools/ 에 남은 다른 작업의 임시 스크립트 9개(_tmp-verify-edit-core-*, _tmp-verify-edit-data-browser.mjs) — 다른 작업 것이라 끝났는지 판단하지 않음"
+  ]
+ }
+}
