@@ -8,7 +8,7 @@ import { useContent } from '@/data/content'
  *
  * 값이 오는 곳(docs/EDITING.md 1절 "배지"):
  *   - 편집 메뉴 "탭 배지" 시트가 화면 내용 표에 저장한 값(키 chrome.tabBadges = { now, moreDot, chats: number | null }).
- *     저장한 값이 없으면 기본값 = components/chrome/content.ts 의 TAB_BADGE_CONTENT(기준 화면의 지금 25·더보기 점) + chats 자동.
+ *     저장한 값이 없으면 기본값 = components/chrome/content.ts 의 TAB_BADGE_CONTENT(기준 화면의 지금 24·더보기 점) + chats 자동.
  *   - 채팅 숫자: chats 가 숫자면 그 숫자(직접 정함), null·없음이면 안 읽은 수 합계(자동, tabBadges.ts).
  * 키·기본값·형은 편집 메뉴(edit-core)가 정해 내보낸 것을 그대로 쓴다(docs/api/edit.md 8절) — 같은 값이 두 곳에 생기지 않게.
  *

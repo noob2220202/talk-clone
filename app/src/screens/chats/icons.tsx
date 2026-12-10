@@ -61,17 +61,19 @@ export function MuteIcon({ className = '' }: { className?: string }) {
 }
 
 /*
- * 새로운 채팅 시트의 세 칸 아이콘(video1 t104 를 10배로 본 모양, 선 굵기 2.5, ±2).
- * 세 칸의 가운데 x 140 · 360 · 580 에 48 x 48 칸을 두고(위 끝 y 189.5), 안에서는 화면 좌표 그대로 그린다.
+ * 새로운 채팅 시트의 세 칸 아이콘. 모양은 video1 t104 를 10배로 본 것(±2)이고, 자리·굵기는 스크린샷 3 #10(Screenshot_20261210_231554)으로 다시 쟀다:
+ *   - 잉크 위 끝이 셋 모두 y 192(영상으로 잰 모양을 그대로 그리면 193 이었다) → 그림 전체를 1 올린다(viewBox 위 끝 190.5 = 칸 위 끝 189.5 + 1).
+ *   - 선 굵기: 자물쇠 왼쪽 변(y 222)·깃대(y 215)·말풍선 왼쪽(y 210)의 화소 덮임 합이 2.23~2.26 → 2.25(영상으로는 2.5 로 보았다).
+ * 세 칸의 가운데 x 140 · 360 · 580 에 48 x 48 칸을 두고(칸 위 끝 y 189.5), 안에서는 화면 좌표 그대로 그린다.
  */
 function SheetIconSvg({ centerX, children }: { centerX: number; children: ReactNode }) {
   return (
     <svg
-      viewBox={`${centerX - 24} 189.5 48 48`}
+      viewBox={`${centerX - 24} 190.5 48 48`}
       className="size-48"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2.5}
+      strokeWidth={2.25}
       strokeLinejoin="round"
       strokeLinecap="round"
       aria-hidden="true"
@@ -117,5 +119,40 @@ export function SecretChatIcon() {
       <path d="M569.5 205.5V203A10.25 10.25 0 0 1 590 203V205.5" />
       <path d="M580 216V223" />
     </SheetIconSvg>
+  )
+}
+
+/**
+ * "주변 친구와 채팅하기" 왼쪽 아이콘(스크린샷 3 #10, 잉크 x 34..78 · y 369..412). 전에는 영상(video1 t104)에서 자른 그림이었다(흐림) → 재서 다시 그렸다.
+ * 사람(채운 #3292ff) 둘레에 같은 가운데의 옅은 파랑 호 둘(#a1c7f4, 굵기 3.1, 끝 둥긂). 좌표는 화면 좌표, 50 x 50 칸 = 화면 (32, 367).
+ *   - 머리: 가운데 (56.5, 391.2), 반지름 6.3(세로 384.8..397.7, 가로 50.3..62.75 의 화소 덮임으로 잰 가장자리).
+ *   - 몸: 위가 둥근 덩이, 가로 44.4..68.6(y 406·409), 위 끝 399.8(가운데), 아래 411.5. 위 곡선은 y 401 에서 48.4, 403 에서 45.9 를 지난다. 아래 모서리 3.
+ *   - 호: 가운데가 머리와 같다. 바깥 반지름 20.1(x 56 에서 선 가운데 y 371.1), 안 반지름 12.3(378.9).
+ *     끝은 둥근 끝의 가운데가 가로선 아래 27°(바깥, 끝 38.6,400.3)·20°(안, 끝 44.9,395.4) 자리 — 아래쪽이 열린 호.
+ */
+export function NearbyIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="32 367 50 50" className={`size-50 ${className}`} aria-hidden="true">
+      <g fill="none" stroke="#a1c7f4" strokeWidth={3.1} strokeLinecap="round">
+        <path d="M38.59 400.33A20.1 20.1 0 1 1 74.41 400.33" />
+        <path d="M44.94 395.41A12.3 12.3 0 1 1 68.06 395.41" />
+      </g>
+      <g fill="#3292ff">
+        <circle cx={56.5} cy={391.2} r={6.3} />
+        <path d="M44.4 406.5C44.4 402.3 49.6 399.8 56.5 399.8C63.4 399.8 68.6 402.3 68.6 406.5V408.5Q68.6 411.5 65.6 411.5H47.4Q44.4 411.5 44.4 408.5Z" />
+      </g>
+    </svg>
+  )
+}
+
+/**
+ * 광고 카드 머리줄 끝의 꺾쇠 ">"(영상 3 ②④ 잉크 322..325 × 316..321 — 흐려서 끝만 보임). 같은 꼴의 머리줄이 선명한 스크린샷 3 #22(지금 탭 광고)에서 잰 모양:
+ * 잉크 284..289 × 307..317(6 x 11), 가는 회색 선 #686868(머리줄 글과 같은 색), 꼭짓점이 오른쪽 가운데.
+ */
+export function AdEyebrowChevronIcon() {
+  return (
+    <svg viewBox="0 0 8 12" className="h-12 w-8 shrink-0" aria-hidden="true">
+      <path d="M1.5 1L6 6L1.5 11" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }

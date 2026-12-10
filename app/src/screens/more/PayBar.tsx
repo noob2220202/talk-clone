@@ -4,7 +4,7 @@ import { BarcodeIcon } from '@/screens/more/icons'
 
 /*
  * pay 띠: 노란 둥근 띠 안에 왼쪽 "pay 로고 + 잔액", 오른쪽 "송금 | 투자 | [바코드] 결제".
- * 잰 값(more-top-page1.jpg, 띠 30,262,660,101 — docs/spec/more.md 1.2절):
+ * 잰 값(more-top-page1.jpg, 띠 30,262,660,101 — docs/spec/more.md 1.3절):
  *   - 위아래 가장자리 줄의 칠해진 비율로 보면 띠는 약 261.7..362.8 이다(기기 54dp ≈ 101.25u). 그래서 높이 101.
  *     글자·로고는 잰 대로 y 312 를 가운데로 두려고 아래 여백 1 을 둔다(위 100 의 가운데)
  *   - 바탕 #fde500(accent), 모서리 22, 테두리·그림자 없음
@@ -13,14 +13,17 @@ import { BarcodeIcon } from '@/screens/more/icons'
  *   - 가로 간격(잉크 기준): 송금 끝 433 → 구분선 458 → 투자 483, 투자 끝 527 → 구분선 551 → 바코드 575, 바코드 끝 600 → 결제 612
  *   - 결제 잉크 오른쪽 끝 653 → 띠 오른쪽 끝 689 까지 36
  * 오른쪽 무리는 오른쪽 끝에 붙여 두고 왼쪽 무리가 남는 폭을 쓴다. 잔액이 길어지면(1,234,567원) 말줄임으로 자른다.
- * 누른 결과는 기준 자료에 없어 눌림 표시만 한다(docs/spec/more.md 7절).
+ * 누른 결과는 기준 자료에 없어 눌림 표시만 한다(docs/spec/more.md 9절). 잔액은 돈이라 편집 모드로도 바꾸지 않는다(0원 고정).
+ * 스크린샷3 #27 에서 잉크 자리가 옛 기준과 같음을 다시 확인했다(로고 63..137, 0원 149..187, 송금 390..433, 투자 483..527, 바코드 575..600, 결제 612..654).
  */
 type PayBarProps = {
   /** 가운데 메뉴 글자. 다 불러온 뒤에는 "투자", 불러오는 중(video1 t001)에는 "자산" */
   middleLabel?: string
+  /** 바코드 아이콘을 아직 안 그린 모습(영상3 f2639·f2649: "결제" 글자는 제자리, 바코드 자리만 비어 있음) */
+  hideBarcode?: boolean
 }
 
-export function PayBar({ middleLabel = '투자' }: PayBarProps) {
+export function PayBar({ middleLabel = '투자', hideBarcode = false }: PayBarProps) {
   return (
     <div className="flex h-101 items-center r-22 bg-accent pr-33 pb-1 pl-30 text-ink">
       <Pressable shape="rect" aria-label={`pay 잔액 ${formatWon(PAY_BALANCE)}`} className="block h-full min-w-0 flex-1">
@@ -36,7 +39,9 @@ export function PayBar({ middleLabel = '투자' }: PayBarProps) {
       <Divider />
       <Pressable shape="rect" className="flex h-full shrink-0 items-center">
         <span className="flex items-center">
-          <BarcodeIcon />
+          <span className={hideBarcode ? 'invisible' : undefined}>
+            <BarcodeIcon />
+          </span>
           <span className="ml-10 fs-25 leading-40 font-medium">결제</span>
         </span>
       </Pressable>

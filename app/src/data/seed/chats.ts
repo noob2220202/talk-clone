@@ -14,7 +14,9 @@
  * store-sale 이름·미리보기, team-2 이름의 "&". 줄 수와 이름 짜임(store-sale 이름 = 한글 12 + 빈칸 5 + 그림 문자 1)은 그대로다.
  * 2차 개인정보 재점검(2026-12-10, data)에서 기준 이름의 짜임(기호 배열·호칭)을 따르던 이름을 다시 지었다:
  * group-club·team-1 의 이름, 1:1 상대 directA·teacherA·teacherB 의 이름. 이름 칸은 검사에서 가려져 있어 가림 칸 안에 드는 길이만 지켰다.
- * 채널 그림은 채팅 화면이 잘라 둔 로고(/assets/chats/logo-*.png)다. 사진이던 자리는 기본 그림으로 바꿨다(명세 2.4 "기본(사진 자리)").
+ * 채널 그림은 채팅 화면이 스크린샷에서 잘라 둔 로고(/assets/chats/logo-*.png: 선물하기·KFC·지갑 — chats.jpg)다. 사진이던 자리는 기본 그림으로 바꿨다(명세 2.4 "기본(사진 자리)").
+ * 영상(video1 t076·t078)에서만 본 채널 로고 11개(버거킹~iwinv)는 흐린 그림을 쓰지 않으려고 자리 표시(photo, 옅은 색 면)로 두었다(2026-12-11,
+ * 사용자 지시 "에셋 흐리면 절대 안 돼"). 편집 모드의 방 시트 "사진" 칸에서 바꿀 수 있다. 스크린샷이 오면 그 로고를 잘라 logo() 로 되돌린다.
  *
  * 미리보기 줄 수(줄마다 적은 것): "1줄" / "1줄+…"(둘째 줄이 비고 뒤에 글이 더 있음) / "2줄"(셋째 줄 이상이면 둘째 줄 끝에 말줄임).
  * 줄을 바꾸는 자리는 기준 화면에서 줄이 바뀐 자리에 \n 으로 적었다.
@@ -106,35 +108,35 @@ export const ROOMS: RoomSeed[] = [
     last: { at: when(2, '16:45'), text: '고마워' },
   },
   {
-    id: 'burgerking', kind: 'channel', title: '버거킹', avatar: logo('burgerking'), unread: 6,
+    id: 'burgerking', kind: 'channel', title: '버거킹', avatar: photo(20), unread: 6,
     last: { at: when(2, '11:00'), text: '(광고)연말 모임 다음날엔 해장와퍼!' }, // 1줄
   },
   {
-    id: 'baemin-gift', kind: 'channel', title: '배달의민족 선물하기', avatar: logo('baemin-gift'), unread: 1,
+    id: 'baemin-gift', kind: 'channel', title: '배달의민족 선물하기', avatar: photo(175), unread: 1,
     last: {
       at: when(3, '19:00'), // 12월 6일 · 2줄
       text: '지수님께 보낼 선물을 구매 완료했어요.\n받는 분이 등록할 수 있도록 선물 링크를\n보내 드렸어요. 기한 안에 꼭 등록해 주세요.',
     },
   },
   {
-    id: 'kakaopay', kind: 'channel', title: '카카오페이', avatar: logo('kakaopay'), unread: 2,
+    id: 'kakaopay', kind: 'channel', title: '카카오페이', avatar: photo(50), unread: 2,
     last: { at: when(3, '10:00'), text: '6일 후, 매장 결제 리워드가 소멸될\n예정이에요.\n소멸 전에 결제할 때 사용해 보세요.' }, // 2줄
   },
   {
-    id: 'orzo', kind: 'channel', title: '오르조', avatar: logo('orzo'), unread: 1,
+    id: 'orzo', kind: 'channel', title: '오르조', avatar: photo(265), unread: 1,
     last: { at: when(5, '20:00'), text: '(광고)오르조 연말 특별 할인 진행 중! 🎄\n\n지금 바로 확인해 보세요.' }, // 12월 4일 · 1줄+…
   },
   {
-    id: 'kakaobank', kind: 'channel', title: '카카오뱅크', avatar: logo('kakaobank'), unread: 4,
+    id: 'kakaobank', kind: 'channel', title: '카카오뱅크', avatar: photo(45), unread: 4,
     last: { at: when(5, '18:00'), text: '(광고)이제 편의점에서도 Apple Pay\n\n자세한 내용을 확인해 보세요.' }, // 1줄+…
   },
   {
-    id: 'moneytree', kind: 'channel', title: '머니트리', avatar: logo('moneytree'), unread: 1,
+    id: 'moneytree', kind: 'channel', title: '머니트리', avatar: photo(120), unread: 1,
     last: { at: when(5, '15:00'), text: '[머니트리] 개인정보 이용·제공 내역 안내\n\n자세한 내용은 앱에서 확인하세요.' }, // 1줄+…
   },
   {
     // 셋째 줄의 "남"은 통합 검색 "남"의 채팅방 결과·메시지 결과에 쓰인다(seed/search.ts, 테스트가 확인)
-    id: 'hanamoney', kind: 'channel', title: '하나머니', avatar: logo('hanamoney'), unread: 3,
+    id: 'hanamoney', kind: 'channel', title: '하나머니', avatar: photo(160), unread: 3,
     last: { at: when(5, '12:00'), text: '김*수님의 소중한 하나머니가 잠자고\n있어요. (12월 03일 기준)\n남은 포인트를 확인해 보세요.' }, // 2줄
   },
   {
@@ -147,7 +149,7 @@ export const ROOMS: RoomSeed[] = [
     last: { at: when(6, '17:00'), text: '이번 주 새 상품 안내드려요\n편하실 때 둘러보세요' }, // 12월 3일 · 2줄
   },
   {
-    id: 'unipass', kind: 'channel', title: '관세청유니패스', avatar: logo('unipass'), unread: 1,
+    id: 'unipass', kind: 'channel', title: '관세청유니패스', avatar: photo(210), unread: 1,
     last: { at: when(6, '10:00'), text: '개인통관고유부호 갱신 안내\n\n자세한 내용은 누리집에서 확인하세요.' }, // 1줄+…
   },
   {
@@ -155,14 +157,14 @@ export const ROOMS: RoomSeed[] = [
     last: { at: when(7, '21:00'), text: '고생 많으셨어요!' }, // 12월 2일 · 1줄
   },
   {
-    id: 'meritz', kind: 'channel', title: '메리츠화재안내', avatar: logo('meritz'), unread: 1,
+    id: 'meritz', kind: 'channel', title: '메리츠화재안내', avatar: photo(0), unread: 1,
     last: {
       at: when(7, '18:00'), // 2줄
       text: '[메리츠화재] 본 문자는 메리츠화재에서\n제공해드리는 계약안내 서비스입니다\n계약 내용은 앱에서 확인해 주세요.',
     },
   },
   {
-    id: 'smokylab', kind: 'channel', title: '스모키랩', avatar: logo('smokylab'), unread: 1,
+    id: 'smokylab', kind: 'channel', title: '스모키랩', avatar: photo(300), unread: 1,
     last: { at: when(7, '15:00'), text: '[스모키랩]\n\n이번 주 새 소식을 전해 드려요.' }, // 1줄+…
   },
   {
@@ -171,7 +173,7 @@ export const ROOMS: RoomSeed[] = [
     last: { at: when(7, '12:00'), text: '구장 예약했어요', from: { name: '박하린', avatar: tone('blue') } }, // 1줄
   },
   {
-    id: 'iwinv', kind: 'channel', title: 'iwinv', avatar: logo('iwinv'), unread: 4,
+    id: 'iwinv', kind: 'channel', title: 'iwinv', avatar: photo(230), unread: 4,
     last: { at: when(7, '09:00'), text: '[홍길동님] 2026년 12월 서버 이용료\n3,300원이 결제되었습니다.\n이용해 주셔서 감사합니다.' }, // 2줄
   },
   // ── 기준 화면 밖: 안 읽은 수 합 124 를 맞추는 방(12+9+8+7+7+6+6+5+6+6 = 72) ──

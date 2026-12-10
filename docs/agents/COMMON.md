@@ -178,7 +178,7 @@ node tools/check.mjs friends friends-top
 ```
 
 - 캡처는 시각을 2026-12-09 19:08(한국 시간)으로 고정하고, 매번 새 브라우저(빈 저장소)로 찍는다. 그래서 결과가 매번 같아야 한다.
-- 단계 옵션: `--wait ms` `--click css` `--tap css` `--scrollY u[@css]` `--wheel dy` `--swipe dy` `--drag "x1,y1,x2,y2"` `--type "css=>글자"` `--press 키` `--eval "js"`. 스크롤 대상의 기본은 `[data-scroll-root]` 요소다.
+- 단계 옵션: `--wait ms` `--click css` `--tap css` `--scrollY u[@css]` `--wheel dy` `--swipe dy` `--drag "x1,y1,x2,y2"` `--touchHold "[ms@]css"`(진짜 터치로 누르고 있다가 떼기, 기본 700ms — 명세에서는 `{ "touchHold": "css", "ms": 700 }`) `--type "css=>글자"` `--press 키` `--eval "js"`. 스크롤 대상의 기본은 `[data-scroll-root]` 요소다.
 - `.side.png` (기준 | 캡처 | 겹침, 50%)로 전체를 보고, 어긋난 곳은 `tools/crop.mjs` 로 `.anaglyph.png` 를 확대해서 본다. 겹침 그림에서 **빨강 = 캡처에만 있는 것(우리가 그린 잉크), 청록 = 기준에만 있는 것**(도구가 R 에 기준 밝기, G·B 에 캡처 밝기를 넣는다). 위치가 맞으면 회색·검정으로 겹쳐 보인다.
 - 비교 명세(`tools/specs/<묶음>.json`) 형식:
 

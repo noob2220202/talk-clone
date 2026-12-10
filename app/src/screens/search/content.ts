@@ -16,24 +16,38 @@ import { DEFAULT_FACE } from '@/screens/search/metrics'
 
 /** 화면 내용 키: 첫 화면 광고 카드(값 = SearchAd | null, null 이면 카드 없음) */
 export const SEARCH_AD_KEY = 'search.ad'
+/** 화면 내용 키: 첫 화면 맨 아래 광고 카드(젝시믹스 자리. 값 = SearchAd | null, null 이면 카드 없음) */
+export const SEARCH_BOTTOM_AD_KEY = 'search.bottomAd'
 /** 화면 내용 키: 첫 화면 "추천 이모티콘 스타일"(값 = EmoticonStyle[], 빈 배열이면 카드 없음) */
 export const EMOTICON_STYLES_KEY = 'search.emoticonStyles'
 /** 화면 내용 키: 검색어별 고정 결과 — 프로필·채널·예약·쇼핑 카드(값 = FixedResults[]) */
 export const FIXED_RESULTS_KEY = 'search.fixedResults'
 
 /**
- * 첫 화면 광고 카드: 카드 전체가 그림 한 장(오른쪽 위 "AD" 표시 포함, video1 t089 25,377,671,186).
- * width·height: 그림을 깔 크기(u). 기준에서 잘라 온 그림은 잰 자리에 제 크기로 깐다(InitialView AdCard).
+ * 첫 화면 광고 카드: 카드 전체가 그림 한 장(오른쪽 위 "AD" 표시 포함).
+ * width·height: 그림을 깔 크기(u). 기준에서 잘라 온 그림은 카드 왼쪽 위에 제 크기로 깐다(InitialView AdCard).
  * 없으면(편집에서 고른 사진) 카드를 꽉 채워 자른다(사진의 비율은 제각각이라).
+ * 광고는 들어올 때마다 바뀐다(video1 t089 영화 예고편, video3 k002 보험 정산, screenshots3 #06 드립백). 기본은 스크린샷이 있는 #06.
  */
 export type SearchAd = { src: string; label: string; width?: number; height?: number }
 
-/** null 이면 광고 카드를 그리지 않는다 */
+/** null 이면 광고 카드를 그리지 않는다. screenshots3 #06 카드 24,373,672,185 를 통째로 */
 export const SEARCH_AD: SearchAd | null = {
-  src: '/assets/search/ad-card.png',
-  label: '광고: 모든 유니버스의 충돌! 1차 예고편 확인',
-  width: 671,
-  height: 186,
+  src: '/assets/search/ad-card-dripbag.png',
+  label: '광고: 갓 볶은 스페셜티 드립백이 이 가격?',
+  width: 672,
+  height: 185,
+}
+
+/**
+ * 맨 아래 광고 카드(screenshots3 #06·#07, video3 k004): 로고·"젝시믹스"·AD·상품 그림·"매일 입을 겨울 슬랙스"·"구매하기 >" 가 모두 든
+ * 카드 한 장(#06 24,978,672,422). 버튼만 따로 누른 장면이 없어 카드 전체가 그림이다.
+ */
+export const SEARCH_BOTTOM_AD: SearchAd | null = {
+  src: '/assets/search/ad-card-xexymix.png',
+  label: '광고: 젝시믹스 매일 입을 겨울 슬랙스',
+  width: 672,
+  height: 422,
 }
 
 /** 추천 이모티콘 스타일의 칸 하나 */
@@ -45,7 +59,10 @@ export type EmoticonStyle = {
   imageWidth?: number
 }
 
-/** 첫 화면 "추천 이모티콘 스타일"(t089). 빈 배열이면 카드를 그리지 않는다 */
+/**
+ * 첫 화면 "추천 이모티콘 스타일"(t089 · screenshots3 #06 같은 네 칸). 빈 배열이면 카드를 그리지 않는다.
+ * 그림은 #06 의 칸(169 x 168, x 54 / 238 / 422 / 606, y 673)을 칸 바탕·모서리째 잘라 왔다(옛 그림은 영상에서 잘라 흐렸다).
+ */
 export const EMOTICON_STYLES: EmoticonStyle[] = [
   { key: 'new', label: '신규 이모티콘', image: '/assets/search/emoticon-style-new.png' },
   { key: 'popular', label: '인기 이모티콘', image: '/assets/search/emoticon-style-popular.png' },
@@ -132,6 +149,12 @@ export type FixedResults = {
 /** 더미 주소(지역명은 개인정보라 일반 지명으로, 명세 4절) */
 const DUMMY_ADDRESS = '서울 중구 남대문로'
 
+/**
+ * 영상에만 있는 채널 로고 자리(같은 84 x 84 · Avatar 모양의 중립 색 면). 예약·쇼핑 사진도 같은 까닭으로 photo 를 비워 회색 자리다
+ * (ResultPhoto). 영상 프레임에서 자른 그림은 흐려 쓰지 않는다 — 스크린샷이 생기면 거기서 잘라 넣는다(편집 모드에서도 바꿀 수 있다).
+ */
+const VIDEO_ONLY_LOGO: AvatarSpec = { kind: 'placeholder', hue: 210 }
+
 export const FIXED_RESULTS: FixedResults[] = [
   {
     // video1 t090~t099 에서 입력한 검색어(명세 머리말: 사람·장소를 가리키지 않는 한 글자라 그대로 쓴다)
@@ -161,7 +184,8 @@ export const FIXED_RESULTS: FixedResults[] = [
         {
           id: 'channel-namyune',
           name: '남유네',
-          logo: { kind: 'image', src: '/assets/search/channel-logo-namyune.png' },
+          // 채널 로고는 영상(t096·t097)에만 있어 잘라 쓰지 않는다(흐린 그림 금지) → 같은 크기·모양의 자리표시. 편집에서 로고를 넣는다
+          logo: VIDEO_ONLY_LOGO,
           verified: true,
           friendsLabel: '9.2만',
           consult: true,
@@ -170,7 +194,7 @@ export const FIXED_RESULTS: FixedResults[] = [
         {
           id: 'channel-namdojangteo',
           name: '남도장터',
-          logo: { kind: 'image', src: '/assets/search/channel-logo-namdojangteo.png' },
+          logo: VIDEO_ONLY_LOGO,
           verified: true,
           friendsLabel: '10.1만',
           consult: false,
@@ -181,7 +205,7 @@ export const FIXED_RESULTS: FixedResults[] = [
           id: 'channel-marriage',
           name: '남북사랑결혼정보회사',
           // 로고에 사람 사진이 들어 있어 잘라 오지 않았다 → 자리표시
-          logo: { kind: 'placeholder', hue: 210 },
+          logo: VIDEO_ONLY_LOGO,
           verified: true,
           friendsLabel: '7.8만',
           consult: true,
@@ -190,7 +214,7 @@ export const FIXED_RESULTS: FixedResults[] = [
         {
           id: 'channel-namyangmall',
           name: '남양몰',
-          logo: { kind: 'image', src: '/assets/search/channel-logo-namyangmall.png' },
+          logo: VIDEO_ONLY_LOGO,
           verified: true,
           friendsLabel: '5.2만',
           consult: false,
@@ -198,7 +222,7 @@ export const FIXED_RESULTS: FixedResults[] = [
         {
           id: 'channel-french-cafe',
           name: '남양 프렌치카페',
-          logo: { kind: 'image', src: '/assets/search/channel-logo-french-cafe.png' },
+          logo: VIDEO_ONLY_LOGO,
           verified: false,
           friendsLabel: '15.9만',
           consult: false,
@@ -207,7 +231,7 @@ export const FIXED_RESULTS: FixedResults[] = [
       more: true,
     },
     reserve: {
-      // t097~t099
+      // t097~t099. 사진은 영상에만 있어 모두 회색 자리(VIDEO_ONLY_LOGO 설명)
       items: [
         {
           id: 'reserve-0',
@@ -227,7 +251,6 @@ export const FIXED_RESULTS: FixedResults[] = [
           address: DUMMY_ADDRESS,
           hours: '10:00~19:00',
           tag: '주차가능',
-          photo: '/assets/search/reserve-2.png',
         },
         {
           id: 'reserve-2',
@@ -235,7 +258,6 @@ export const FIXED_RESULTS: FixedResults[] = [
           price: '20,000원~',
           address: DUMMY_ADDRESS,
           tag: '쿠폰',
-          photo: '/assets/search/reserve-3.png',
         },
         {
           id: 'reserve-3',
@@ -245,13 +267,12 @@ export const FIXED_RESULTS: FixedResults[] = [
           address: DUMMY_ADDRESS,
           hours: '07:00~23:00',
           tag: '쿠폰',
-          photo: '/assets/search/reserve-4.png',
         },
       ],
       more: true,
     },
     shop: {
-      // t098·t099. 둘째 상품과 바닥줄은 영상에 나오지 않았다(more 는 모름 → 그리지 않음)
+      // t098·t099. 둘째 상품과 바닥줄은 영상에 나오지 않았다(more 는 모름 → 그리지 않음). 사진은 영상에만 있어 회색 자리
       items: [
         {
           id: 'shop-0',
@@ -260,7 +281,6 @@ export const FIXED_RESULTS: FixedResults[] = [
           shipping: '무료',
           seller: '해달음광천김',
           sellerLabel: '톡딜',
-          photo: '/assets/search/shop-1-partial.png',
           photoHeight: 165,
         },
       ],

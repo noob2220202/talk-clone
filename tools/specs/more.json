@@ -2,58 +2,258 @@
   "captures": [
     {
       "name": "more-top-page1",
-      "ref": "reference/screenshots/more-top-page1.jpg",
+      "ref": "reference/screenshots3/Screenshot_20261210_231830_KakaoTalk.jpg",
       "route": "more",
-      "steps": [{ "scrollY": 0 }],
-      "flags": { "promoTooltip": false },
-      "masks": [
-        { "rect": [326, 1030, 72, 85], "why": "동영상 광고의 재생 표시(삼각형). 재생이 시작되기 전 잠깐 보이는 것이라 자산(2쪽 스크린샷의 장면)에는 없음" }
+      "steps": [
+        {
+          "scrollY": 0
+        }
       ],
+      "flags": {
+        "promoTooltip": false
+      },
+      "masks": [],
       "tol": 28
     },
     {
       "name": "more-top-page2",
-      "ref": "reference/screenshots/more-top-page2.jpg",
+      "ref": "reference/screenshots3/Screenshot_20261210_231833_KakaoTalk.jpg",
       "route": "more",
-      "steps": [{ "scrollY": 0 }, { "drag": "600,600,100,600" }, { "wait": 800 }],
-      "flags": { "promoTooltip": false },
+      "steps": [
+        {
+          "scrollY": 0
+        },
+        {
+          "drag": "600,600,100,600"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "flags": {
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            30,
+            889,
+            660,
+            371
+          ],
+          "why": "동영상 광고가 재생 중인 장면(#28: 음소거 단추·파란 진행 막대). 기본 모습은 재생 전(#27). 편집 모드 '재생 중'이면 #28 장면을 그린다"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-top-page2-ad-playing",
+      "ref": "reference/screenshots3/Screenshot_20261210_231833_KakaoTalk.jpg",
+      "route": "more",
+      "steps": [
+        {
+          "eval": "window.__talkEdit.setContent('more.ad', { state: 'playing' })"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "scrollY": 0
+        },
+        {
+          "drag": "600,600,100,600"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "flags": {
+        "promoTooltip": false
+      },
       "masks": [],
       "tol": 28
     },
     {
       "name": "more-top-page3",
-      "ref": "reference/screenshots/more-top-page3.jpg",
+      "ref": "reference/screenshots3/Screenshot_20261210_231835_KakaoTalk.jpg",
       "route": "more",
-      "steps": [{ "scrollY": 0 }, { "drag": "600,600,100,600" }, { "wait": 800 }, { "drag": "600,600,100,600" }, { "wait": 800 }],
-      "flags": { "promoTooltip": false },
+      "steps": [
+        {
+          "scrollY": 0
+        },
+        {
+          "drag": "600,600,100,600"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "drag": "600,600,100,600"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "flags": {
+        "promoTooltip": false
+      },
       "masks": [
-        { "rect": [30, 889, 660, 371], "why": "동영상 광고가 재생 중인 다른 장면(자막·진행 막대). 자산은 2쪽 스크린샷의 장면 한 장" }
+        {
+          "rect": [
+            30,
+            889,
+            660,
+            371
+          ],
+          "why": "동영상 광고가 재생 중인 다른 장면(#29). 기본 모습은 재생 전(#27)"
+        }
       ],
       "tol": 28
     },
     {
       "name": "more-scrolled-cards",
-      "ref": "reference/screenshots/more-scrolled-cards.jpg",
+      "ref": "reference/screenshots3/Screenshot_20261210_231850_KakaoTalk.jpg",
       "route": "more",
-      "steps": [{ "scrollY": 1226 }, { "wait": 250 }, { "scrollY": 975 }, { "wait": 250 }],
-      "flags": { "promoTooltip": false },
+      "steps": [
+        {
+          "scrollY": 823
+        },
+        {
+          "wait": 250
+        },
+        {
+          "scrollY": 572
+        },
+        {
+          "wait": 250
+        }
+      ],
+      "flags": {
+        "promoTooltip": false
+      },
       "masks": [
-        { "rect": [30, 251, 660, 34], "why": "동영상 광고 아래 끝(재생 중인 장면과 파란 진행 막대). 자산은 정지 장면" },
-        { "rect": [708, 868, 12, 566], "why": "스크롤하는 동안만 잠깐 보이는 시스템 스크롤 막대(앱이 그리지 않음)" }
+        {
+          "rect": [
+            326,
+            463,
+            74,
+            79
+          ],
+          "why": "멈춘 동영상 광고의 재생 삼각형(#31). 기본 모습(재생 전, #27)에는 없다. 편집 모드 '멈춤'이면 그린다"
+        },
+        {
+          "rect": [
+            708,
+            251,
+            12,
+            1216
+          ],
+          "why": "스크롤하는 동안만 잠깐 보이는 시스템 스크롤 막대(앱이 그리지 않음)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-scrolled-cards-ad-paused",
+      "ref": "reference/screenshots3/Screenshot_20261210_231850_KakaoTalk.jpg",
+      "route": "more",
+      "steps": [
+        {
+          "eval": "window.__talkEdit.setContent('more.ad', { state: 'paused' })"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "scrollY": 823
+        },
+        {
+          "wait": 250
+        },
+        {
+          "scrollY": 572
+        },
+        {
+          "wait": 250
+        }
+      ],
+      "flags": {
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            708,
+            251,
+            12,
+            1216
+          ],
+          "why": "스크롤하는 동안만 잠깐 보이는 시스템 스크롤 막대(앱이 그리지 않음)"
+        }
       ],
       "tol": 28
     },
     {
       "name": "more-scrolled-weather",
-      "ref": "reference/screenshots/more-scrolled-weather.jpg",
+      "ref": "reference/screenshots3/Screenshot_20261210_231847_KakaoTalk.jpg",
       "route": "more",
-      "steps": [{ "scrollY": 1597 }, { "wait": 250 }],
-      "flags": { "promoTooltip": false },
+      "steps": [
+        {
+          "scrollY": 1597
+        },
+        {
+          "wait": 250
+        }
+      ],
+      "flags": {
+        "promoTooltip": false
+      },
       "masks": [
-        { "rect": [56, 1072, 150, 31], "why": "날씨 카드의 지역명: 개인정보라 더미 지명으로 바꿈(글자 모양이 다름)" },
-        { "rect": [83, 1272, 72, 32], "why": "광고 카드 첫 줄의 동 이름: 개인정보라 더미 지명으로 바꿈" },
-        { "rect": [83, 1355, 44, 44], "why": "광고 카드의 가게 사진: 지역 가게 사진이라 자르지 않고 자리표시로 그림" },
-        { "rect": [127, 1362, 240, 30], "why": "광고 카드의 가게 이름: 지역명이 들어 있어 더미 이름으로 바꿈" }
+        {
+          "rect": [
+            56,
+            1072,
+            150,
+            31
+          ],
+          "why": "날씨 카드의 지역명: 개인정보라 더미 지명으로 바꿈(글자 모양이 다름)"
+        },
+        {
+          "rect": [
+            83,
+            1272,
+            72,
+            32
+          ],
+          "why": "광고 카드 첫 줄의 동 이름: 개인정보라 더미 지명으로 바꿈"
+        },
+        {
+          "rect": [
+            83,
+            1355,
+            44,
+            44
+          ],
+          "why": "광고 카드의 가게 사진: 지역 가게 사진이라 자르지 않고 빈 자리로 그림"
+        },
+        {
+          "rect": [
+            127,
+            1362,
+            240,
+            30
+          ],
+          "why": "광고 카드의 가게 이름: 지역명이 들어 있어 더미 이름으로 바꿈"
+        },
+        {
+          "rect": [
+            708,
+            251,
+            12,
+            1216
+          ],
+          "why": "스크롤하는 동안만 잠깐 보이는 시스템 스크롤 막대(앱이 그리지 않음)"
+        }
       ],
       "tol": 28
     },
@@ -61,13 +261,665 @@
       "name": "more-loading",
       "ref": "reference/video1/frames/t001.jpg",
       "route": "more",
-      "steps": [{ "scrollY": 0 }],
-      "flags": { "moreLoading": true },
+      "steps": [
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "moreLoading": true
+      },
       "masks": [
-        { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
-        { "rect": [374, 1408, 37, 36], "why": "안내 말풍선 왼쪽 그림: 영상의 이 순간에는 아직 안 떠 있다(chrome 담당 말풍선)" },
-        { "rect": [170, 1458, 410, 34], "why": "하단 탭의 숫자 배지: 불러오는 중에는 없다(chrome 상태, docs/requests/more.md)" },
-        { "rect": [666, 1485, 17, 17], "why": "하단 더보기 탭의 빨간 점: 불러오는 중에는 없다(chrome 상태, docs/requests/more.md)" }
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            374,
+            1408,
+            37,
+            36
+          ],
+          "why": "안내 말풍선 왼쪽 그림: 영상의 이 순간에는 아직 안 떠 있다(chrome 담당 말풍선)"
+        },
+        {
+          "rect": [
+            170,
+            1458,
+            410,
+            34
+          ],
+          "why": "하단 탭의 숫자 배지: 불러오는 중에는 없다(chrome 상태, docs/requests/more.md)"
+        },
+        {
+          "rect": [
+            666,
+            1485,
+            17,
+            17
+          ],
+          "why": "하단 더보기 탭의 빨간 점: 불러오는 중에는 없다(chrome 상태, docs/requests/more.md)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-home-loading-v3",
+      "ref": "reference/video3/all/f2639.jpg",
+      "route": "more",
+      "steps": [
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "moreHomeLoading": true,
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            56,
+            1243,
+            42,
+            38
+          ],
+          "why": "상품 추천 광고의 광고주 로고(영상에만 있는 그림 → 빈 자리)"
+        },
+        {
+          "rect": [
+            0,
+            1467,
+            720,
+            133
+          ],
+          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-home-products-ad",
+      "ref": "reference/video3/all/f2667.jpg",
+      "route": "more",
+      "steps": [
+        {
+          "eval": "window.__talkEdit.setContent('more.ad', { kind: 'products' })"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            61,
+            962,
+            600,
+            185
+          ],
+          "why": "상품 그림 3칸(그림이 영상에만 있어 빈 자리)"
+        },
+        {
+          "rect": [
+            60,
+            1243,
+            35,
+            35
+          ],
+          "why": "광고주 로고(영상에만 있어 빈 자리)"
+        },
+        {
+          "rect": [
+            0,
+            1467,
+            720,
+            133
+          ],
+          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-wallet",
+      "ref": "reference/video3/all/f2966.jpg",
+      "route": "more?tab=wallet",
+      "steps": [
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            258,
+            530,
+            234,
+            84
+          ],
+          "why": "인증서 카드의 라이언 그림(영상에만 있음 → 빈 자리)"
+        },
+        {
+          "rect": [
+            78,
+            716,
+            566,
+            48
+          ],
+          "why": "운전경력증명서 카드의 서류 그림(영상에만 있음 → 빈 자리)"
+        },
+        {
+          "rect": [
+            76,
+            851,
+            566,
+            63
+          ],
+          "why": "학교생활기록부 카드의 서류·사진 칸 그림(영상에만 있음 → 빈 자리)"
+        },
+        {
+          "rect": [
+            270,
+            1035,
+            182,
+            29
+          ],
+          "why": "예약하기 카드의 노란 그림(영상에만 있음 → 빈 자리)"
+        },
+        {
+          "rect": [
+            255,
+            1180,
+            210,
+            34
+          ],
+          "why": "채널 쿠폰 카드의 노란 원 그림(영상에만 있음 → 빈 자리)"
+        },
+        {
+          "rect": [
+            30,
+            1280,
+            660,
+            187
+          ],
+          "why": "전자문서 카드의 봉투·정부 상징 그림(영상에만 있음 → 빈 자리, 옅은 봉투 선은 그리지 않음)"
+        },
+        {
+          "rect": [
+            0,
+            1467,
+            720,
+            133
+          ],
+          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-wallet-loading",
+      "ref": "reference/video3/all/f2945.jpg",
+      "route": "more?tab=wallet",
+      "steps": [
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "moreWalletLoading": true,
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            318,
+            943,
+            84,
+            84
+          ],
+          "why": "도는 원: 도는 각도·호 길이가 순간마다 다름"
+        },
+        {
+          "rect": [
+            0,
+            1467,
+            720,
+            133
+          ],
+          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-wallet-white",
+      "ref": "reference/video3/all/f2952.jpg",
+      "route": "more?tab=wallet",
+      "steps": [
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "moreWalletStage": "white",
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            0,
+            1467,
+            720,
+            133
+          ],
+          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-game",
+      "ref": "reference/video3/all/f3013.jpg",
+      "route": "more?tab=game",
+      "steps": [
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            30,
+            251,
+            525,
+            17
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다"
+        },
+        {
+          "rect": [
+            30,
+            268,
+            16,
+            37
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다"
+        },
+        {
+          "rect": [
+            111,
+            268,
+            444,
+            37
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다"
+        },
+        {
+          "rect": [
+            30,
+            305,
+            525,
+            555
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다"
+        },
+        {
+          "rect": [
+            30,
+            860,
+            378,
+            58
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다"
+        },
+        {
+          "rect": [
+            524,
+            860,
+            31,
+            58
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다"
+        },
+        {
+          "rect": [
+            30,
+            918,
+            525,
+            34
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다"
+        },
+        {
+          "rect": [
+            571,
+            251,
+            149,
+            701
+          ],
+          "why": "둘째 게임 배너(그림이 영상에만 있어 빈 자리, 화면 끝에 걸침)"
+        },
+        {
+          "rect": [
+            30,
+            1224,
+            660,
+            243
+          ],
+          "why": "게임 카드 그림과 그 위 표(그림이 영상에만 있어 빈 자리)"
+        },
+        {
+          "rect": [
+            0,
+            1467,
+            720,
+            133
+          ],
+          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-game-loading",
+      "ref": "reference/video3/all/f2980.jpg",
+      "route": "more?tab=game",
+      "steps": [
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "moreGameLoading": true,
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            318,
+            943,
+            84,
+            84
+          ],
+          "why": "도는 원: 도는 각도·호 길이가 순간마다 다름"
+        },
+        {
+          "rect": [
+            0,
+            1467,
+            720,
+            133
+          ],
+          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-game-white",
+      "ref": "reference/video3/all/f2994.jpg",
+      "route": "more?tab=game",
+      "steps": [
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "moreGameStage": "white",
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            0,
+            1467,
+            720,
+            133
+          ],
+          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-game-blank",
+      "ref": "reference/video3/all/f2998.jpg",
+      "route": "more?tab=game",
+      "steps": [
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "moreGameStage": "blank",
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            0,
+            1467,
+            720,
+            133
+          ],
+          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "more-game-partial",
+      "ref": "reference/video3/all/f3002.jpg",
+      "route": "more?tab=game",
+      "steps": [
+        {
+          "scrollY": 0
+        }
+      ],
+      "flags": {
+        "moreGameStage": "partial",
+        "promoTooltip": false
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            30,
+            251,
+            525,
+            17
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다(f3002 에도 표·단추가 있다)"
+        },
+        {
+          "rect": [
+            30,
+            268,
+            16,
+            37
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다(f3002 에도 표·단추가 있다)"
+        },
+        {
+          "rect": [
+            111,
+            268,
+            444,
+            37
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다(f3002 에도 표·단추가 있다)"
+        },
+        {
+          "rect": [
+            30,
+            305,
+            525,
+            555
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다(f3002 에도 표·단추가 있다)"
+        },
+        {
+          "rect": [
+            30,
+            860,
+            378,
+            58
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다(f3002 에도 표·단추가 있다)"
+        },
+        {
+          "rect": [
+            524,
+            860,
+            31,
+            58
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다(f3002 에도 표·단추가 있다)"
+        },
+        {
+          "rect": [
+            30,
+            918,
+            525,
+            34
+          ],
+          "why": "게임 배너 그림(영상에만 있어 빈 자리) — 그 위 흰 글자·아이콘도 그림 위라 견줄 수 없다. BEST 표(46..111 × 268..305)·플레이 단추(408..524 × 860..918) 자리는 빼고 가린다(f3002 에도 표·단추가 있다)"
+        },
+        {
+          "rect": [
+            571,
+            251,
+            149,
+            701
+          ],
+          "why": "둘째 게임 배너(그림이 영상에만 있어 빈 자리, 화면 끝에 걸침)"
+        },
+        {
+          "rect": [
+            30,
+            1222,
+            660,
+            60
+          ],
+          "why": "게임 카드 그림의 먼저 들어온 윗부분(1224..1279, 그림이 영상에만 있음)"
+        },
+        {
+          "rect": [
+            0,
+            1467,
+            720,
+            133
+          ],
+          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
+        }
       ],
       "tol": 28
     }

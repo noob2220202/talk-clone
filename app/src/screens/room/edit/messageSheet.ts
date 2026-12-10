@@ -6,7 +6,8 @@ import type { AvatarSpec } from '@/data/avatar'
 import { db } from '@/data/db'
 import { addMessage, deleteMessage, getImageSize, updateMessage } from '@/data/edit'
 import { ME_ID, type Friend, type Me, type Message, type MessageKind } from '@/data/types'
-import { EMOTICONS } from '@/screens/room/emoticons'
+import { openRoomArtSheet } from '@/screens/room/art'
+import { EMOTICON_LABEL, EMOTICONS } from '@/screens/room/emoticons'
 import { personOfMessage, senderFieldsOf } from '@/screens/room/edit/roomPeople'
 
 /*
@@ -28,20 +29,12 @@ const KIND_OPTIONS: { value: MessageKind; label: string }[] = [
   { value: 'image', label: '사진' },
 ]
 
-/**
- * 이모티콘 고르기의 이름. 그림은 채팅방에 있는 것뿐이다(emoticons.ts — 기준 영상에서 자른 둘).
- * 그림의 내용을 글로 짐작해 붙이지 않고 데이터 이름(sticker-1 · big-emoji-1)의 갈래와 번호만 쓴다.
- */
-const EMOTICON_LABEL: Record<string, string> = {
-  'sticker-1': '스티커 1',
-  'big-emoji-1': '큰 이모지 1',
-}
-
 /** 이모티콘 고르기의 선택지: 채팅방이 그리는 그림(작은 그림) + 이름(docs/EDITING.md 4절 room) */
-export const EMOTICON_OPTIONS: { value: string; label: string; image: string }[] = Object.entries(EMOTICONS).map(([key, art]) => ({
+export const EMOTICON_OPTIONS: { value: string; label: string; image?: string }[] = Object.entries(EMOTICONS).map(([key, art]) => ({
   value: key,
   label: EMOTICON_LABEL[key] ?? key,
-  image: art.src,
+  // 선명한 그림이 없는 이모티콘(자리표시)은 작은 그림 없이 이름만
+  ...(art.src ? { image: art.src } : {}),
 }))
 
 /** 처음 고른 이모티콘(종류를 이모티콘으로 바꿀 때도 이 값부터) */
@@ -256,6 +249,8 @@ export function openMessageSheet(messageId: number | undefined, fallback: { name
         },
         onDelete: () => deleteMessage(id),
         deleteMessage: '이 메시지를 지웁니다. 되돌릴 수 없습니다.',
+        // 이모티콘·웃는 얼굴 공감의 회색 자리표시에 그림을 넣는 시트(art.ts). 같은 이모티콘·공감은 모든 메시지가 같은 그림을 쓴다
+        actions: [{ label: '이모티콘·공감 그림', onPress: () => openRoomArtSheet() }],
         testId: 'edit-sheet-message',
       })
     },

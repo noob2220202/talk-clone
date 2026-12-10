@@ -1,72 +1,141 @@
-import type { ReactNode } from 'react'
-import { Pressable } from '@/components/ui/Pressable'
-import { u } from '@/lib/u'
-import { formatWon } from '@/screens/shop/format'
-import { DISCOUNT_TEXT } from '@/screens/shop/home/colors'
-import { RECENT_PRODUCTS, SHORTCUT_CARD_PART, WISH_PRODUCT } from '@/screens/shop/home/products'
+import type { ReactNode } from "react";
+import { Editable } from "@/components/edit/Editable";
+import { Pressable } from "@/components/ui/Pressable";
+import { useContent } from "@/data/content";
+import { formatWon } from "@/screens/shop/format";
+import { DISCOUNT_TEXT } from "@/screens/shop/home/colors";
+import {
+  SHOP_RECENT_KEY,
+  SHOP_WISH_KEY,
+  coerceLike,
+  type ShopRecent,
+  type ShopWish,
+} from "@/screens/shop/home/content";
+import { SHOP_RECENT, SHOP_WISH } from "@/screens/shop/home/defaults";
+import { ShopImage } from "@/screens/shop/home/ShopImage";
+import { openRecentSheet, openWishSheet } from "@/screens/shop/home/shopSheets";
+import { ChevronRightIcon, WishHeartIcon } from "@/screens/shop/icons";
 
 /*
- * 쇼핑 홈 맨 위의 바로가기 카드 줄(video1 t137 y 258..439.5, docs/spec/shop.md 1.E).
- *   카드 1 "최근 본 상품" x 30..265.75 · 카드 2 "찜한 상품" x 280.5..638.25 · 카드 3 "주문…" x 653.. (화면 밖으로 잘림)
- *   카드 바탕 #f8f8f8, 반지름 22, 높이 181.5, 카드 사이 14.75. 제목 23u / 500 / #1e1e1e, 줄 가운데 = 카드 위 + 39.
- *   상품 그림 92x92(반지름 20)의 윗변 = 카드 위 + 68.5.
- * 줄을 가로로 밀어 보는 장면은 영상에 없다 → 셋째 카드 뒤는 미확인이라 보인 조각까지만 두고 가로로 밀리지 않게 했다.
- * 카드를 누른 장면도 없다 → 눌림 표시만 하고 아무 데도 가지 않는다.
+ * 홈 맨 위 카드 줄(스크린샷3 #23 y 259..438): "최근 본 상품" 카드(x 30..361) · "찜한 상품" 카드(377 부터, 화면 끝에서 잘림).
+ *   카드: 높이 180, 바탕 #f8f8f8 + 1u 테두리 #f0f0f0(안쪽 여백은 테두리 안에서 잰다), 반지름 22(모서리 맞추기 22). 카드 사이 15.
+ *   제목 22.75u 굵기 600 #2e2e2e, 잉크 왼쪽 = 카드 + 24, 줄 가운데 = 카드 위 + 38.3. "더보기" 19.5u #686868 + 꺾쇠(잉크 327..334).
+ *   작은 사진 90x90, 반지름 22, 카드 위 + 68, 왼쪽 + 24 · 사이 7.5(54 · 151 · 249).
+ * 찜한 상품 카드의 오른쪽 끝은 화면 밖이라 모른다 → video1 에서 잰 폭 357.75 그대로(화면 안 모습은 같다).
+ * 가로로 밀리는지는 기준에 없다(미확인) → 밀리지 않는다. 카드·더보기를 누른 장면도 없다 → 눌림 표시만.
  */
-export function ShortcutCards() {
+export function ShortcutCards({ skeleton }: { skeleton: boolean }) {
+  const recent = coerceLike(
+    useContent<ShopRecent | null>(SHOP_RECENT_KEY, SHOP_RECENT),
+    SHOP_RECENT,
+  );
+  const wish = useContent<ShopWish | null>(SHOP_WISH_KEY, SHOP_WISH);
   return (
-    <div className="flex h-181.5 gap-14.75 overflow-hidden pl-30">
-      <ShortcutCard title="최근 본 상품" className="w-235.75" testId="shop-home-recent">
-        <span className="flex gap-4">
-          {RECENT_PRODUCTS.map((p) => (
-            <Thumb key={p.src} src={p.src} alt={p.alt} />
-          ))}
-        </span>
-      </ShortcutCard>
-
-      <ShortcutCard title="찜한 상품" className="w-357.75" testId="shop-home-wish">
-        {/* 그림은 제목보다 1.5 왼쪽에서 시작한다(t137: 제목 잉크 304, 그림 302.5) */}
-        <span className="-ml-1.5 flex items-start">
-          <Thumb src={WISH_PRODUCT.image.src} alt={WISH_PRODUCT.image.alt} />
-          {/* 이름: 19.5u, 줄 간격 25, 줄 가운데 341.3·366.3, 잉크 시작 x 409.5. 넘치면 둘째 줄 끝 말줄임.
-              가격 줄: 숫자 아랫변(글자 바닥선) 407, "15%" 22u · "15,900원" 21.5u, 사이 잉크 3 */}
-          <span className="ml-14.5 flex min-w-0 flex-1 flex-col pr-21">
-            <span className="mt-2.25 line-clamp-2 fs-19.5 leading-25 text-[#121212]">{WISH_PRODUCT.name}</span>
-            <span className="mt-5.75 flex items-baseline gap-2.5 leading-30">
-              <span className={`fs-22 font-bold ${DISCOUNT_TEXT}`}>{WISH_PRODUCT.discountRate}%</span>
-              <span className="fs-21.5 font-bold text-[#030303]">{formatWon(WISH_PRODUCT.price)}</span>
+    <div className="mt-11 flex h-180 gap-15 overflow-hidden pl-30">
+      <Editable onEdit={openRecentSheet} label="최근 본 상품">
+        <div className="shrink-0">
+          <ShortcutCard
+            title="최근 본 상품"
+            more
+            className="w-332"
+            testId="shop-home-recent"
+          >
+            <span className="flex gap-7.5">
+              {[recent.image1, recent.image2, recent.image3].map((src, i) => (
+                <ShopImage
+                  key={i}
+                  src={src}
+                  skeleton={skeleton}
+                  className="size-90 shrink-0 r-22"
+                  placeholder="bg-[#e9e9e9]"
+                />
+              ))}
             </span>
-          </span>
-        </span>
-      </ShortcutCard>
-
-      {/* 셋째 카드: 화면 끝에서 잘린 조각 그림(카드 바탕·제목 두 글자 포함). 왼쪽 두 모서리만 둥글다 */}
-      <img
-        src={SHORTCUT_CARD_PART.src}
-        alt={SHORTCUT_CARD_PART.alt}
-        className="h-181.5 shrink-0 object-cover object-top"
-        style={{ width: u(SHORTCUT_CARD_PART.width ?? 0), borderTopLeftRadius: u(22), borderBottomLeftRadius: u(22) }}
-        draggable={false}
-      />
+          </ShortcutCard>
+        </div>
+      </Editable>
+      {wish && (
+        <WishCard wish={coerceLike(wish, SHOP_WISH)} skeleton={skeleton} />
+      )}
     </div>
-  )
+  );
 }
 
-/** 카드 하나: 제목 줄(위 19.5 + 줄 높이 39 → 가운데 = 카드 위 + 39) 아래 10 띄워 내용 */
-function ShortcutCard({ title, className, testId, children }: { title: string; className: string; testId: string; children: ReactNode }) {
+/**
+ * 찜한 상품: 이름 19.5u #191919 두 줄(줄 가운데 341.2 · 366.2, 사진 오른쪽 + 16) → 할인율 22u 굵게 빨강(잉크 507..544) ·
+ * 값 21.5u 굵게 #191919(잉크 550..633, 줄 가운데 399.8). 하트: 사진 오른쪽 아래(#23 잉크 461.5..481.5 × 389.5..407.5).
+ */
+function WishCard({ wish, skeleton }: { wish: ShopWish; skeleton: boolean }) {
+  return (
+    <Editable onEdit={openWishSheet} label="찜한 상품">
+      <div className="shrink-0">
+        <ShortcutCard
+          title="찜한 상품"
+          className="w-357.75"
+          testId="shop-home-wish"
+        >
+          <span className="flex items-start">
+            {/* 하트는 사진 위에 따로 얹힌 표다: 영상3 f1462~f1469 에서 사진이 아직 회색일 때도 하트가 보였다 */}
+            <span className="relative block size-90 shrink-0">
+              <ShopImage
+                src={wish.image}
+                skeleton={skeleton}
+                className="size-90 r-22"
+                placeholder="bg-[#e9e9e9]"
+              />
+              <WishHeartIcon className="absolute right-9.5 bottom-9.5 h-18 w-20" />
+            </span>
+            <span className="ml-15 flex min-w-0 flex-1 flex-col pr-21">
+              <span className="mt-1.75 line-clamp-2 fs-19.5 leading-25 text-ink">
+                {wish.name}
+              </span>
+              <span className="mt-6.25 flex items-center gap-4 leading-30 whitespace-nowrap">
+                <span className={`fs-22 font-bold ${DISCOUNT_TEXT}`}>
+                  {wish.rate}%
+                </span>
+                <span className="fs-21.5 font-bold text-ink">
+                  {formatWon(wish.price)}
+                </span>
+              </span>
+            </span>
+          </span>
+        </ShortcutCard>
+      </div>
+    </Editable>
+  );
+}
+
+function ShortcutCard({
+  title,
+  more = false,
+  className,
+  testId,
+  children,
+}: {
+  title: string;
+  more?: boolean;
+  className: string;
+  testId: string;
+  children: ReactNode;
+}) {
   return (
     <Pressable
       shape="rect"
       data-testid={testId}
-      className={`flex h-181.5 shrink-0 flex-col overflow-hidden r-22 bg-[#f8f8f8] pt-19.5 pl-23.5 text-left ${className}`}
+      className={`flex h-180 shrink-0 flex-col overflow-hidden r-22 bw-1 border-[#f0f0f0] bg-[#f8f8f8] pt-19.25 pl-23 text-left ${className}`}
     >
-      <span className="block fs-23 leading-39 font-medium text-[#1e1e1e]">{title}</span>
-      <span className="mt-10 block">{children}</span>
+      <span className="flex h-36 items-center">
+        <span className="fs-22.75 leading-36 font-semibold text-[#2e2e2e]">
+          {title}
+        </span>
+        {more && (
+          <span className="ml-auto mr-26 flex items-center fs-19.5 font-semibold text-[#686868]">
+            더보기
+            <ChevronRightIcon className="ml-6 h-15 w-8" />
+          </span>
+        )}
+      </span>
+      <span className="mt-11.75 block">{children}</span>
     </Pressable>
-  )
-}
-
-/** 상품 그림 92x92, 반지름 20. 자산은 둥근 모서리 바깥(카드 바탕)까지 네모로 잘라 왔으므로 CSS 로 둥글린다 */
-function Thumb({ src, alt }: { src: string; alt: string }) {
-  return <img src={src} alt={alt} className="size-92 shrink-0 r-20 object-cover" draggable={false} />
+  );
 }

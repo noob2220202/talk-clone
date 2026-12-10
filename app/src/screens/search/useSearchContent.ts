@@ -7,6 +7,8 @@ import {
   FIXED_RESULTS_KEY,
   SEARCH_AD,
   SEARCH_AD_KEY,
+  SEARCH_BOTTOM_AD,
+  SEARCH_BOTTOM_AD_KEY,
   type EmoticonStyle,
   type FixedResults,
   type SearchAd,
@@ -24,6 +26,11 @@ export function useSearchAd(): SearchAd | null {
   return useMemo(() => sanitizeAd(raw), [raw])
 }
 
+export function useSearchBottomAd(): SearchAd | null {
+  const raw = useContent<SearchAd | null>(SEARCH_BOTTOM_AD_KEY, SEARCH_BOTTOM_AD)
+  return useMemo(() => sanitizeAd(raw), [raw])
+}
+
 export function useEmoticonStyles(): EmoticonStyle[] {
   const raw = useContent<readonly unknown[]>(EMOTICON_STYLES_KEY, EMOTICON_STYLES)
   return useMemo(() => sanitizeEmoticonStyles(raw), [raw])
@@ -35,5 +42,6 @@ export function useFixedResults(): FixedResults[] {
 }
 
 export const readSearchAd = (): SearchAd | null => sanitizeAd(readContent<SearchAd | null>(SEARCH_AD_KEY, SEARCH_AD))
+export const readSearchBottomAd = (): SearchAd | null => sanitizeAd(readContent<SearchAd | null>(SEARCH_BOTTOM_AD_KEY, SEARCH_BOTTOM_AD))
 export const readEmoticonStyles = (): EmoticonStyle[] => sanitizeEmoticonStyles(readContent<readonly unknown[]>(EMOTICON_STYLES_KEY, EMOTICON_STYLES))
 export const readFixedResults = (): FixedResults[] => sanitizeFixedResults(readContent<readonly unknown[]>(FIXED_RESULTS_KEY, FIXED_RESULTS))

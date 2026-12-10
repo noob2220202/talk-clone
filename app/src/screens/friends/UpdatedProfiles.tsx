@@ -17,11 +17,12 @@ import { SectionHeader } from '@/screens/friends/SectionHeader'
  *   칸 안: 아바타 90 이 위에서 17.5(화면 559), 이름 줄중심이 위에서 137.5(화면 679), 23u 500, 가운데 정렬.
  * 가로: 첫 칸 왼쪽 x 11. 잰 아바타 왼쪽 끝 x = 31, 160, (광고 그림 299), 447, 576, 705 (friends.jpg y 604 가로줄).
  *   - 친구 칸은 폭 129, 아바타는 칸 왼쪽에서 19.5. 이름은 칸 안 118(좌우 5.5씩) 안에서 한 줄 말줄임 — 5번째 칸 이름이 잉크 99 폭에서 "…" 로 잘려 있다.
- *   - 광고 칸만 넓다: 158.5 (= 4번째 칸 아바타 447 − 19.5 − 광고 칸 왼쪽 269). 광고 그림은 칸 왼쪽에서 30(화면 299).
- *     이름 "메리츠화재 보…" 는 칸 가운데(348.25, 잰 잉크 가운데 348.5). 한 글자짜리 말줄임표(…)로 잘린 모양이다
- *     (textfit: "…" 로 맞추면 23u·500 이 맞고 "..." 로는 맞지 않음).
- *     우리 글꼴은 같은 글자가 2~3% 넓어서 146 에서는 "보" 가 잘린다 → 광고 이름 최대 폭만 150 으로 둔다.
- *   이 규칙들은 잰 위치에 맞춘 가설이다(예시가 한 화면뿐). docs/spec/friends.md 2절.
+ *   - 광고 칸은 이름 폭을 따라 넓어진다(최소 129):
+ *       friends.jpg "메리츠화재 보…"(잉크 146) → 칸 158.5 (= 4번째 칸 아바타 447 − 19.5 − 광고 칸 왼쪽 269), 그림은 칸 왼쪽에서 30(화면 299).
+ *       screenshots3 #01 "NICE지키미"(잉크 114) → 칸 129(아바타 31, 160, 288, 417, 546, 675 — 다른 칸과 같은 간격), 그림 284.
+ *     → 칸 폭 = 이름 폭 + 8.5(우리 글꼴 기준, 158.5 − 150), 최소 129. 이름은 최대 150 에서 말줄임(우리 글꼴은 2~3% 넓어 146 이면 "보" 가 잘림).
+ *     "메리츠화재 보…" 는 한 글자짜리 말줄임표(…)로 잘린 모양이다(textfit: "…" 로 맞추면 23u·500 이 맞고 "..." 로는 맞지 않음).
+ *   이 규칙들은 두 화면에 맞춘 가설이다. docs/spec/friends.md 2절.
  * 칸마다 아바타 오른쪽 위에 빨간 점(8x8, 아바타 오른쪽 끝 −6..+2, 위 −2). 광고 칸은 그림에 점이 들어 있다.
  * 목록이 화면보다 길면 가로로 민다(6번째 칸이 x 705 에서 잘려 보임. 미는 장면은 영상에 없다).
  * 누른 장면이 없다 → 눌림 표시만. 업데이트한 친구가 없으면 구역을 그리지 않는다.
@@ -68,15 +69,17 @@ function FriendItem({ friend }: { friend: Friend }) {
 }
 
 /**
- * 광고 칸(폭 158.5): 그림(아바타 + "AD" 원 + 빨간 점) 97x97 이 위에서 11.5(화면 553), 왼쪽에서 30(화면 299).
- * 그림은 자른 그대로의 화소 자리에 놓아야 흐려지지 않으므로 가운데 맞춤(0.75 어긋남) 대신 왼쪽에서 잰 값으로 둔다.
- * 광고 이름만 친구 이름보다 1 위(검증 때 잼: 잉크 667..687, 친구 이름들은 668..688~690. textfit 줄중심 677.9).
- * 편집에서 고른 사진은 친구 칸과 같은 90 아바타 모양으로 칸 가운데(왼쪽 34.25), 친구 아바타 높이(위 17.5)에 그린다(정한 자리).
+ * 광고 칸(폭 = 이름 폭 + 8.5, 최소 129 — 머리 주석): 그림(아바타 + "AD" 원 + 빨간 점) 97x97.
+ *   #01 NICE: 칸 왼쪽 269, 그림 284,554 → 칸 가운데(333.5)에서 왼쪽 49.5, 위 12.5. 칸 폭이 129 이면 화소 자리 그대로라 흐려지지 않는다.
+ *   (옛 메리츠 그림은 칸 158.5 에서 299,553 이었다 — 이 규칙으로는 298.75 라 0.25 어긋난다. 옛 검사만 쓰는 그림이다)
+ * 광고 이름만 친구 이름보다 1 위(잉크 667..687, 친구 이름들은 668..688~690 — friends.jpg·#01 둘 다. textfit 줄중심 677.9 · 678.2).
+ * 편집에서 고른 사진은 친구 칸과 같은 90 아바타 모양으로 칸 가운데, 친구 아바타 높이(위 17.5)에 그린다(정한 자리).
+ * 이름 p 는 흐름 안에 두어 칸 폭을 정한다(위치만 relative 로 내린다).
  */
 function AdItem({ ad }: { ad: UpdateAdContent }) {
   return (
     <Editable onEdit={openUpdateAdSheet}>
-      <li className="relative h-176 w-158.5 shrink-0">
+      <li className="relative h-176 min-w-129 shrink-0 px-4.25">
         <Pressable shape="rect" className="absolute inset-0" data-testid="friends-update-ad">
           <span className="sr-only">{ad.name}</span>
         </Pressable>
@@ -85,16 +88,14 @@ function AdItem({ ad }: { ad: UpdateAdContent }) {
             src={ad.src}
             alt=""
             draggable={false}
-            className="pointer-events-none absolute top-11.5 left-30 size-97 max-w-none mix-blend-multiply"
+            className="pointer-events-none absolute top-12.5 left-1/2 -ml-49.5 size-97 max-w-none mix-blend-multiply"
           />
         ) : (
-          <div className="pointer-events-none absolute top-17.5 left-34.25 size-90">
+          <div className="pointer-events-none absolute top-17.5 left-1/2 -ml-45 size-90">
             <PickedAvatar src={ad.src} />
           </div>
         )}
-        <p className="pointer-events-none absolute top-121.5 left-1/2 max-w-150 -translate-x-1/2 truncate fs-23 leading-30 font-medium text-ink">
-          {ad.name}
-        </p>
+        <p className="pointer-events-none relative top-121.5 max-w-150 truncate text-center fs-23 leading-30 font-medium text-ink">{ad.name}</p>
       </li>
     </Editable>
   )

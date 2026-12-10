@@ -1,4 +1,4 @@
-import { type PointerEvent, useRef, useState } from 'react'
+import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { animate, useMotionValue, useMotionValueEvent } from 'motion/react'
 import { getUnitPx } from '@/app/unit'
 
@@ -7,16 +7,19 @@ import { getUnitPx } from '@/app/unit'
  *
  * position = 지금 보이는 자리(쪽 단위): 0 = 1쪽, 1 = 2쪽, 0.5 = 1쪽과 2쪽의 한가운데.
  * 화면은 이 값만큼 쪽 줄을 옆으로 민다(ServiceGrid). 쪽 표시는 가장 가까운 쪽(반올림)을 보여 주므로
- * "절반쯤 넘어간 순간 바뀐다"(docs/spec/more.md 3절)가 저절로 된다.
+ * "절반쯤 넘어간 순간 바뀐다"(docs/spec/more.md 6절)가 저절로 된다.
  *
- * 영상(video1 t151→t152, t153→t154)에 있는 것만 만들었다.
+ * 기준에서 잰 것(video1 t151→t152, t153→t154):
  *   - 왼쪽으로 밀어 다음 쪽으로 넘기기. 끄는 동안은 손을 1:1 로 따라간다.
  *   - 놓으면 남은 거리를 아래 SETTLE_REMAINING 표의 모양대로 0.333초 동안 줄이며 멈춘다.
- * 영상에 없는 것: 오른쪽으로 밀어 앞 쪽으로 돌아가기, 마지막 쪽에서 더 밀기 → 움직이지 않는다(COMMON 1.1).
+ * 오른쪽으로 밀어 앞 쪽으로 돌아가기: 미는 장면은 기준에 없다. 다만 스크린샷3 #29(3쪽) 다음 #31(15초 뒤)이 1쪽이라
+ *   앞 쪽으로 돌아가는 길이 있는 것은 확인된다(어떻게 돌아갔는지는 미확인, docs/spec/more.md 9절).
+ *   그래서 다음 쪽으로 넘기기를 거울로 뒤집어 같은 곡선으로 둔다. 전에는 3쪽에 가면 돌아올 수 없었다(검수 2026-12-11).
+ * 첫 쪽에서 오른쪽으로, 마지막 쪽에서 왼쪽으로 더 밀면 움직이지 않는다(기준에 그 모습이 없다, COMMON 1.1).
  */
 
 /**
- * 놓은 뒤 남은 거리(u)를 1/30초마다 잰 값. video1 2쪽 → 3쪽, 진행 474 에서 660 까지(docs/spec/more.md 3절 표).
+ * 놓은 뒤 남은 거리(u)를 1/30초마다 잰 값. video1 2쪽 → 3쪽, 진행 474 에서 660 까지(docs/spec/more.md 6절 표).
  * 1쪽 → 2쪽(1/60초 간격 표)도 같은 모양이다. 곡선 이름을 붙이지 않고 이 점들을 직선으로 이어 쓴다.
  */
 const SETTLE_REMAINING = [186, 110, 64, 37, 21, 12, 6, 3, 2, 1, 0]
@@ -44,9 +47,9 @@ type Drag = {
   startY: number
   /** 누른 순간의 position */
   start: number
-  /** 이번 끌기로 갈 수 있는 범위: from(지금 쪽) .. to(다음 쪽) */
-  from: number
-  to: number
+  /** 이번 끌기로 갈 수 있는 범위: 앞 쪽 .. 다음 쪽(한 번에 한 쪽까지) */
+  min: number
+  max: number
   /** 가로 끌기로 정해졌는가(정해지기 전에는 칸을 누르는 중일 수 있다) */
   dragging: boolean
 }
@@ -56,8 +59,17 @@ export function useSwipePager(pageCount: number) {
   const [page, setPage] = useState(0)
   const drag = useRef<Drag | null>(null)
   const settling = useRef<ReturnType<typeof animate> | null>(null)
+  const lastPage = Math.max(0, pageCount - 1)
 
   useMotionValueEvent(position, 'change', (value) => setPage(Math.round(value)))
+
+  // 쪽 수가 줄면(편집 모드를 끄며 빈 쪽이 빠짐 등) 남은 마지막 쪽으로 옮긴다
+  useEffect(() => {
+    if (position.get() > lastPage) {
+      settling.current?.stop()
+      position.set(lastPage)
+    }
+  }, [lastPage, position])
 
   const settleTo = (target: number) => {
     settling.current = animate(position, target, { duration: SETTLE_DURATION, ease: settleEase })
@@ -68,14 +80,14 @@ export function useSwipePager(pageCount: number) {
     // 멈추는 중에 다시 잡으면 그 자리에서 이어서 끈다.
     settling.current?.stop()
     const start = position.get()
-    const from = Math.floor(start)
     drag.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
       start,
-      from,
-      to: Math.min(from + 1, pageCount - 1),
+      // 쪽 사이에서 잡았으면(1.3) 양옆 쪽(1·2)까지, 쪽에 멈춰 있으면(1) 앞뒤 한 쪽(0·2)까지
+      min: Math.max(0, Math.ceil(start) - 1),
+      max: Math.min(lastPage, Math.floor(start) + 1),
       dragging: false,
     }
   }
@@ -93,9 +105,9 @@ export function useSwipePager(pageCount: number) {
       // 손을 뗄 때 click 도 칸이 아니라 이 영역으로 가서 칸이 눌린 것으로 치지 않는다.
       e.currentTarget.setPointerCapture(e.pointerId)
     }
-    // 이 영역의 폭이 한 쪽의 폭이다. 왼쪽으로 민 거리(−dx)만큼 다음 쪽으로 간다.
+    // 이 영역의 폭이 한 쪽의 폭이다. 왼쪽으로 민 거리(−dx)만큼 다음 쪽으로, 오른쪽으로 민 거리만큼 앞 쪽으로 간다.
     const next = d.start - dx / e.currentTarget.clientWidth
-    position.set(Math.min(d.to, Math.max(d.from, next)))
+    position.set(Math.min(d.max, Math.max(d.min, next)))
   }
 
   const finish = (e: PointerEvent<HTMLElement>) => {
@@ -103,13 +115,14 @@ export function useSwipePager(pageCount: number) {
     if (!d || d.pointerId !== e.pointerId) return
     drag.current = null
     if (!d.dragging && Number.isInteger(position.get())) return
-    // 절반을 넘겼으면 다음 쪽, 아니면 제자리로. (빠르게 튕기면 넘어가는지는 영상의 두 번 모두 절반을 넘겨서 놓아 알 수 없다.)
-    settleTo(position.get() - d.from > 0.5 ? d.to : d.from)
+    // 가장 가까운 쪽으로 = 절반을 넘겼으면 그 쪽, 아니면 제자리로.
+    // (빠르게 튕기면 넘어가는지는 영상의 두 번 모두 절반을 넘겨서 놓아 알 수 없다.)
+    settleTo(Math.round(position.get()))
   }
 
   return {
     position,
-    page,
+    page: Math.min(page, lastPage),
     bind: { onPointerDown, onPointerMove, onPointerUp: finish, onPointerCancel: finish },
   }
 }

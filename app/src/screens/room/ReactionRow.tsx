@@ -1,9 +1,10 @@
 import { Pressable } from '@/components/ui/Pressable'
 import type { Reaction } from '@/data/types'
 import { u } from '@/lib/u'
+import { useRoomArt } from '@/screens/room/art'
 import { ROOM_LABEL } from '@/screens/room/content'
 import { REACTIONS } from '@/screens/room/emoticons'
-import { PersonIcon, ReactionPlusIcon } from '@/screens/room/icons'
+import { HeartIcon, PersonIcon, ReactionPlusIcon } from '@/screens/room/icons'
 import { GAP, MINE_RIGHT, OTHER, REACTION } from '@/screens/room/metrics'
 import type { Side } from '@/screens/room/rows'
 import type { RoomTheme } from '@/screens/room/theme'
@@ -11,6 +12,8 @@ import type { RoomTheme } from '@/screens/room/theme'
 /** 공감 알약 하나: 그림 + 수. 모르는 종류는 그림 대신 이름 글자를 둔다(데이터를 고쳐도 깨지지 않게) */
 function ReactionPill({ reaction, background }: { reaction: Reaction; background: string }) {
   const art = REACTIONS[reaction.kind]
+  // 자리표시 공감(웃는 얼굴)에 편집 모드에서 넣은 그림(art.ts). SVG 로 그리는 하트는 바꾸지 않는다
+  const custom = useRoomArt(art?.draw === 'placeholder' ? reaction.kind : undefined)
   return (
     <div
       className="relative flex h-50 min-w-0 max-w-full items-center rounded-full"
@@ -18,13 +21,15 @@ function ReactionPill({ reaction, background }: { reaction: Reaction; background
     >
       <span className="relative h-50 shrink-0" style={{ width: u(REACTION.artW) }}>
         {art ? (
-          <img
-            src={art.src}
-            alt={reaction.kind}
-            draggable={false}
-            className="absolute max-w-none select-none"
+          <span
+            role="img"
+            aria-label={reaction.kind}
+            className={`absolute ${art.draw === 'placeholder' ? 'overflow-hidden rounded-full bg-[#d8dcdf]' : ''}`}
             style={{ left: u(art.x - REACTION.pillPadL), top: u(art.y), width: u(art.w), height: u(art.h) }}
-          />
+          >
+            {art.draw === 'heart' && <HeartIcon />}
+            {custom && <img src={custom} alt="" draggable={false} className="size-full object-cover select-none" />}
+          </span>
         ) : (
           <span className="absolute inset-0 truncate text-center fs-23 leading-50">{reaction.kind}</span>
         )}

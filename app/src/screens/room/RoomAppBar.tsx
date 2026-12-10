@@ -9,7 +9,7 @@ import type { RoomTheme } from '@/screens/room/theme'
 
 /**
  * 오른쪽 아이콘 버튼(가운데 x, 1.1): 검색 512.5 · 통화 588 · 메뉴 664 (간격 75.5~76).
- * 영상에서 누르지 않아 결과 자료가 없다 → 눌림 표시만.
+ * 메뉴(☰)는 채팅방 서랍을 연다(video3 k106 → k107). 검색·통화는 결과 자료가 없다 → 눌림 표시만.
  */
 const ACTIONS = [
   { key: 'search', label: ROOM_LABEL.search, testId: 'room-search', center: 512.5, icon: <SearchIcon /> },
@@ -31,6 +31,8 @@ type RoomAppBarProps = {
   onBack: () => void
   /** 편집 모드의 연필 단추를 누르면(방 시트). 평소에는 연필이 없다 */
   onEditRoom: () => void
+  /** ☰ 을 누르면(서랍 열기) */
+  onMenu: () => void
 }
 
 /**
@@ -42,7 +44,7 @@ type RoomAppBarProps = {
  * - 편집 모드에서는 제목 줄 오른쪽 끝(검색 단추 왼쪽)에 연필 단추가 생기고, 누르면 방 시트(onEditRoom)가 열린다
  *   (Editable badge — 평소에는 제목 줄을 그대로 돌려주므로 평소 화면이 같다). 오른쪽 아이콘 셋은 가리지 않는다.
  */
-export function RoomAppBar({ title, memberCount, theme, onBack, onEditRoom }: RoomAppBarProps) {
+export function RoomAppBar({ title, memberCount, theme, onBack, onEditRoom, onMenu }: RoomAppBarProps) {
   const titleRight = 720 - (ACTIONS[0].center - BUTTON.size / 2) + TITLE.gapToActions
   return (
     <header
@@ -93,6 +95,7 @@ export function RoomAppBar({ title, memberCount, theme, onBack, onEditRoom }: Ro
             circleSize={BUTTON.size}
             aria-label={a.label}
             data-testid={a.testId}
+            onClick={a.key === 'menu' ? onMenu : undefined}
             className="absolute size-76"
             style={{ left: u(a.center - BUTTON.size / 2), top: u(BUTTON.top) }}
           >

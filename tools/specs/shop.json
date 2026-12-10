@@ -1,144 +1,1282 @@
 {
   "captures": [
     {
-      "name": "shop-loading",
-      "ref": "reference/video1/frames/t127.jpg",
+      "name": "s3-home-top",
+      "ref": "reference/screenshots3/Screenshot_20261210_231802_KakaoTalk.jpg",
       "route": "shop",
-      "steps": [{ "wait": 300 }],
-      "flags": { "shopPhase": "spinner" },
+      "steps": [
+        {
+          "wait": 600
+        }
+      ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
       "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [314, 713, 92, 92], "why": "도는 원(스피너)은 회전·길이가 계속 바뀌어 프레임마다 모양이 다름. 자리(가운데 360,759 지름 75)는 명세 1.A 로 확인" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+        {
+          "rect": [
+            543,
+            595,
+            54,
+            42
+          ],
+          "why": "오늘의 PICK 둘째 카드 알약 안 주문한 사람 사진 3장: 남의 사진이라 회색 자리(개인정보)"
+        }
       ],
       "tol": 28
     },
     {
-      "name": "shop-pomi-blank",
-      "ref": "reference/video1/frames/t129.jpg",
+      "name": "s3-home-today",
+      "ref": "reference/screenshots3/Screenshot_20261210_231813_KakaoTalk.jpg",
       "route": "shop",
-      "steps": [{ "wait": 300 }],
-      "flags": { "shopPhase": "blank" },
-      "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+      "steps": [
+        {
+          "eval": "window.__talkEdit.setContent('shop.todayBrand', null)"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "scrollY": 1200
+        },
+        {
+          "wait": 300
+        },
+        {
+          "scrollY": 881
+        },
+        {
+          "wait": 600
+        }
       ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": false,
+        "shopGrocery": "z"
+      },
+      "masks": [],
       "tol": 28
     },
     {
-      "name": "shop-pomi",
-      "ref": "reference/video1/frames/t134.jpg",
+      "name": "s3-home-deals1",
+      "ref": "reference/screenshots3/Screenshot_20261210_231816_KakaoTalk.jpg",
       "route": "shop",
-      "steps": [{ "wait": 400 }],
-      "flags": { "shopPhase": "ready" },
+      "steps": [
+        {
+          "eval": "window.__talkEdit.setContent('shop.todayBrand', null)"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "scrollY": 1948
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
       "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [626, 274, 80, 80], "why": "배너 오른쪽 위 반투명 원 '다운로드' 단추: t134 에만 있고 t133 에는 없음. 앱 요소인지 미확인이라 그리지 않는다" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+        {
+          "rect": [
+            30,
+            780,
+            80,
+            36
+          ],
+          "why": "주문한 사람 사진 3장: 남의 사진이라 회색 자리(개인정보)"
+        },
+        {
+          "rect": [
+            30,
+            1372,
+            80,
+            36
+          ],
+          "why": "주문한 사람 사진 3장: 남의 사진이라 회색 자리(개인정보)"
+        }
       ],
       "tol": 28
     },
     {
-      "name": "shop-home-blank",
-      "ref": "reference/video1/frames/t135.jpg",
-      "route": "shop?tab=home",
-      "steps": [{ "wait": 300 }],
-      "flags": { "shopPhase": "blank" },
-      "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
-      ],
-      "tol": 28
-    },
-    {
-      "name": "shop-home-top",
-      "ref": "reference/video1/frames/t137.jpg",
-      "route": "shop?tab=home",
-      "steps": [{ "wait": 400 }],
-      "flags": { "shopPhase": "ready", "shopToast": false },
-      "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" },
-        { "rect": [548, 593, 52, 44], "why": "PICK 카드 2 \"16,262명 주문\" 알약 안 작은 사진: 누구 사진인지 확인할 수 없어 자산에서 회색 자리표시로 바꿈(명세 4절)" }
-      ],
-      "tol": 28
-    },
-    {
-      "name": "shop-home-chip-click",
-      "ref": "reference/video1/frames/t137.jpg",
+      "name": "s3-home-deals2",
+      "ref": "reference/screenshots3/Screenshot_20261210_231821_KakaoTalk.jpg",
       "route": "shop",
-      "steps": [{ "wait": 300 }, { "click": "[data-testid=shop-chip-home]" }, { "wait": 400 }],
-      "flags": { "shopPhase": "ready", "shopToast": false },
+      "steps": [
+        {
+          "eval": "window.__talkEdit.setContent('shop.todayBrand', null)"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "scrollY": 3324
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
       "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" },
-        { "rect": [548, 593, 52, 44], "why": "PICK 카드 2 \"16,262명 주문\" 알약 안 작은 사진: 누구 사진인지 확인할 수 없어 자산에서 회색 자리표시로 바꿈(명세 4절)" }
+        {
+          "rect": [
+            30,
+            578,
+            80,
+            36
+          ],
+          "why": "주문한 사람 사진 3장: 남의 사진이라 회색 자리(개인정보)"
+        },
+        {
+          "rect": [
+            30,
+            1162,
+            80,
+            36
+          ],
+          "why": "주문한 사람 사진 3장: 남의 사진이라 회색 자리(개인정보)"
+        },
+        {
+          "rect": [
+            0,
+            1238,
+            720,
+            228
+          ],
+          "why": "#26 다섯째 카드(LIVE 혜택·재생, 유산균 상자): 이름·값이 화면 밖이라 만들지 않음(미확인) — 우리 목록은 이 자리에 영상3 의 버즈코어 카드"
+        }
       ],
       "tol": 28
     },
     {
-      "name": "shop-home-deal",
-      "ref": "reference/video1/frames/t139.jpg",
-      "route": "shop?tab=home",
-      "steps": [{ "wait": 300 }, { "scrollY": 1213 }, { "wait": 400 }],
-      "flags": { "shopPhase": "ready", "shopToast": false },
+      "name": "v3-loading-spinner",
+      "ref": "reference/video3/all/f1417.jpg",
+      "route": "shop",
+      "steps": [
+        {
+          "wait": 500
+        }
+      ],
+      "flags": {
+        "shopPhase": "spinner",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
       "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            312,
+            712,
+            96,
+            96
+          ],
+          "why": "도는 원: 캡처 때마다 각도가 다름"
+        }
       ],
       "tol": 28
     },
     {
-      "name": "shop-home-rec",
-      "ref": "reference/video1/frames/t140.jpg",
-      "route": "shop?tab=home",
-      "steps": [{ "wait": 300 }, { "scrollY": 1904 }, { "wait": 400 }],
-      "flags": { "shopPhase": "ready", "shopToast": false },
+      "name": "v3-loading-blank",
+      "ref": "reference/video3/all/f1451.jpg",
+      "route": "shop",
+      "steps": [
+        {
+          "wait": 500
+        }
+      ],
+      "flags": {
+        "shopPhase": "blank",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
       "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [28, 1368, 84, 48], "why": "'주문 중' 줄 왼쪽 작은 사진 3장: 누가 올린 사진인지 확인할 수 없어 옮기지 않고 회색 자리표시로 그림" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        }
       ],
       "tol": 28
     },
     {
-      "name": "shop-home-event",
-      "ref": "reference/video1/frames/t141.jpg",
-      "route": "shop?tab=home",
-      "steps": [{ "wait": 300 }, { "scrollY": 3258 }, { "wait": 400 }],
-      "flags": { "shopPhase": "ready", "shopToast": false },
+      "name": "v3-loading-skeleton",
+      "ref": "reference/video3/all/f1460.jpg",
+      "route": "shop",
+      "steps": [
+        {
+          "wait": 500
+        }
+      ],
+      "flags": {
+        "shopPhase": "skeleton",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
       "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [28, 724, 84, 48], "why": "'주문 중' 줄 왼쪽 작은 사진 3장: 출처 미확인이라 회색 자리표시로 그림" },
-        { "rect": [28, 1346, 84, 48], "why": "'주문 중' 줄 왼쪽 작은 사진 3장: 출처 미확인이라 회색 자리표시로 그림" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            510,
+            560,
+            210,
+            652
+          ],
+          "why": "둘째 PICK 카드: 영상3 은 다른 시각의 상품(춘천 왕 닭갈비) — 스크린샷3 #23 을 따름"
+        }
       ],
       "tol": 28
     },
     {
-      "name": "shop-home-live",
-      "ref": "reference/video1/frames/t142.jpg",
-      "route": "shop?tab=home",
-      "steps": [{ "wait": 300 }, { "scrollY": 4033 }, { "wait": 400 }],
-      "flags": { "shopPhase": "ready", "shopToast": false },
+      "name": "v3-brand",
+      "ref": "reference/video3/all/f1672.jpg",
+      "route": "shop",
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-home-brand]'); r.scrollTop += el.getBoundingClientRect().top - (708.6); })()"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-home-brand]'); r.scrollTop += el.getBoundingClientRect().top - (708.6); })()"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
       "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [28, 573, 84, 48], "why": "'주문 중' 줄 왼쪽 작은 사진 3장: 출처 미확인이라 회색 자리표시로 그림" },
-        { "rect": [28, 1156, 84, 48], "why": "'주문 중' 줄 왼쪽 작은 사진 3장: 출처 미확인이라 회색 자리표시로 그림" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" }
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            30,
+            580,
+            220,
+            32
+          ],
+          "why": "오늘특가 보고 있는 사람 수: 시각마다 다름(스크린샷3 #24 의 수를 따름)"
+        },
+        {
+          "rect": [
+            540,
+            580,
+            180,
+            32
+          ],
+          "why": "오늘특가 보고 있는 사람 수: 시각마다 다름(스크린샷3 #24 의 수를 따름)"
+        },
+        {
+          "rect": [
+            50,
+            905,
+            45,
+            45
+          ],
+          "why": "브랜드 로고 안쪽: 영상에서만 봄 → 회색 자리(원의 크기·자리는 가리지 않음)"
+        },
+        {
+          "rect": [
+            321,
+            905,
+            45,
+            45
+          ],
+          "why": "브랜드 로고 안쪽: 영상에서만 봄 → 회색 자리(원의 크기·자리는 가리지 않음)"
+        },
+        {
+          "rect": [
+            30,
+            988,
+            240,
+            165
+          ],
+          "why": "브랜드 상품 사진 위쪽(사진 위 톡딜위크 띠 포함): 영상에서만 봄 → 회색 자리. 오른쪽 아래 흰 원(하트)은 가리지 않음"
+        },
+        {
+          "rect": [
+            30,
+            1153,
+            165,
+            76
+          ],
+          "why": "브랜드 상품 사진 왼쪽 아래: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            255,
+            1153,
+            15,
+            76
+          ],
+          "why": "브랜드 상품 사진 오른쪽 끝: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            195,
+            1213,
+            60,
+            16
+          ],
+          "why": "브랜드 상품 사진 흰 원 아래: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            285,
+            988,
+            240,
+            165
+          ],
+          "why": "브랜드 상품 사진 위쪽(사진 위 톡딜위크 띠 포함): 영상에서만 봄 → 회색 자리. 오른쪽 아래 흰 원(하트)은 가리지 않음"
+        },
+        {
+          "rect": [
+            285,
+            1153,
+            165,
+            76
+          ],
+          "why": "브랜드 상품 사진 왼쪽 아래: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            510,
+            1153,
+            15,
+            76
+          ],
+          "why": "브랜드 상품 사진 오른쪽 끝: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            450,
+            1213,
+            60,
+            16
+          ],
+          "why": "브랜드 상품 사진 흰 원 아래: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            540,
+            988,
+            180,
+            241
+          ],
+          "why": "셋째 브랜드 상품 사진(화면 끝에서 잘림): 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            326,
+            800,
+            102,
+            36
+          ],
+          "why": "쿠폰 남은 시간 숫자: 탭을 연 때부터 세므로 영상의 그 순간(18:06:01)과 다름"
+        }
       ],
       "tol": 28
     },
     {
-      "name": "shop-home-toast",
-      "ref": "reference/video1/frames/t144.jpg",
-      "route": "shop?tab=home",
-      "steps": [{ "wait": 400 }],
-      "flags": { "shopPhase": "ready", "shopToast": true },
+      "name": "v3-brand-end",
+      "ref": "reference/video3/all/f1721.jpg",
+      "route": "shop",
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-home-deals]'); r.scrollTop += el.getBoundingClientRect().top - (765.9); })()"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-home-deals]'); r.scrollTop += el.getBoundingClientRect().top - (765.9); })()"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
       "masks": [
-        { "rect": [0, 200, 14, 226], "why": "영상에 찍힌 시스템 가장자리 패널 손잡이(앱이 그리지 않음)" },
-        { "rect": [230, 1480, 60, 45], "why": "하단 탭 채팅 배지 숫자: 영상의 이 구간은 128, 앱 더미 데이터는 124(chrome.json 과 같은 마스크, 데이터 담당 소관)" },
-        { "rect": [548, 593, 52, 44], "why": "PICK 카드 2 \"16,262명 주문\" 알약 안 작은 사진: 누구 사진인지 확인할 수 없어 자산에서 회색 자리표시로 바꿈(명세 4절)" }
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            0,
+            0,
+            720,
+            44
+          ],
+          "why": "상태 표시줄(시각·배터리, chrome 담당)"
+        },
+        {
+          "rect": [
+            50,
+            86,
+            45,
+            45
+          ],
+          "why": "브랜드 로고 안쪽: 영상에서만 봄 → 회색 자리(원의 크기·자리는 가리지 않음)"
+        },
+        {
+          "rect": [
+            321,
+            86,
+            45,
+            45
+          ],
+          "why": "브랜드 로고 안쪽: 영상에서만 봄 → 회색 자리(원의 크기·자리는 가리지 않음)"
+        },
+        {
+          "rect": [
+            30,
+            169,
+            240,
+            165
+          ],
+          "why": "브랜드 상품 사진 위쪽: 영상에서만 봄 → 회색 자리. 오른쪽 아래 흰 원(하트)은 가리지 않음"
+        },
+        {
+          "rect": [
+            30,
+            334,
+            165,
+            76
+          ],
+          "why": "브랜드 상품 사진 왼쪽 아래: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            255,
+            334,
+            15,
+            76
+          ],
+          "why": "브랜드 상품 사진 오른쪽 끝: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            195,
+            394,
+            60,
+            16
+          ],
+          "why": "브랜드 상품 사진 흰 원 아래: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            285,
+            169,
+            240,
+            165
+          ],
+          "why": "브랜드 상품 사진 위쪽: 영상에서만 봄 → 회색 자리. 오른쪽 아래 흰 원(하트)은 가리지 않음"
+        },
+        {
+          "rect": [
+            285,
+            334,
+            165,
+            76
+          ],
+          "why": "브랜드 상품 사진 왼쪽 아래: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            510,
+            334,
+            15,
+            76
+          ],
+          "why": "브랜드 상품 사진 오른쪽 끝: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            450,
+            394,
+            60,
+            16
+          ],
+          "why": "브랜드 상품 사진 흰 원 아래: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            540,
+            169,
+            180,
+            241
+          ],
+          "why": "셋째 브랜드 상품 사진(화면 끝에서 잘림): 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            0,
+            830,
+            720,
+            636
+          ],
+          "why": "추천 딜 첫 카드: 영상3 은 버즈코어(우리 목록 첫 카드는 스크린샷3 #25 의 조선호텔 치즈 케이크)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "v3-portre",
+      "ref": "reference/video3/all/f2081.jpg",
+      "route": "shop",
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-deal-portre]'); r.scrollTop += el.getBoundingClientRect().top - (246); })()"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-deal-portre]'); r.scrollTop += el.getBoundingClientRect().top - (246); })()"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            0,
+            0,
+            720,
+            44
+          ],
+          "why": "상태 표시줄(시각·배터리, chrome 담당)"
+        },
+        {
+          "rect": [
+            30,
+            246,
+            660,
+            14
+          ],
+          "why": "포트레 사진 위 끝: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            30,
+            260,
+            14,
+            357
+          ],
+          "why": "포트레 사진 왼쪽 끝: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            170,
+            260,
+            520,
+            128
+          ],
+          "why": "포트레 사진(LIVE 혜택 표 오른쪽, 재생 단추 위): 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            44,
+            310,
+            268,
+            307
+          ],
+          "why": "포트레 사진(LIVE 혜택 표 아래, 재생 단추 왼쪽): 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            408,
+            388,
+            282,
+            229
+          ],
+          "why": "포트레 사진(재생 단추 오른쪽): 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            312,
+            484,
+            96,
+            133
+          ],
+          "why": "포트레 사진(재생 단추 아래): 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            30,
+            868,
+            660,
+            372
+          ],
+          "why": "한우 사진: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            560,
+            165,
+            60,
+            55
+          ],
+          "why": "머리 위 헤드스파 카드의 공유 단추: 영상은 동전이 도는 중(움직임 중간 프레임)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "v3-toast",
+      "ref": "reference/video3/all/f2201.jpg",
+      "route": "shop",
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-deal-hanwoo]'); r.scrollTop += el.getBoundingClientRect().top - (104); })()"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-deal-hanwoo]'); r.scrollTop += el.getBoundingClientRect().top - (104); })()"
+        }
+      ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": true,
+        "shopGrocery": "basket"
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            30,
+            104,
+            660,
+            371
+          ],
+          "why": "한우 사진: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            30,
+            726,
+            660,
+            371
+          ],
+          "why": "가습기 사진: 영상에서만 봄 → 회색 자리(LIVE 혜택·톡딜위크 표는 사진 위라 같이 가려짐)"
+        },
+        {
+          "rect": [
+            30,
+            640,
+            52,
+            30
+          ],
+          "why": "구경 중 눈 그림: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            30,
+            1260,
+            52,
+            30
+          ],
+          "why": "구경 중 눈 그림: 영상에서만 봄 → 회색 자리"
+        },
+        {
+          "rect": [
+            0,
+            0,
+            720,
+            40
+          ],
+          "why": "위 끝: 영상은 앞 카드의 사회적 증거 줄이 상태 표시줄 밑으로 지나가는 중"
+        },
+        {
+          "rect": [
+            30,
+            1347,
+            111,
+            122
+          ],
+          "why": "귤 사진: 영상에서만 봄 → 회색 자리(가운데 토스트 x 141.5..579.5 · y 1321..1436.5 는 비교)"
+        },
+        {
+          "rect": [
+            580,
+            1347,
+            110,
+            122
+          ],
+          "why": "귤 사진: 영상에서만 봄 → 회색 자리(가운데 토스트 x 141.5..579.5 · y 1321..1436.5 는 비교)"
+        },
+        {
+          "rect": [
+            141,
+            1437,
+            439,
+            32
+          ],
+          "why": "귤 사진: 영상에서만 봄 → 회색 자리(가운데 토스트 x 141.5..579.5 · y 1321..1436.5 는 비교)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "v3-forme",
+      "ref": "reference/video3/all/f2370.jpg",
+      "route": "shop",
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-home-forme]'); r.scrollTop += el.getBoundingClientRect().top - (-25); })()"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-home-forme]'); r.scrollTop += el.getBoundingClientRect().top - (-25); })()"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            30,
+            211,
+            466,
+            31
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            242,
+            30,
+            44
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            141,
+            242,
+            355,
+            44
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            286,
+            466,
+            395
+          ],
+          "why": "사진 자리(제목 두 줄 포함): 흰 제목이 사진 바로 위에 있어 글자 사이가 사진이고, 우리 빈 자리 #f4f4f4 위 흰 글자는 차이 11 로 허용 28 안이라 글자가 없어도 같다고 나온다 → 제목은 v3-forme-photo(검사용 단색 사진)에서 비교"
+        },
+        {
+          "rect": [
+            30,
+            681,
+            30,
+            60
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            465,
+            681,
+            31,
+            60
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            741,
+            466,
+            30
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            211,
+            210,
+            31
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            242,
+            30,
+            44
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            621,
+            242,
+            99,
+            44
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            286,
+            210,
+            395
+          ],
+          "why": "사진 자리(제목 포함): 위와 같은 이유로 제목은 v3-forme-photo 에서 비교"
+        },
+        {
+          "rect": [
+            510,
+            681,
+            30,
+            60
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            741,
+            210,
+            30
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            0,
+            840,
+            720,
+            626
+          ],
+          "why": "For me 다음: 영상은 빠르게 넘겨 아직 그리지 않은 빈 자리"
+        },
+        {
+          "rect": [
+            0,
+            0,
+            720,
+            44
+          ],
+          "why": "상태 표시줄(시각·배터리, chrome 담당)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "v3-forme-photo",
+      "ref": "reference/video3/all/f2370.jpg",
+      "route": "shop",
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "eval": "(async () => { const e = window.__talkEdit; const solid = (c) => new Promise((res) => { const k = document.createElement('canvas'); k.width = 93; k.height = 112; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, k.width, k.height); k.toBlob(res, 'image/png'); }); const image1 = await e.putImage(await solid('#d9b9bf')); const image2 = await e.putImage(await solid('#a09291')); await e.setContent('shop.forMe', { image1, image2 }); })()"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-home-forme]'); r.scrollTop += el.getBoundingClientRect().top - (-25); })()"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "eval": "(() => { const r = [...document.querySelectorAll('[data-scroll-root]')].filter((e) => e.getClientRects().length > 0).pop(); const el = document.querySelector('[data-testid=shop-home-forme]'); r.scrollTop += el.getBoundingClientRect().top - (-25); })()"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            30,
+            211,
+            466,
+            31
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            242,
+            30,
+            44
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            141,
+            242,
+            355,
+            44
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            286,
+            466,
+            284
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            570,
+            28,
+            38
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            446,
+            570,
+            50,
+            38
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            608,
+            466,
+            6
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            614,
+            28,
+            38
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            186,
+            614,
+            310,
+            38
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            652,
+            466,
+            29
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            681,
+            30,
+            60
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            465,
+            681,
+            31,
+            60
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            30,
+            741,
+            466,
+            30
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            211,
+            210,
+            31
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            242,
+            30,
+            44
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            621,
+            242,
+            99,
+            44
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            286,
+            210,
+            328
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            614,
+            28,
+            38
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            652,
+            210,
+            29
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            681,
+            30,
+            60
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            510,
+            741,
+            210,
+            30
+          ],
+          "why": "사진 자리: For me 카드 사진은 영상에서만 봄 → 빈 자리(같은 크기·모서리). 꼬리표·제목·구매하기는 가리지 않고 비교"
+        },
+        {
+          "rect": [
+            0,
+            840,
+            720,
+            626
+          ],
+          "why": "For me 다음: 영상은 빠르게 넘겨 아직 그리지 않은 빈 자리"
+        },
+        {
+          "rect": [
+            0,
+            0,
+            720,
+            44
+          ],
+          "why": "상태 표시줄(시각·배터리, chrome 담당)"
+        }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "v3-footer",
+      "ref": "reference/video3/all/f2386.jpg",
+      "route": "shop",
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "scrollY": 99999
+        },
+        {
+          "wait": 800
+        },
+        {
+          "scrollY": 99999
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "flags": {
+        "shopPhase": "ready",
+        "shopToast": false,
+        "shopGrocery": "basket"
+      },
+      "masks": [
+        {
+          "rect": [
+            0,
+            198,
+            14,
+            230
+          ],
+          "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            0,
+            60,
+            720,
+            560
+          ],
+          "why": "바닥글 위: 영상은 빠르게 넘겨 아직 그리지 않은 빈 자리"
+        }
       ],
       "tol": 28
     }

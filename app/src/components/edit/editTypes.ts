@@ -35,8 +35,11 @@ export type Field =
   | (FieldBase & { kind: 'person'; multiple?: boolean; includeMe?: boolean; allowNew?: boolean; roomId?: string })
   /** 색(CSS 색 '#rrggbb') */
   | (FieldBase & { kind: 'color' })
-  /** 배열(광고 여러 개 등). item = 항목 하나의 필드(key 는 항목 안의 칸), newItem = "추가" 때 넣을 새 항목 */
-  | (FieldBase & { kind: 'list'; item: Field[]; newItem: () => unknown })
+  /**
+   * 배열(광고 여러 개 등). item = 항목 하나의 필드(key 는 항목 안의 칸), newItem = "추가" 때 넣을 새 항목.
+   * max = 항목 수의 끝(화면에 그릴 칸 수). 다 차면 "추가" 단추가 꺼지고 단추 옆에 남은 칸 수가 보인다(docs/requests/video3-more.md 6)
+   */
+  | (FieldBase & { kind: 'list'; item: Field[]; newItem: () => unknown; max?: number })
 
 export type EditSheetSpec<T> = {
   /** 시트 맨 위 제목 */

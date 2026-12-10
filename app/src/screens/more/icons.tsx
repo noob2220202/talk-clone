@@ -41,3 +41,25 @@ export function LocateIcon() {
     </svg>
   )
 }
+
+/**
+ * 동영상 광고가 멈췄을 때(스크린샷3 #31) 그림 가운데의 재생 삼각형. 잉크 330..395 × 467..537(그림 위 +150..+220),
+ * 색 #ededed 가 바탕과 상관없이 같아 불투명으로 본다. 꼭짓점이 둥글다(x 331 에서 471..532, x 335 에서 467..536
+ * → 반지름 약 5 의 둥근 이음).
+ */
+export function PlayTriangleIcon() {
+  return (
+    <svg viewBox="0 0 65.5 70.5" className="h-70.5 w-65.5" fill="#ededed" stroke="#ededed" strokeWidth={10} strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 5V65.5L60.5 35.25Z" />
+    </svg>
+  )
+}
+
+/** 상품 추천 광고 아래 줄 오른쪽 꺾쇠(영상3 f2667). 잉크 650..658 × 1252..1268, 가장 진한 #919191 */
+export function ListChevronIcon() {
+  return (
+    <svg viewBox="649 1251 11 19" className="h-19 w-11 shrink-0" fill="none" stroke="#919191" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M651 1253L657.5 1260L651 1267" />
+    </svg>
+  )
+}

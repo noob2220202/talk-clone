@@ -229,9 +229,9 @@ OverlayHost(AppFrame 이 이미 그림)가 화면 아래(제스처 바 위 135)�
 |---|---|---|
 | title, body | string | body 는 `\n` 으로 두 줄 |
 | actionLabel?, onAction? | | 테두리 알약 버튼 |
-| image?, imageWidth?, imageHeight? | | 기본 `/assets/ui/coach-teamchat.png` 314 x 142 |
+| image?, imageWidth?, imageHeight? | | 기본 `/assets/ui/coach-teamchat.png` 320 x 147(스크린샷 3 #10 에서 자름) |
 
-위치는 쓰는 쪽이 정한다. 새로운 채팅 시트에서는 `TopSheet` 의 `below` 안에 `pt-289`(시트 아래 545 → 그림 위 834)로 둔다(갤러리 `topsheet-newchat`).
+위치는 쓰는 쪽이 정한다. 새로운 채팅 시트에서는 `TopSheet` 의 `below` 안에 `pt-284`(시트 아래 545 → 그림 위 829, 그림 아래 끝 976)로 둔다(갤러리 `topsheet-newchat`).
 
 ## useBackDismiss(open, onClose)
 
@@ -280,6 +280,8 @@ return (
 | className?, testId? | | 자리 잡기용 클래스 |
 
 `AvatarTone` 을 `data/avatar.ts` 에 추가하고 default 의 tone 을 그 세 값으로 좁혔다(data 의 `DefaultTone` 과 같은 값). group 은 최대 4명, 2 x 2 칸을 왼쪽 위부터 채운다.
+
+`placeholderFill(hue)`(`@/components/ui/avatarFill`): placeholder(사진 대신 그린 빈 자리)의 색 `hsl(hue 30% 80%)`. 같은 색으로 다른 크기의 자리를 그릴 때 쓴다(프로필 사진 크게 — 2026-12-11, docs/requests/video3-profile.md 3).
 
 ```tsx
 <Avatar spec={{ kind: 'default', tone: 'mint' }} size={64.5} className="absolute top-73 left-30" />

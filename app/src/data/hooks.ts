@@ -6,8 +6,9 @@
  */
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/data/db'
+import { SEED_META_KEY } from '@/data/seeding'
 import { sumUnread } from '@/data/unreadTotal'
-import { ME_ID, type ChatRoom, type FeedPost, type Friend, type Me, type Message, type RecentSearch } from '@/data/types'
+import { ME_ID, type ChatRoom, type FeedPost, type Friend, type Me, type Message, type Post, type RecentSearch } from '@/data/types'
 import { useNowPick } from '@/lib/clock'
 import { sortByName } from '@/lib/hangul'
 import { monthDayKey } from '@/lib/time'
@@ -69,7 +70,7 @@ export function useUnreadRooms(): ChatRoom[] {
 
 /**
  * 채팅 탭 배지·"안읽음" 칩의 숫자(모든 방의 안 읽은 수 합).
- * 지금 탭 배지(25)·더보기 빨간 점은 여기서 세지 않는다. 그 탭들은 만들지 않으므로 화면 틀(chrome)의 기본값이다.
+ * 지금 탭 배지(24)·더보기 빨간 점은 여기서 세지 않는다. 그 탭들은 만들지 않으므로 화면 틀(chrome)의 기본값이다.
  */
 export function useUnreadTotal(): number | undefined {
   return useLiveQuery(sumUnread, [])
@@ -124,6 +125,32 @@ export function useFeedPosts(): FeedPost[] {
     [],
     EMPTY,
   )
+}
+
+/** 게시물 줄 세우기: 최근 것부터, 같은 시각이면 id 순(그리는 순서가 매번 같도록) */
+export function sortPostsNewestFirst(posts: Post[]): Post[] {
+  return [...posts].sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
+}
+
+/**
+ * 한 사람(친구 id 또는 나 = ME_ID)이 쓴 게시물, 최근 것부터(posts 표의 authorId 색인). 프로필 화면의 게시물 칸이 쓴다.
+ * 읽는 중이면 undefined(프로필이 "게시물 없음"을 잠깐 그리지 않게), authorId 가 없으면 빈 배열.
+ */
+export function usePostsByAuthor(authorId: string | undefined): Post[] | undefined {
+  return useLiveQuery(async () => {
+    if (!authorId) return EMPTY
+    return sortPostsNewestFirst(await db.posts.where('authorId').equals(authorId).toArray())
+  }, [authorId])
+}
+
+/**
+ * 예시 데이터에서 시작한 계정인가. 읽는 중이면 undefined.
+ * meta 'seed'(SEED_META_KEY, 예시 데이터를 심은 판)는 예시 데이터를 심을 때 적히고 빈 계정 만들기("모두 지우기")에서 지워진다
+ * (data/seeding.ts writeSampleData · writeEmptyAccount). 예시 데이터를 고쳐 사용자 데이터('user')가 되어도 남으므로 "예시에서 시작함"을 알 수 있다.
+ * 데이터 층 밖에 둔 예시 내용(지금 탭 오픈채팅 줄·오픈채팅방)을 보일지 정하는 데 쓴다(2026-12-11, docs/requests/video3-now.md 1).
+ */
+export function useStartedFromSample(): boolean | undefined {
+  return useLiveQuery(async () => (await db.meta.get(SEED_META_KEY)) !== undefined, [])
 }
 
 /** 최근 검색어, 최근 것부터(video1 t089 "최근 검색" 칩) */

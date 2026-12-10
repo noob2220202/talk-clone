@@ -106,7 +106,8 @@ function TopSheetNewChat() {
         dismissOnBack
         testId="g-topsheet"
         below={
-          <div className="pt-289">
+          // 시트 아래 545 → 그림 위 829(그림 320 x 147, 아래 끝 976 — CoachMark 머리 주석)
+          <div className="pt-284">
             <CoachMark
               title="모임과 그룹에 최적화된 팀채팅"
               body={'멤버와 채팅방 관리가 필요하다면,\n지금 방장이 되어 팀채팅을 시작해보세요!'}

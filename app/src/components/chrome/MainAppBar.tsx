@@ -100,7 +100,9 @@ export function MainAppBar({ title, leading, actions, actionCenters }: MainAppBa
             className="absolute flex items-center justify-center text-ink"
             style={{ left: u(cx - HIT / 2), top: u(ICON_CY - HIT / 2), width: u(HIT), height: u(HIT) }}
           >
-            {action.icon}
+            {/* 점이 붙은 아이콘은 1 위에 그린다: 점이 있는 톱니(more-top-page1.jpg, 스크린샷 3 #23·#27)는 잉크 y 84..122,
+                점이 없는 톱니(chats.jpg·friends.jpg·now.jpg, #01·#02·#22)는 85..123 이다(x 와 크기는 같음, 2026-12-11 잼). 누름 원의 가운데는 그대로 */}
+            {action.dot ? <span className="relative -top-1 flex">{action.icon}</span> : action.icon}
           </Pressable>
         )
       })}

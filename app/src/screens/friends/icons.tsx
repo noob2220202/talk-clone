@@ -2,7 +2,7 @@ import { Editable } from '@/components/edit/Editable'
 import { useEditMode } from '@/components/edit/editMode'
 import { useImageSrc } from '@/data/images'
 import { openTopbarGiftSheet } from '@/screens/friends/contentSheets'
-import { isAssetSrc } from '@/screens/friends/content'
+import { isAssetSrc, TOPBAR_GIFT } from '@/screens/friends/content'
 
 /*
  * 친구 탭에서만 쓰는 아이콘·그림. 공용 상단바 아이콘(검색·친구 추가·설정)은 @/components/icons/AppBarIcons.
@@ -46,10 +46,14 @@ export function ChevronUpIcon() {
 }
 
 /**
- * 상단바의 선물 그림(그림 자산, 내용은 content.ts). friends.jpg 571,82,37,46 에서 자른 그림이라 흰 바탕이 들어 있다.
- * 다른 아이콘처럼 48x48 칸(564..612 x 80..128)에 넣고, 칸 안의 원래 자리(왼쪽 7, 위 2)에 놓는다.
+ * 상단바의 셋째 그림(그림 자산, 내용은 content.ts). 다른 아이콘처럼 48x48 칸(564..612 x 80..128)에 넣는다.
+ *   - 선물 상자: friends.jpg 571,82,37,46 에서 자른 그림 → 칸 안의 원래 자리(왼쪽 7, 위 2)에 원래 크기로.
+ *   - 쿠폰: screenshots3 #01 564,80,48,48 → 칸을 그대로 채운다(그 밖의 자산 그림도 칸에 맞춰 넣는다).
+ * 자른 그림에는 흰 바탕이 들어 있다.
  * mix-blend-multiply: 흰 바탕을 투명처럼 보이게 해서, 누를 때 뒤에 깔리는 회색 원이 그림 바탕에 가려지지 않게 한다.
- * 영상에서는 이 자리 그림이 때때로 바뀌지만(t005 주황, t008 초록) 규칙을 알 수 없어 한 장만 쓴다.
+ * 영상에서는 이 자리 그림이 때때로 바뀌지만(video1 t005 주황, t008 초록 · video3 f0895~f0909 선물 → 주황 쿠폰, f4416~f4571 쿠폰 색이 돌다
+ * 선물로 — 프레임 표는 content.ts TOPBAR_GIFT·명세 friends.md 9.5) 무엇이 바뀌게 하는지 알 수 없어
+ * 기본은 선물 상자 한 장이고, 쿠폰은 편집 시트의 단추로 넣는다(content.ts TOPBAR_COUPON_SRC).
  * src: 화면 내용(friends.topbarGift)의 그림. 편집에서 고른 사진은 48x48 칸 안에 다 들어가게(object-contain), 빈 글자면 빈 칸.
  * 편집 모드: 누르면 선물 그림 시트(누름을 칸에서 가로채므로 상단바 단추의 원래 동작은 일어나지 않는다).
  *   위치 지정된 그림은 칸의 점선보다 나중에 칠해져 고른 사진(꽉 찬 정사각)이 점선을 모두 덮었다 → 편집 모드에서만 칸을
@@ -62,8 +66,10 @@ export function TopbarGift({ src }: { src: string }) {
     <Editable onEdit={openTopbarGiftSheet}>
       <span className={`relative block size-48${under ? ' isolate' : ''}`}>
         {url &&
-          (isAssetSrc(src) ? (
+          (src === TOPBAR_GIFT.src ? (
             <img src={url} alt="" draggable={false} className={`absolute top-2 left-7 h-46 w-37 max-w-none mix-blend-multiply${under}`} />
+          ) : isAssetSrc(src) ? (
+            <img src={url} alt="" draggable={false} className={`absolute inset-0 size-48 max-w-none object-contain mix-blend-multiply${under}`} />
           ) : (
             <img src={url} alt="" draggable={false} className={`absolute inset-0 size-48 max-w-none object-contain${under}`} />
           ))}

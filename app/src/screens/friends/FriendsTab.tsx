@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { getFlag } from '@/app/flags'
 import { useNavigateOnce } from '@/app/navigation'
@@ -9,6 +9,7 @@ import { TabScreen } from '@/components/chrome/TabScreen'
 import { EditAddButton } from '@/components/edit/EditAddButton'
 import { AddFriendIcon, SearchIcon, SettingsIcon } from '@/components/icons/AppBarIcons'
 import { OverlayOutlet } from '@/components/overlay/OverlayOutlet'
+import { PopoverMenu } from '@/components/overlay/PopoverMenu'
 import { useContent } from '@/data/content'
 import { FeedPanel } from '@/screens/feed/FeedPanel'
 import { FRIENDS_CONTENT_KEY, sanitizeImage, TOPBAR_GIFT } from '@/screens/friends/content'
@@ -30,9 +31,15 @@ import { ViewSlider } from '@/screens/friends/ViewSlider'
  *   - 칩 줄: 친구 · 소식.
  * 누르면:
  *   - 사람+ → 친구 추가 시트(/friends/add, video1 t027 → t028). 시트는 OverlayOutlet 자리에 그려진다.
+ *   - 검색 → 통합 검색(/search, video3 k000 → k002). 친구 보기에서만: 소식 보기에서 누른 장면은 기준에 없다.
+ *   - 톱니 → 설정 팝오버(screenshots3 #02, video3 k012~k015). 친구 보기에서만(소식 보기는 기준에 없음).
+ *     항목 넷(멀티프로필 · 친구 목록 편집 · 친구 관리 · 전체 설정)은 누른 장면이 없다 → 누르면 팝오버만 닫힌다(채팅 탭 팝오버와 같음).
+ *     상자 #02: x 320..688(폭 368 → 오른쪽 32), y 135..495(4 × 90), 반지름 24. 공용 PopoverMenu 의 기본(채팅 탭, 영상 잰 값 367 · 33.5)과
+ *     폭·오른쪽만 달라 넘긴다. 글자 색(#191919, 공용은 #222222)과 움직임 비교는 docs/requests/video3-friends.md.
+ *   - 내 프로필(그림·이름 칸) → /profile/me(MyProfile).
  *   - 칩 → 주소의 보기 값을 바꾼다. 뒤로 가기로 앞 보기로 돌아가도록 history 에 쌓는다(ARCHITECTURE 7절).
  *     바뀔 때 본문이 가로로 밀린다(ViewSlider, 잰 값은 slide.ts).
- *   - 검색·네모 안 +·선물·설정: 누른 뒤의 화면이 기준에 없다 → 눌림 표시만.
+ *   - 네모 안 +·선물(쿠폰)·소식 보기의 검색·설정: 누른 뒤의 화면이 기준에 없다 → 눌림 표시만.
  *   - 사람+·칩은 useNavigateOnce 로 옮긴다: 빠르게 두 번 눌러도 기록이 한 칸만 쌓인다(docs/audit/before-edit.json byPkg.friends).
  * 편집 모드(docs/EDITING.md 4절 friends, docs/api/friends.md 2절): 친구 보기에서 오른쪽 아래 "+" = 새 친구.
  *   소식 보기의 "+"는 feed 담당의 FeedPanel 이 그린다(한 화면에 하나 — 지금 보기의 것만).
@@ -67,17 +74,19 @@ export function FriendsTab() {
   const openFriendSheet = useFriendSheetOpener()
   const storedGift = useContent<unknown>(FRIENDS_CONTENT_KEY.topbarGift, TOPBAR_GIFT)
   const gift = useMemo(() => (storedGift === TOPBAR_GIFT ? TOPBAR_GIFT : sanitizeImage(storedGift, TOPBAR_GIFT)), [storedGift])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const friendsView = view === 'friends'
 
   // 지금 보기와 같은지는 누르는 순간의 주소로 본다(useNavigateOnce). 다시 그리기 전의 view 와 견주면 빠른 두 번째 누름을 잘못 버린다
   const changeView = (key: string) => go({ search: key === 'feed' ? '?view=feed' : '' })
 
   const actions: AppBarAction[] = loading === 'entry' ? [] : [
-    { key: 'search', label: '검색', icon: <SearchIcon />, testId: 'friends-search' },
+    { key: 'search', label: '검색', icon: <SearchIcon />, onClick: friendsView ? () => go('/search') : undefined, testId: 'friends-search' },
     view === 'feed'
       ? { key: 'feed-add', label: '추가', icon: <SquarePlusIcon />, testId: 'feed-topbar-add' }
       : { key: 'add', label: '친구 추가', icon: <AddFriendIcon />, onClick: () => go('/friends/add'), testId: 'friends-add' },
     { key: 'gift', label: gift.label, icon: <TopbarGift src={gift.src} />, testId: 'friends-topbar-gift' },
-    { key: 'settings', label: '설정', icon: <SettingsIcon />, testId: 'friends-settings' },
+    { key: 'settings', label: '설정', icon: <SettingsIcon />, onClick: friendsView ? () => setMenuOpen(true) : undefined, testId: 'friends-settings' },
   ]
 
   return (
@@ -109,6 +118,28 @@ export function FriendsTab() {
       </TabScreen>
       {view !== 'feed' && <EditAddButton label="친구 추가" onPress={openNewFriendSheet} />}
       <OverlayOutlet />
+      <PopoverMenu
+        open={menuOpen && friendsView}
+        onClose={() => setMenuOpen(false)}
+        right={MENU_RIGHT}
+        width={MENU_WIDTH}
+        testId="friends-menu"
+        items={SETTINGS_MENU.map(({ label, testId }) => ({ label, testId, onPress: doNothing }))}
+      />
     </FriendSheetContext>
   )
 }
+
+/** 설정 팝오버(#02): 상자 오른쪽 끝 688 → 720 − 688 = 32, 폭 368(320..688) */
+const MENU_RIGHT = 32
+const MENU_WIDTH = 368
+
+/** 설정 팝오버 항목(#02 위에서부터, 줄중심 181.7 · 271.9 · 361.8 · 451.8 = 90 간격) */
+const SETTINGS_MENU = [
+  { label: '멀티프로필', testId: 'friends-menu-multiprofile' },
+  { label: '친구 목록 편집', testId: 'friends-menu-edit-list' },
+  { label: '친구 관리', testId: 'friends-menu-manage' },
+  { label: '전체 설정', testId: 'friends-menu-settings' },
+] as const
+
+function doNothing() {}

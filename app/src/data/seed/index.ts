@@ -30,8 +30,9 @@ import { ME_ID, SYSTEM_SENDER_ID, type ChatRoom, type Friend, type Me, type Mess
  * 6: 2차 개인정보 재점검(2026-12-10)으로 친구·채팅·연락처 더미 이름을 다시 지었다(기준 이름의 짜임을 따르던 값).
  * 7: 검색 "남" 메시지 0번(12월 7일 일반 방)을 상대 글로 바꿨다(결과 줄 그림이 기준처럼 파랑 기본 그림 — seed/search.ts).
  * 8: 마지막 개인정보 점검(2026-12-10)으로 친구·소식·채팅·검색 더미 몇 개를 다시 지었다(기준 값의 짜임을 따르거나 기준 이름을 품던 값).
+ * 9: 채널 방 11개의 그림을 영상에서 자른 로고(지운 파일)에서 자리 표시 photo(hue)로 바꿨다(2026-12-11, seed/chats.ts — docs/requests/video3-chrome.md 1).
  */
-export const SEED_VERSION = 8
+export const SEED_VERSION = 9
 
 /**
  * 어느 순간의 모습으로 심을지.

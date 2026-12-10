@@ -80,42 +80,48 @@ const FriendList = memo(function FriendList({ friends }: { friends: Friend[] }) 
   )
 })
 
-/** 자른 그림(흰 바탕 포함, 91x91~92) 아바타. 90 자리의 왼쪽 위에 원래 크기로 놓는다 */
+/** 자른 그림(흰 바탕 포함, #03 에서 90 x 90) 아바타. 90 자리의 왼쪽 위에 원래 크기로 놓는다 */
 function AssetAvatar({ src, height }: { src: string; height: number }) {
-  return <img src={src} alt="" draggable={false} className="block w-91 max-w-none mix-blend-multiply" style={{ height: u(height) }} />
+  return <img src={src} alt="" draggable={false} className="block w-90 max-w-none mix-blend-multiply" style={{ height: u(height) }} />
 }
 
 /**
- * "추천친구 35", "채널 26": 제목(29.5u 400 #191919) + 회색 숫자(30u 400 #666666).
+ * "추천친구 34", "채널 26": 제목(29.5u 400 #191919) + 회색 숫자(30u 400 #767676).
  * 잉크 사이: 추천친구 끝 250 → 35 시작 260, 채널 끝 194 → 26 시작 206 (영상 ±2).
+ * screenshots3 #03 으로 다시 잼: 줄 글자 잉크 144..292 · 144..237, textfit 29.7u, 줄중심 200.1 · 323.2(줄 위 + 63.6, 기존 63 과 0.6 안).
+ *   숫자 "34"(255,185,40,35)·"26"(200,305,45,35)의 글자색 #767676(가장 어두운 색 #757575, 제목은 #191919). 전에는 영상 어림값 #666666.
+ *   숫자 크기 textfit 30.0 · 29.8, 시작 x 260 · 206 — 앱과 같다.
  */
 function TitleWithCount({ title, count }: { title: string; count: number }) {
   return (
     <span className="flex min-w-0 items-baseline whitespace-nowrap">
       <span className="fs-29.5 leading-30 text-ink">{title}</span>
-      <span className="ml-9 fs-30 leading-30 text-[#666666]">{count}</span>
+      <span className="ml-9 fs-30 leading-30 text-[#767676]">{count}</span>
     </span>
   )
 }
 
 /*
- * 정렬 칩(가나다순 | 친구추가순). video1 t010(대비를 키운 그림 docs/spec/crops/friends/sort-control-enhanced-x2.png), ±3:
- *   - 바깥: x 378..634.5, y 580..640(높이 60), 완전 둥근 알약, 바탕 #f8f8f8. 세로 가운데 = 머리줄 글자 줄중심 − 1.
- *   - 선택 칸: x 388..496, y 588..632(높이 44), 흰 바탕. 위·아래·오른쪽은 바깥에서 8, 왼쪽만 10 들어간다
- *     (검증 때 다시 잼: 바깥 왼쪽 끝 378.5~379, 오른쪽 끝 634 → 왼쪽 여백 10, 오른쪽 여백 8).
- *   - 글자 22u 500, 줄중심 611(textfit 610.9). 선택 #191919, 안 선택 #595959(영상이라 미확인).
- *   - 칸 좌우 여백 13.25, 칸 사이 2.5: 우리 글꼴의 글자 폭으로 위 위치(선택 칸 388..496, "친구추가순" 잉크 512..610)에 맞춘 값.
+ * 정렬 칩(가나다순 | 친구추가순). screenshots3 #03 에서 잼(칩 세로 가운데 줄 y 107 · 세로줄 x 440, 화소 경계):
+ *   - 바깥: 화소 x 378..633(왼쪽 끝 378, 오른쪽 끝 634 → 폭 256), y 78..137(높이 60), 완전 둥근 알약, 바탕 #f7f7f7.
+ *     세로 가운데 = 머리줄 글자 줄중심 − 1(전과 같음).
+ *   - 선택 칸: 화소 x 386..495(폭 110), y 86..129(높이 44), 흰 바탕. 바깥에서 위·아래·왼쪽 모두 8.
+ *   - 안 선택 칸은 바탕이 바깥과 같아 끝이 보이지 않는다. 남은 자리(화소 496..625, 폭 130)에 글자를 가운데 놓으면
+ *     잉크 가운데가 #03 과 같다("친구추가순" 잉크 512..610 → 가운데 561, "가나다순" 402..480 → 441).
+ *   - 글자 22u 500(textfit 21.8 · 21.9), 줄중심 108.4(#03). 선택 #191919, 안 선택 #595959(#03 가장 어두운 색).
+ *   칸 폭을 정해 두고 글자를 가운데 놓는다 — 글꼴 폭이 달라도(우리 "가나다순" 잉크가 2 넓다) 칸 자리는 기준 그대로.
+ *   전에는 video1 t010(±3)에서 잰 바깥 378.5..634.5 · 왼쪽 여백 10 이라 선택 칸 왼쪽 끝이 #03 보다 약 3 오른쪽이었다.
  * "친구추가순" 을 누른 장면이 기준에 없다 → 누름 표시만 하고 정렬은 가나다순 그대로.
  */
 const SORTS = [
-  { key: 'name', label: '가나다순' },
-  { key: 'added', label: '친구추가순' },
+  { key: 'name', label: '가나다순', width: 'w-110' },
+  { key: 'added', label: '친구추가순', width: 'flex-1' },
 ] as const
 
 function SortPill() {
   const selected = 'name'
   return (
-    <div className="absolute top-28 right-85.5 flex h-60 gap-2.5 rounded-full bg-[#f8f8f8] py-8 pr-8 pl-10">
+    <div className="absolute top-28 right-86 flex h-60 w-256 rounded-full bg-[#f7f7f7] p-8">
       {SORTS.map((sort) => {
         const on = sort.key === selected
         return (
@@ -124,7 +130,7 @@ function SortPill() {
             shape="rect"
             aria-pressed={on}
             data-testid={`friends-sort-${sort.key}`}
-            className={`h-44 overflow-hidden rounded-full px-13.25 pt-2 fs-22 leading-42 font-medium whitespace-nowrap ${on ? 'bg-white text-ink' : 'text-ink-sub'}`}
+            className={`h-44 ${sort.width} overflow-hidden rounded-full pt-2 text-center fs-22 leading-42 font-medium whitespace-nowrap ${on ? 'bg-white text-ink' : 'text-ink-sub'}`}
           >
             {sort.label}
           </Pressable>

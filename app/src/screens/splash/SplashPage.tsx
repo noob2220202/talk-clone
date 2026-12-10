@@ -1,16 +1,19 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { getFlag } from '@/app/flags'
-import { u } from '@/lib/u'
 
 /*
  * 시작 화면(주소 /). docs/spec/feed.md 1.S, 기준 video1 t000.
  *
- * 모습: 화면 전체(상태바 자리 포함) #111111 바탕, 가운데에 말풍선 "TALK" 로고(그림 자산). 그 밖에는 아무것도 없다.
+ * 모습: 화면 전체(상태바 자리 포함) #111111 바탕, 가운데에 말풍선 "TALK" 로고. 그 밖에는 아무것도 없다.
  *   로고 잉크 277..440 × 724..875 → 세로는 화면 가운데(800), 가로는 화면 가운데보다 1 왼쪽(잉크 가운데 358.5).
  *   가로 위치는 t000 과 0.90·1.30·1.70초 프레임 모두 왼쪽 가장자리 277 로 같았다 → 가운데에 놓고 1 왼쪽으로 옮긴다.
- *   자산은 로고 둘레에 바탕색이 4 씩 들어가게 잘랐다(273,720,172,160) → 바탕과 이어져 경계가 보이지 않는다.
  *   표시되는 동안 로고의 크기·위치는 변하지 않는다(video1@0.70 과 @1.63 의 잉크 상자가 같음).
+ * 로고 그림 대신 같은 상자(164x152)의 빈 자리를 그린다(2026-12-11):
+ *   로고는 영상(480 폭을 1.5배로 늘린 프레임)에만 있어, 거기서 자른 그림은 흐리다 — 쓰지 않는다(COMMON 1.3,
+ *   사용자 지시 "에셋 흐리면 절대 안 돼"). 회사 로고라 손으로 따라 그리지도 않는다. 시작 화면 스크린샷(720x1600)을 받으면
+ *   이 상자로 잘라 넣는다(docs/STATUS.md "스크린샷이 있어야 채울 것"). 전에 쓰던 그림은 _removed/2026-12-11/ 에 있다.
+ *   빈 자리 색 #f4f4f4 는 잰 값이 아니라 정한 색이다: 같은 feed 묶음의 사진 빈 자리(screens/feed/metrics.ts 의 PHOTO.placeholder)와 같게 했다.
  *
  * 머무는 시간: 1.13초 뒤 친구 탭의 소식 보기로 바로 넘어간다(움직임 없음, replace 라 뒤로 가기로 돌아오지 않는다).
  *   잰 값(video1 을 초당 30장으로 뽑아 화면 평균색을 비교. 아래 표가 근거이고, 명세의 같은 내용은 docs/spec/feed.md 3절 첫 두 줄):
@@ -18,14 +21,14 @@ import { u } from '@/lib/u'
  *     0.667초      시작 화면이 화면 전체에 보이기 시작
  *     1.767초      마지막으로 온전한 시작 화면, 1.80초 다음 화면과 섞인 한 장, 1.833초 다음 화면
  *   → 온전히 보인 시간 1.13초(±0.03). 영상은 한 번뿐이라 데이터 준비 시간 등에 따라 달라지는지는 미확인.
- *   다음 화면: 영상에서는 더보기 탭이었지만, 더보기 탭은 만들지 않으므로 소식 보기로 간다(사용자 결정, ARCHITECTURE 맨 위).
+ *   다음 화면: 영상에서는 더보기 탭이었지만, 12-09 범위 축소 때 정한 소식 보기 그대로다(더보기를 되살린 뒤에도 — 되돌릴지는
+ *   총괄 판단, ARCHITECTURE 9절 표·docs/STATUS.md "총괄·사용자가 정할 것").
  * 플래그 splashHold=true: 넘어가지 않고 시작 화면에 머문다(검사용).
  * 편집 모드: 바꿀 내용이 없다. 로고는 앱 자체의 그림이고(사람이 만든 내용·광고가 아님, docs/EDITING.md 1절 "화면 내용"),
- *   1.13초 뒤 넘어가므로 누를 틈도 없다. 편집용으로 더한 것은 없다.
+ *   1.13초 뒤 넘어가므로 누를 틈도 없다. 편집용으로 더한 것은 없다(로고 빈 자리도 편집으로 채우지 않는다 — 스크린샷에서 자를 자리).
  */
 
 const BACKGROUND = '#111111'
-const LOGO = { src: '/assets/feed/splash-logo.png', width: 172, height: 160 }
 const SHOW_MS = 1130
 const NEXT_ROUTE = '/friends?view=feed'
 
@@ -41,13 +44,8 @@ export function SplashPage() {
 
   return (
     <div className="flex h-full items-center justify-center" style={{ backgroundColor: BACKGROUND }} data-testid="splash">
-      <img
-        src={LOGO.src}
-        alt=""
-        draggable={false}
-        className="relative -left-1 block max-w-none"
-        style={{ width: u(LOGO.width), height: u(LOGO.height) }}
-      />
+      {/* 로고 자리: 잉크 상자 277,724,164,152 와 같은 크기·자리(모서리 없음). 위 머리 주석 */}
+      <div aria-hidden="true" className="relative -left-1 h-152 w-164 bg-[#f4f4f4]" data-testid="splash-logo-slot" />
     </div>
   )
 }

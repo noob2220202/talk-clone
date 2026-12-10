@@ -4,6 +4,7 @@ import { useImageSrc } from '@/data/images'
 import type { Message } from '@/data/types'
 import { u } from '@/lib/u'
 import { QuoteBubble, TextBubble } from '@/screens/room/Bubble'
+import { useRoomArt } from '@/screens/room/art'
 import { ROOM_LABEL } from '@/screens/room/content'
 import { EMOTICONS, UNKNOWN_EMOTICON_BOX } from '@/screens/room/emoticons'
 import { ReplyArrowIcon, ShareIcon } from '@/screens/room/icons'
@@ -18,9 +19,19 @@ const PLACEHOLDER_FILL = '#d8dcdf'
 export function EmoticonView({ name }: { name?: string }) {
   const art = name ? EMOTICONS[name] : undefined
   const box = art?.box ?? UNKNOWN_EMOTICON_BOX
+  // 편집 모드에서 이 이모티콘 자리에 넣은 그림(art.ts). 넣은 그림이 있으면 기본 그림·자리표시 대신 그림 자리에 꽉 채운다
+  const custom = useRoomArt(art ? name : undefined)
   return (
     <div data-testid="room-emoticon" className="relative shrink-0" style={{ width: u(box.w), height: u(box.h) }}>
-      {art ? (
+      {art && custom ? (
+        <img
+          src={custom}
+          alt="이모티콘"
+          draggable={false}
+          className="absolute max-w-none object-cover select-none r-20"
+          style={{ left: u(art.art.x), top: u(art.art.y), width: u(art.art.w), height: u(art.art.h) }}
+        />
+      ) : art?.src ? (
         <img
           src={art.src}
           alt="이모티콘"
@@ -28,6 +39,9 @@ export function EmoticonView({ name }: { name?: string }) {
           className="absolute max-w-none select-none"
           style={{ left: u(art.art.x), top: u(art.art.y), width: u(art.art.w), height: u(art.art.h) }}
         />
+      ) : art ? (
+        // 선명한 기준 그림이 없는 이모티콘: 그림 자리만 회색(emoticons.ts)
+        <div className="absolute r-20" style={{ left: u(art.art.x), top: u(art.art.y), width: u(art.art.w), height: u(art.art.h), backgroundColor: PLACEHOLDER_FILL }} />
       ) : (
         <div className="size-full r-20" style={{ backgroundColor: PLACEHOLDER_FILL }} />
       )}

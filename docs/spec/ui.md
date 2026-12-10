@@ -297,7 +297,7 @@
 
 | 파일 | 원본, x,y,w,h | 처리 |
 |---|---|---|
-| `app/public/assets/ui/coach-teamchat.png` | `reference/video1/frames/t104.jpg`, 204,834,314,142 | 알약 아래 절반의 바깥(둥근 끝 바깥)에 비친 목록 글자 조각을 #4c4c4c(어둠막 위 흰 바탕 색)로 칠함. 캐릭터 그림은 앱 기본 그림 |
+| `app/public/assets/ui/coach-teamchat.png` | 스크린샷 3 #10, 200,829,320,147(chats 묶음이 자른 `assets/chats/coach-teamchat.png` 과 같은 파일, HD 는 lanczos 3배 960 x 441) | 알약 바깥 투명. 2026-12-11 통합에서 바꿈 — 전에는 video1 t104 의 204,834,314,142(흐림, 영상에서 자른 래스터 금지로 뺌) |
 
 ## 6. 비교 결과(node tools/check.mjs ui)
 

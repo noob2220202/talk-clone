@@ -1,4 +1,7 @@
+import { Editable } from '@/components/edit/Editable'
+import { useEditMode } from '@/components/edit/editMode'
 import { u } from '@/lib/u'
+import { EMPTY_ART_SLOT, openRoomArtSheet, useRoomArt } from '@/screens/room/art'
 import { ROOM_TEXT } from '@/screens/room/content'
 import { EMPTY_CARD } from '@/screens/room/metrics'
 import type { RoomTheme } from '@/screens/room/theme'
@@ -17,6 +20,8 @@ type EmptyRoomCardProps = {
  */
 export function EmptyRoomCard({ theme, top, bottomArea }: EmptyRoomCardProps) {
   const { art } = EMPTY_CARD
+  const editMode = useEditMode()
+  const custom = useRoomArt(EMPTY_ART_SLOT)
   return (
     <div className="pointer-events-none absolute inset-x-0 flex items-center justify-center" style={{ top, bottom: bottomArea }}>
       <div
@@ -32,13 +37,19 @@ export function EmptyRoomCard({ theme, top, bottomArea }: EmptyRoomCardProps) {
           marginLeft: u(-2),
         }}
       >
-        <img
-          src="/assets/room/empty-character.png"
-          alt=""
-          draggable={false}
-          className="absolute max-w-none select-none"
-          style={{ left: u(art.x), top: u(art.y), width: u(art.w), height: u(art.h) }}
-        />
+        {/*
+          캐릭터 그림 자리. 영상(video1 t070)에서 잘라 쓰던 그림은 흐려서 뺐다(흐린 그림 금지 규칙) → 같은 자리·크기의 회색 자리표시.
+          편집 모드에서 누르면 그림을 넣을 수 있다(art.ts). 카드 묶음이 누름을 받지 않으므로(pointer-events-none) 편집 모드에서만 이 자리가 받는다.
+        */}
+        <Editable onEdit={openRoomArtSheet} label="빈 방 캐릭터 그림" testId="room-empty-art-edit">
+          <div
+            data-testid="room-empty-art"
+            className={`absolute overflow-hidden r-20 bg-[#d8dcdf] ${editMode ? 'pointer-events-auto' : ''}`}
+            style={{ left: u(art.x), top: u(art.y), width: u(art.w), height: u(art.h) }}
+          >
+            {custom && <img src={custom} alt="" draggable={false} className="size-full object-cover select-none" />}
+          </div>
+        </Editable>
         {ROOM_TEXT.emptyLines.map((line, i) => (
           <div
             key={line}

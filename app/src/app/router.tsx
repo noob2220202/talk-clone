@@ -28,7 +28,7 @@ function screen<K extends string>(load: () => Promise<Record<K, ComponentType>>,
  *   /chat/:roomId/menu  채팅방 서랍
  *   /settings           설정
  *   /open/:openId       오픈채팅방(지금 탭에서)
- *   (위 8개는 2026-12-10 영상 3 작업에서 주소만 먼저 깔았다 — 각 파일 머리 주석의 담당이 채운다)
+ *   (위 8개는 2026-12-10 영상 3 작업에서 주소를 깔고 2026-12-11 에 화면을 채웠다. 화면이 바뀔 때의 움직임은 routeTransitions.ts)
  * 시트를 주소로 둔 이유: 안드로이드 뒤로 가기 버튼으로 시트가 닫히게 하기 위해서다.
  */
 const routes: RouteObject[] = [

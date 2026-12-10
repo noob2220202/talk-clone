@@ -1,11 +1,11 @@
 # friend-add 쓰는 법
 
-친구 추가 묶음 — 친구 추가 시트(`/friends/add`), QR 스캔(`/add-friend/qr`), 연락처로 추가(`/add-friend/contact`).
+친구 추가 묶음 — 친구 추가 시트(`/friends/add`), QR 스캔(`/add-friend/qr`), 연락처로 추가(`/add-friend/contact`), 카카오톡 ID로 추가(`/add-friend/id`, `AddByIdPage` — 시트의 "카카오톡 ID" 가 시트 자리를 바꿔 연다).
 화면의 잰 값·동작은 `docs/spec/friend-add.md`. 화면 파일은 `app/src/screens/friend-add/`.
 
 ## 1. 다른 묶음이 쓰는 것
 
-없다. 세 화면은 주소로만 연다(`app/src/app/router.tsx`). 이 폴더의 부품·함수는 이 묶음 안에서만 쓴다.
+없다. 네 화면은 주소로만 연다(`app/src/app/router.tsx`. `AddByIdPage` 는 router 가 쓰는 내보내기 이름). 이 폴더의 부품·함수는 이 묶음 안에서만 쓴다.
 ←·이동은 공용 `useGoBack('/friends')`·`useNavigateOnce()`(`@/app/navigation`, docs/api/app.md), 나갈 때의 "아래로 밀기"는 앱 틀(RouteStage)이 그린다.
 
 ## 2. 편집 모드
@@ -20,10 +20,12 @@
 | 연락처로 추가 | 국가 줄 "대한민국 +82"(결과 카드가 떠서 줄이 막힌 뒤에도 편집 모드에서는 눌린다 — verify-friend-add) | 국가 시트(`edit-sheet-country`): 나라 이름(빈 값 거절), 국가 번호, "기본값으로" | 화면 내용 `friend-add.country` |
 | 연락처로 추가 | "+"(오른쪽 아래 떠 있는 단추, 공용 `EditAddButton`) | 번호로 찾을 친구 추가(`edit-sheet-phone-friend-new`): 이름·프로필 사진·전화번호. 처음 값은 입력칸에 친 번호(숫자만)와 이름 | `addFriend({ name, avatar, phone })` |
 | 연락처로 추가의 결과 카드 | 친구 이름 | 번호로 찾는 친구(`edit-sheet-phone-friend`): 이름·프로필 사진·전화번호, 삭제 | `updateFriend` · `deleteFriend`(지우면 결과 카드를 걷는다) |
+| 카카오톡 ID로 추가 | "내 아이디" 칸(`friend-add-id-mine`) | 내 프로필 시트(`openMyProfileSheet`, `edit-sheet-me`) | `updateMe` 의 카카오톡 아이디(`Me.talkId`) — 칸 오른쪽 값(`friend-add-id-mine-value`) |
 | 친구 추가 시트 · QR 스캔 | — | 앱 글자·아이콘뿐이라 바꿀 것이 없다 | — |
 
 - 결과 카드의 사진은 누르는 자리가 아니다: 공용 `Avatar` 가 누름 속성을 DOM 까지 넘기지 않는다(docs/api/edit.md 3절). 친구 시트에 사진 칸이 있다.
-- "공유"·"카카오톡 ID"·"추천친구" 등 평소에 눌러도 아무 일 없는 단추는 편집 모드에서도 그대로다.
+- "공유"·"추천친구"·ID 화면의 "확인"(늘 꺼짐 — 찾기 결과 화면이 기준에 없음) 등 평소에 눌러도 아무 일 없는 단추는 편집 모드에서도 그대로다.
+- ID 화면의 입력칸(`friend-add-id-input`)은 화면 안 상태(저장하지 않음)다. 20자까지, 글자 수 표시 `friend-add-id-count`.
 
 ### 2.1 화면 내용(content 표)
 

@@ -41,6 +41,38 @@ export function ClearIcon() {
   )
 }
 
+/**
+ * 맨 위로 단추의 ↑(screenshots3 #06 화소로 잼). 상자 = 단추와 같은 84 x 84(화면 318..402 x 1456.5..1540.5).
+ * 줄기: 가운데 x 359.9(잉크 358..361, 양 끝 반쯤 → 굵기 2.75), 아래 끝 1516.75. 날개: 꼭짓점 (360,1482) 에서 거의 45° 로
+ * (343,1498.5) · (377,1498.5) 까지(y 1490 의 잉크 가운데 351.25 · 368.5, y 1495 의 345.75 · 373.5). 끝은 각짐.
+ */
+export function ArrowUpIcon() {
+  return (
+    <svg viewBox="0 0 84 84" className="block size-84" fill="none" stroke="currentColor" strokeWidth={2.75} aria-hidden="true">
+      <path d="M42 25.5V60.25M25 42L42 25.5L59 42" />
+    </svg>
+  )
+}
+
+/**
+ * 채널 추가 단추: 노란 원 + 어두운 말풍선 안의 노란 "Ch" + 어두운 "+". 상자 = 63 x 64(화면 605.. x 줄 위 + 28..).
+ * 영상(video1 t096, ±2)의 화소로 잰 모양이다(전에는 영상에서 자른 그림 btn-channel-add.png 였다 — 흐린 그림 금지로 다시 그림).
+ *   원: 가운데 (636.5, 718.75) 지름 61(x 606..667, y 688.5..749). 색은 앱 강조 노랑 #fde500(가운데 화소 #fae60a · #fee705).
+ *   말풍선: 가운데 (631.25, 717) 지름 22(x 620..642, y 706..728), 왼쪽 아래 꼬리 끝 (625, 731.5). 색 #3b2a00(화소 #321f00 ~ #463100).
+ *   "Ch": 말풍선 안 y 713.5..721.5, C 는 x 624..631, h 는 x 633..639. "+": 가운데 (650.75, 717), 팔 길이 약 10, 굵기 약 2.4.
+ */
+export function ChannelAddIcon() {
+  return (
+    <svg viewBox="0 0 63 64" className="block h-64 w-63" aria-hidden="true">
+      <circle cx={31.5} cy={31.75} r={30.5} fill="#fde500" />
+      <circle cx={26.25} cy={30} r={11} fill="#3b2a00" />
+      <path d="M19.5 36L20 44.5L25 40Z" fill="#3b2a00" />
+      <path d="M25.22 27.78A3.5 3.5 0 1 0 25.22 32.72M29.5 25.5V34.5M29.5 31Q29.5 28.5 31.75 28.5Q34 28.5 34 31V34.5" fill="none" stroke="#fde500" strokeWidth={2.2} />
+      <path d="M45.75 25V35M41 30H50.5" fill="none" stroke="#3b2a00" strokeWidth={2.4} />
+    </svg>
+  )
+}
+
 /** 최근 검색어 칩의 ×: 17 x 17, 굵기 2(명세 1.1절. 칩 글자가 개인정보라 확대 그림은 남기지 않았다) */
 export function ChipCloseIcon() {
   return (

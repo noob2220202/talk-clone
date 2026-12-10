@@ -11,15 +11,19 @@ import { chipTimeText, EDIT_ROW } from '@/screens/room/edit/editRow'
 import { openNewSystemSheet } from '@/screens/room/edit/messageSheet'
 import { nextPerson } from '@/screens/room/edit/roomPeople'
 import { PILL } from '@/screens/room/metrics'
+import { swallowNextClick } from '@/screens/room/swallowNextClick'
 
 /*
  * 편집 모드에서 입력줄 알약 바로 위에 생기는 줄(docs/EDITING.md 1절 "대화 꾸미기", 4절 room).
  *
- *   [보낼 사람 칩] [시각 칩] [+ 안내]
+ *   [보낼 사람 칩] [시각 칩] [+ 안내] [첨부 시트] [이모티콘 패널]
  *
  * - 보낼 사람 칩: 누를 때마다 나 → 이 방 사람1 → 사람2 … (roomPeople.ts 의 차례). 길게 누르면 사람 고르기 시트(새 사람도 만들 수 있다).
  * - 시각 칩: 시계의 지금("12월 9일 오후 9:12"). 누르면 시계 시트(흐르기·멈춤·+1분·+10분·+1시간·+1일).
  * - 안내: 가운데 작은 글(안내 문구)을 지금 시각에 더한다.
+ * - 첨부 시트 · 이모티콘 패널: 평소 모드의 + · 이모티콘 단추가 여는 것(room-extras)을 연다. 편집 모드의 + · 이모티콘 단추는
+ *   사진·이모티콘 메시지를 보내므로, 그 안 내용(최근 사진·툴바·이모티콘 탭 — room-extras 편집)을 고치려면 여기서 연다(요청 video3-room-extras 1).
+ *   줄이 넘치면 옆으로 민다(overflow-x-auto).
  * 이 줄은 입력줄 영역(InputBar 의 뿌리) 안, 알약 위에 놓인다 → 입력줄 판(방 배경 87%)이 이 줄 뒤까지 덮는다.
  * 평소 모드에서는 그리지 않는다(GeneralRoom 이 편집 모드일 때만 RoomEditInputBar 를 그린다). 보낼 사람은 RoomEditInputBar 가 정해 내려 준다.
  * 모든 단추는 편집 부품(EditChip — 높이 96, 회색 바탕)이다. 새 모양을 만들지 않는다(docs/EDITING.md 3절).
@@ -32,9 +36,11 @@ type RoomEditRowProps = {
   /** 지금 보낼 사람(칩에 보이는 사람) */
   sender: PersonRef
   onSender: (person: PersonRef) => void
+  onOpenAttach: () => void
+  onOpenEmoji: () => void
 }
 
-export function RoomEditRow({ roomId, cycle, sender, onSender }: RoomEditRowProps) {
+export function RoomEditRow({ roomId, cycle, sender, onSender, onOpenAttach, onOpenEmoji }: RoomEditRowProps) {
   // 안내 문구의 처음 글: 보낼 사람(나면 이 방의 첫 사람)의 이름으로. 문구는 시트에서 고친다
   const named = sender.id === ME_ID ? cycle[1] : sender
   const suggestion = named?.name ? `${named.name}님이 들어왔습니다` : ''
@@ -51,32 +57,14 @@ export function RoomEditRow({ roomId, cycle, sender, onSender }: RoomEditRowProp
         <PlusIcon size={30} />
         안내
       </EditChip>
+      <EditChip data-testid="room-edit-attach" className="shrink-0" onClick={onOpenAttach}>
+        첨부 시트
+      </EditChip>
+      <EditChip data-testid="room-edit-emoji" className="shrink-0" onClick={onOpenEmoji}>
+        이모티콘 패널
+      </EditChip>
     </div>
   )
-}
-
-/**
- * 길게 눌러 사람 고르기를 연 뒤 손을 떼면, 브라우저가 손을 뗀 자리에 click 을 만들 수 있다(터치).
- * 그 click 은 칩이 아니라 그새 열린 고르기 시트의 줄에 떨어져 손 밑의 사람이 골라지고 시트가 닫혀 버린다
- * (검증 2026-12-10: Edge 의 터치 흉내로 0.8초 눌렀다 떼자 손 밑의 친구가 골라짐).
- * 그래서 손을 뗀 바로 뒤의 click 하나는 어디에 떨어지든 먹는다.
- * 시간 제한(정한 값): click 을 만들지 않는 기기에서 사람이 다음에 일부러 누르는 것까지 먹지 않게.
- */
-const SWALLOW_CLICK_MS = 300
-
-function swallowNextClick(): void {
-  let timer = 0
-  const eat = (e: MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    done()
-  }
-  function done() {
-    window.removeEventListener('click', eat, true)
-    window.clearTimeout(timer)
-  }
-  window.addEventListener('click', eat, true)
-  timer = window.setTimeout(done, SWALLOW_CLICK_MS)
 }
 
 /** 보낼 사람 칩. 누름 = 다음 사람, 길게 누름 = 사람 고르기 */
@@ -92,7 +80,10 @@ function SenderChip({
   onChange: (p: PersonRef) => void
 }) {
   const timer = useRef<number | undefined>(undefined)
-  /** 길게 눌러 고르기를 열었는지. 그 뒤 칩에 떨어지는 click 은 "다음 사람"으로 치지 않는다(다른 곳에 떨어지는 것은 swallowNextClick) */
+  /**
+   * 길게 눌러 고르기를 열었는지. 그 뒤 칩에 떨어지는 click 은 "다음 사람"으로 치지 않는다.
+   * 다른 곳(그새 열린 고르기 시트의 줄)에 떨어지는 것은 손을 뗄 때 거는 swallowNextClick 이 먹는다(까닭은 그 파일 주석)
+   */
   const longPressed = useRef(false)
   const stop = () => {
     window.clearTimeout(timer.current)

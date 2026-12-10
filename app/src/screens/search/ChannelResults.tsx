@@ -2,7 +2,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Pressable } from '@/components/ui/Pressable'
 import { u } from '@/lib/u'
 import type { ChannelResult } from '@/screens/search/content'
-import { ChatBubbleIcon, ChevronRightIcon, CouponIcon, VerifiedIcon } from '@/screens/search/icons'
+import { ChannelAddIcon, ChatBubbleIcon, ChevronRightIcon, CouponIcon, VerifiedIcon } from '@/screens/search/icons'
 import { AVATAR_SIZE, CARD_INNER_RIGHT, CARD_LEFT, CARD_W, ROW_PRESS } from '@/screens/search/metrics'
 import { ResultCard } from '@/screens/search/ResultCard'
 
@@ -17,7 +17,8 @@ import { ResultCard } from '@/screens/search/ResultCard'
  *   셋째 줄(주소, 있을 때만): 같은 글자, 줄중심 + 113
  *   줄 높이 = 116, 셋째 줄이 있으면 142(글 아래 + 13)
  *   채팅 버튼: 지름 60 #efefef, 가운데 (570, 줄 위 + 59.5). 안에 말풍선
- *   채널 추가 버튼: 그림 btn-channel-add.png(63 x 64, 노란 원 + "Ch+"), 왼쪽 위 (605, 줄 위 + 28)
+ *   채널 추가 버튼: 63 x 64(노란 원 + "Ch+", icons.tsx ChannelAddIcon), 왼쪽 위 (605, 줄 위 + 28)
+ *   로고: 영상에만 있어 자리표시(content.ts VIDEO_ONLY_LOGO)
  *   쿠폰 띠(쿠폰이 있는 채널의 줄 바로 아래): 160..664 x 줄 아래 + 2, 높이 63, 모서리 12. 띠 아래 17 뒤에 다음 줄
  *     바탕 #f6fbfe: 띠가 보이는 프레임 여섯 장(t095, @95.5, @96.2, @96.8, @97.2, @97.4) 모두 #f5fbfd~#f6fbff.
  *     t096(= @97.0)에서만 #dee2e5~#e0e4e7 이고 @97.2 에 다시 옅어진다 → 끌기를 시작한 손가락이 띠 위에 닿은 눌림으로 본다.
@@ -97,7 +98,7 @@ function ChannelRow({ channel, index }: { channel: ChannelResult; index: number 
           className="absolute h-64 w-63"
           style={{ left: u(605 - CARD_LEFT), top: u(28) }}
         >
-          <img src="/assets/search/btn-channel-add.png" alt="" draggable={false} className="block h-64 w-63 max-w-none" />
+          <ChannelAddIcon />
         </Pressable>
       </div>
       {channel.coupon && <CouponStrip label={channel.coupon} testId={`search-channel-coupon-${index}`} />}

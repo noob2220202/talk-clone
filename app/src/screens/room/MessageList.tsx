@@ -4,7 +4,7 @@ import { getFlag } from '@/app/flags'
 import { useUnitPx } from '@/app/unit'
 import { u } from '@/lib/u'
 import { EDIT_ROW_VAR } from '@/screens/room/edit/editRow'
-import { INPUT_AREA_H, LIST_BOTTOM_GAP, SCROLL_DOWN_SHOW_DISTANCE } from '@/screens/room/metrics'
+import { BOTTOM_SPACE, INPUT_AREA_H, LIST_BOTTOM_GAP, SCROLL_DOWN_SHOW_DISTANCE } from '@/screens/room/metrics'
 import type { Row } from '@/screens/room/rows'
 import { ScrollDownButton, ScrollIndicator } from '@/screens/room/ScrollOverlays'
 import type { RoomTheme } from '@/screens/room/theme'
@@ -47,10 +47,11 @@ function TopSpacer({ context }: ContextProp<ListContext>) {
 }
 
 /**
- * 목록 맨 아래 = 아래 시스템 여백(제스처 바. 키보드가 오르면 0) + 편집 모드의 입력줄 위 줄(RoomEditRow, 평소에는 변수가 없어 0).
+ * 목록 맨 아래 = 아래 시스템 여백(제스처 바. 키보드가 오르면 0 · 이모티콘 패널이 열리면 패널 높이 — metrics BOTTOM_SPACE)
+ *   + 편집 모드의 입력줄 위 줄(RoomEditRow, 평소에는 변수가 없어 0).
  * 편집 줄의 높이도 바뀌는 값이라 끝 빈 줄(END_HEIGHT)이 아니라 여기에 둔다(위 END 주석의 까닭과 같다).
  */
-const BOTTOM_INSET_HEIGHT = `calc(var(--inset-bottom) + var(${EDIT_ROW_VAR}, 0px))`
+const BOTTOM_INSET_HEIGHT = `calc(${BOTTOM_SPACE} + var(${EDIT_ROW_VAR}, 0px))`
 function BottomInset() {
   return <div data-room-bottom="" style={{ height: BOTTOM_INSET_HEIGHT }} />
 }

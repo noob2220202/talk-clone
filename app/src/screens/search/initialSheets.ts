@@ -3,15 +3,16 @@ import type { Field } from '@/components/edit/editTypes'
 import { resetContentAction } from '@/components/edit/resetContentAction'
 import { setContent, setRecentSearches } from '@/data/edit'
 import { newId } from '@/data/newId'
-import { EMOTICON_STYLES_KEY, SEARCH_AD, SEARCH_AD_KEY, type EmoticonStyle, type SearchAd } from '@/screens/search/content'
+import { EMOTICON_STYLES_KEY, SEARCH_AD, SEARCH_AD_KEY, SEARCH_BOTTOM_AD_KEY, type EmoticonStyle, type SearchAd } from '@/screens/search/content'
 import { sanitizeEmoticonStyles } from '@/screens/search/contentGuards'
-import { readEmoticonStyles, readSearchAd } from '@/screens/search/useSearchContent'
+import { readEmoticonStyles, readSearchAd, readSearchBottomAd } from '@/screens/search/useSearchContent'
 
 /*
  * 검색 첫 화면(검색어가 없을 때)의 편집 시트(docs/api/search.md "편집 모드").
  *   openRecentSearchSheet(queries)  최근 검색 카드(칩·전체삭제·자동저장 끄기 어디든)를 누르면, 또는 "+"(최근 검색어 추가)
  *                                   → 검색어 목록(더하기·빼기·순서). 저장 = setRecentSearches(@/data/edit)
- *   openAdSheet()                   광고 카드를 누르면 → 그림 바꾸기·빼기(빼면 카드 없음), "기본값으로"
+ *   openAdSheet(slot)               광고 카드(slot 'top' = 위 광고, 'bottom' = 맨 아래 젝시믹스 자리)를 누르면
+ *                                   → 그림 바꾸기·빼기(빼면 카드 없음), "기본값으로"
  *   openEmoticonSheet()             추천 이모티콘 스타일 카드를 누르면 → 칸 목록(이름·그림, 더하기·빼기·순서), "기본값으로"
  * 광고·이모티콘은 화면 내용이라 기본값은 content.ts 이고 바꾼 값만 저장소 content 표에 둔다(setContent / resetContent).
  *
@@ -41,7 +42,8 @@ export function openRecentSearchSheet(queries: readonly string[]): void {
     ],
     onSave: (v) => setRecentSearches(cleanQueries(v.queries)),
     actions: [
-      { label: '광고 카드 고치기', onPress: () => openAdSheet() },
+      { label: '광고 카드 고치기', onPress: () => openAdSheet('top') },
+      { label: '아래 광고 카드 고치기', onPress: () => openAdSheet('bottom') },
       { label: '추천 이모티콘 스타일 고치기', onPress: () => openEmoticonSheet() },
     ],
     testId: 'edit-sheet-search-recent',
@@ -62,11 +64,18 @@ export function adFromView(view: AdView, current: SearchAd | null): SearchAd | n
   return { src: view.src, label }
 }
 
+/** 광고 카드 자리별 키·시트 글자. 카드 높이는 InitialView 의 AD_CARD_H 와 같다 */
+const AD_SLOTS = {
+  top: { key: SEARCH_AD_KEY, read: readSearchAd, title: '검색 광고 카드', size: '672 × 185', testId: 'edit-sheet-search-ad' },
+  bottom: { key: SEARCH_BOTTOM_AD_KEY, read: readSearchBottomAd, title: '검색 아래 광고 카드', size: '672 × 422', testId: 'edit-sheet-search-bottom-ad' },
+} as const
+
 /** 광고 카드를 누르면(또는 최근 검색어 시트의 "광고 카드 고치기") */
-export function openAdSheet(): void {
-  const current = readSearchAd()
+export function openAdSheet(slot: keyof typeof AD_SLOTS = 'top'): void {
+  const { key, read, title, size, testId } = AD_SLOTS[slot]
+  const current = read()
   openEditSheet<AdView>({
-    title: '검색 광고 카드',
+    title,
     value: { src: current?.src },
     fields: [
       {
@@ -74,13 +83,13 @@ export function openAdSheet(): void {
         key: 'src',
         label: '광고 그림',
         shape: 'rect',
-        help: '672 × 185 카드에 꽉 채워 보입니다(비율이 다르면 잘림). 지우면 광고 카드가 없어집니다.',
+        help: `${size} 카드에 꽉 채워 보입니다(비율이 다르면 잘림). 지우면 광고 카드가 없어집니다.`,
       },
     ],
     // 광고 이름(label)은 화면에 보이지 않는 읽기용 글자라 필드로 두지 않고 그대로 넘긴다(소식 배너와 같다)
-    onSave: (v) => setContent(SEARCH_AD_KEY, adFromView(v, current)),
-    actions: [resetContentAction(SEARCH_AD_KEY)],
-    testId: 'edit-sheet-search-ad',
+    onSave: (v) => setContent(key, adFromView(v, current)),
+    actions: [resetContentAction(key)],
+    testId,
   })
 }
 

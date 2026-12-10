@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90">
+  <!-- 오픈채팅 기본 프로필(파랑). 영상(video1 t115 18번 줄)에만 있어 잘라 쓰지 않고 그렸다(docs/spec/now.md 5절).
+       바탕색은 영상 넓은 면 #64bbf2(±). 말풍선 두 개는 스크린샷 3 #22 의 초록 그림(avatar-openchat-default-green.png)의 흰 선을 재서 같은 자리에 그렸다. -->
+  <rect width="90" height="90" fill="#64bbf2"/>
+  <path d="M62.6 53A16.5 15.5 0 1 0 52.9 58.3L60.5 62.5Z" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M33.2 58.1A13.75 12 0 1 0 24.85 52.5L29.5 62Z" fill="#64bbf2" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>

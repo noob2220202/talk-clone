@@ -1,0 +1,48 @@
+{
+  "captures": [
+    {
+      "name": "room-menu-top",
+      "ref": "reference/screenshots3/Screenshot_20261210_231649_KakaoTalk.jpg",
+      "route": "chat/general/menu",
+      "steps": [{ "wait": 800 }],
+      "masks": [
+        { "rect": [283, 193, 154, 154], "why": "상대 프로필 사진(개인 사진) → 더미 친구의 기본 그림" },
+        { "rect": [296, 366, 128, 50], "why": "상대 이름 [이름 2자] → 더미 이름이라 글자 모양이 다름" },
+        { "rect": [52, 549, 646, 124], "why": "사진/동영상 칸(개인 사진 5장 + 잘린 1장) → 예시 방의 그림 메시지 1개(그림 없음 → 옅은 회색 칸)" },
+        { "rect": [170, 1508, 160, 46], "why": "내 이름 [이름 2자] → 더미 이름 홍길동(3자)" }
+      ],
+      "tol": 20
+    },
+    {
+      "name": "room-menu-end",
+      "ref": "reference/screenshots3/Screenshot_20261210_231651_KakaoTalk.jpg",
+      "route": "chat/general/menu",
+      "steps": [
+        { "wait": 800 },
+        { "eval": "(() => { const e = document.querySelector('[data-testid=room-menu-scroll]'); e.scrollTop = e.scrollHeight })()" },
+        { "wait": 300 }
+      ],
+      "masks": [
+        { "rect": [52, 157, 646, 113], "why": "사진/동영상 칸의 아래쪽(머리줄 밑으로 스크롤됨) → 개인 사진" },
+        { "rect": [170, 1104, 160, 46], "why": "내 이름 [이름 2자] → 더미 이름 홍길동(3자)" },
+        { "rect": [47, 1184, 76, 76], "why": "상대 프로필 사진(개인 사진) → 더미 친구의 기본 그림" },
+        { "rect": [136, 1198, 130, 50], "why": "상대 이름 [이름 2자] → 더미 이름이라 글자 모양이 다름" }
+      ],
+      "tol": 20
+    },
+    {
+      "name": "room-menu-photos-loading",
+      "ref": "reference/video3/all/f4228.jpg",
+      "route": "chat/general/menu",
+      "flags": { "roomMenuPhotosLoading": true },
+      "steps": [{ "wait": 800 }],
+      "masks": [
+        { "rect": [283, 193, 154, 154], "why": "상대 프로필 사진: 기준은 민트 기본 그림, 더미 친구는 파랑 기본 그림" },
+        { "rect": [250, 366, 220, 50], "why": "상대 이름 [이름 5자] → 더미 이름 2자" },
+        { "rect": [180, 549, 518, 124], "why": "사진 칸 2~6번째: 기준 방은 그림 메시지가 5개 이상, 예시 방은 1개(첫 칸만 비교)" },
+        { "rect": [170, 1508, 160, 46], "why": "내 이름 [이름 2자] → 더미 이름 홍길동(3자)" }
+      ],
+      "tol": 28
+    }
+  ]
+}

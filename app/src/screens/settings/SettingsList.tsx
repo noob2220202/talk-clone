@@ -1,0 +1,119 @@
+import { Fragment } from 'react'
+import { Editable } from '@/components/edit/Editable'
+import { NewBadge } from './SettingsParts'
+import type { SettingsBadges, SettingsContent } from './content'
+import { openSettingsSheet } from './settingsSheet'
+import { SettingsIcon, type SettingsIconName } from './settingsIcons'
+
+/*
+ * 설정 목록 두 묶음(스크린샷 3 #32 맨 위·#33 맨 아래, 두 장 사이 스크롤 1231).
+ * - 묶음 사이 가는 줄: 1 #e0e0e0 화면 폭 전체(#32 y 454, #33 y 1053). 묶음 위아래 여백 30.
+ * - 줄 사이: 1 #efefef, x 30..689(#32 y 627·733·…, 106 마다).
+ * - 보통 줄 높이 105: 아이콘 칸 위 29(가운데 53), 이름 한글 잉크 위 41·아래 65.5. 두 줄짜리(카카오계정·언어·앱 관리) 142:
+ *   아이콘 칸 위 25.25, 이름 한글 잉크 위 37, 작은 글자 줄 가운데 97.9.
+ * - 이름: 29.25 보통 굵기 #191919, 잉크 x 90(상자 89). 작은 글자: 23 #767676, 잉크 x 89.
+ * - 누르면 열리는 화면은 기준에 없어 줄을 눌러도 아무 일이 없다(누름 표시도 기준에 없음).
+ */
+
+type SubKind = 'email' | 'language' | 'version'
+
+type Row = {
+  key: string
+  label: string
+  icon: SettingsIconName
+  /** 두 줄짜리 줄의 아래 작은 글자 */
+  sub?: SubKind
+  /** 이름 뒤 빨간 N(편집 모드에서 끌 수 있다) */
+  badge?: keyof SettingsBadges
+}
+
+const SECTION_MAIN: Row[] = [
+  { key: 'account', label: '카카오계정', icon: 'account', sub: 'email' },
+  { key: 'family', label: '패밀리계정', icon: 'family' },
+  { key: 'privacy', label: '개인/보안', icon: 'lock' },
+  { key: 'friends', label: '친구', icon: 'person' },
+  { key: 'notification', label: '알림', icon: 'bell' },
+  { key: 'chat', label: '채팅', icon: 'chat' },
+  { key: 'backup', label: '백업', icon: 'backup', badge: 'backup' },
+  { key: 'storage', label: '데이터 및 저장공간', icon: 'data' },
+  { key: 'display', label: '화면', icon: 'display' },
+  { key: 'theme', label: '테마', icon: 'theme' },
+  { key: 'emoticon', label: '이모티콘', icon: 'emoticon' },
+  { key: 'call', label: '통화', icon: 'call', badge: 'call' },
+  { key: 'language', label: '언어', icon: 'globe', sub: 'language' },
+  { key: 'kanana', label: '카나나', icon: 'kanana', badge: 'kanana' },
+  { key: 'lab', label: '실험실', icon: 'lab' },
+  { key: 'etc', label: '기타', icon: 'etc', badge: 'etc' },
+]
+
+const SECTION_INFO: Row[] = [
+  { key: 'notice', label: '공지사항', icon: 'notice', badge: 'notice' },
+  { key: 'guide', label: '카톡 안녕가이드', icon: 'guide' },
+  { key: 'help', label: '고객센터/운영정책', icon: 'help' },
+  { key: 'app', label: '앱 관리', icon: 'info', sub: 'version' },
+]
+
+function subText(kind: SubKind, content: SettingsContent): string {
+  if (kind === 'email') return content.email
+  if (kind === 'version') return content.version
+  // 언어 줄의 "시스템 기본 언어"는 앱이 보여 주는 글자(#33 y 563 줄)
+  return '시스템 기본 언어'
+}
+
+/** 두 줄짜리 줄의 작은 글자: 줄 높이 32, 위 82 → 줄 가운데 98(잰 값 97.9) */
+const SUB_CLASS = 'absolute top-82 right-30 left-89 truncate fs-23 leading-32 text-[#767676]'
+
+function SettingsRow({ row, content }: { row: Row; content: SettingsContent }) {
+  const twoLine = row.sub !== undefined
+  const showBadge = row.badge !== undefined && content.badges[row.badge]
+  return (
+    <div className={`relative ${twoLine ? 'h-142' : 'h-105'}`} data-testid={`settings-row-${row.key}`}>
+      <SettingsIcon name={row.icon} className={`absolute left-27 size-48 text-ink ${twoLine ? 'top-25.25' : 'top-29'}`} />
+      <div className={`absolute left-89 flex h-40 items-center ${twoLine ? 'top-29.25' : 'top-33.25'}`}>
+        <span className="fs-29.25 leading-40 whitespace-nowrap text-ink">{row.label}</span>
+        {showBadge && (
+          <Editable onEdit={() => openSettingsSheet(content)} label="설정 화면">
+            {/* 이름 글자 상자 끝에서 8.5: N 원의 왼쪽 끝이 #32 백업(글자 잉크 끝 137 → N 151)·#33 통화(140 → 151)·카나나·기타·공지사항과
+                1 안으로 맞는다(우리 글꼴의 글자 상자는 잉크 끝보다 약 4.5 오른쪽에서 끝난다) */}
+            <span className="ml-8.5 flex">
+              <NewBadge testId={`settings-new-${row.key}`} />
+            </span>
+          </Editable>
+        )}
+      </div>
+      {row.sub === 'language' && <p className={SUB_CLASS}>{subText(row.sub, content)}</p>}
+      {(row.sub === 'email' || row.sub === 'version') && (
+        <Editable onEdit={() => openSettingsSheet(content)} label="설정 화면">
+          <p className={SUB_CLASS} data-testid={`settings-sub-${row.key}`}>
+            {subText(row.sub, content)}
+          </p>
+        </Editable>
+      )}
+    </div>
+  )
+}
+
+function Section({ rows, content, className }: { rows: Row[]; content: SettingsContent; className: string }) {
+  return (
+    <div className={className}>
+      {rows.map((row, i) => (
+        <Fragment key={row.key}>
+          {i > 0 && <div className="mx-30 h-1 bg-[#efefef]" />}
+          <SettingsRow row={row} content={content} />
+        </Fragment>
+      ))}
+    </div>
+  )
+}
+
+export function SettingsList({ content }: { content: SettingsContent }) {
+  return (
+    <div data-testid="settings-list">
+      <div className="h-1 bg-[#e0e0e0]" />
+      <Section rows={SECTION_MAIN} content={content} className="py-30" />
+      <div className="h-1 bg-[#e0e0e0]" />
+      {/* 맨 아래 여백(28 + 제스처 바)은 스크롤 칸이 준다(SettingsPage) */}
+      <Section rows={SECTION_INFO} content={content} className="pt-30" />
+    </div>
+  )
+}

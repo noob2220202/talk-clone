@@ -17,7 +17,7 @@
 | `postSheet.ts` | 게시물 편집 시트(`openPostSheet`, `openNewPostSheet`)와 값 바꾸기(`toPostView`, `toPostInput`, `photosOf`, `shapeOf`) |
 | `adSheets.ts` | 배너·광고 게시물 편집 시트(`openBannerSheet`, `openAdsSheet`) |
 | `metrics.ts` · `icons.tsx` | 치수(u)·아이콘 |
-| `splash/SplashPage.tsx` | 시작 화면(1.13초 뒤 `/friends?view=feed` 로 `replace`) |
+| `splash/SplashPage.tsx` | 시작 화면(1.13초 뒤 `/friends?view=feed` 로 `replace`). 로고 자리는 지금 같은 상자의 빈 자리(`splash-logo-slot`, 명세 1.S "로고 그림") |
 
 - 게시물은 데이터 층에서 읽는다: `useFeedPosts()`(최근 것부터, 쓴 사람의 **지금** 이름·그림이 붙음, 쓴 사람(나·친구)이 저장소에 없으면 빠짐 — docs/api/data.md 2·3절, E2 `deleteFriend`).
 - 플래그: `splashHold`(시작 화면에 머묾), `feedLoading`(뼈대로 고정). 검사용 `data-testid` 는 명세 8절(`feed-post-<n>`, `feed-banner`, `feed-ad-apply` …).
@@ -61,7 +61,7 @@
 - **광고 게시물**은 앞에 게시물이 "자리" 수만큼 있어야 보인다. 그래서 빈 계정에서는 게시물을 2개 넣어야 기본 광고가 보인다. 목록에서 모두 빼면 광고 게시물이 없어진다 — 그때도 배너 시트의 "광고 게시물 고치기"로 다시 넣거나 "기본값으로" 되돌린다.
 - **"기본값으로"**는 바꾼 값을 지워 `content.ts` 의 기본값(기준 화면의 광고)으로 돌아간다.
 - 빈 계정: 게시물이 없으면 배너만 보인다(빈 피드의 안내 그림·문구는 기준에 없어 그리지 않는다). "+"로 첫 게시물을 만든다(쓴 사람은 처음에 "나").
-- 시작 화면에는 바꿀 것이 없다(로고는 앱 자체의 그림).
+- 시작 화면에는 바꿀 것이 없다(로고는 앱 자체의 그림. 지금은 빈 자리이고, 스크린샷에서 잘라 채울 자리라 편집으로 바꾸지 않는다).
 
 ### 쓴 함수
 

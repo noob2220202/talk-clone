@@ -13,6 +13,8 @@
 //   --wheel <dy>           화면 가운데에서 휠 스크롤(아래로 +)
 //   --swipe <dy>           터치 스와이프로 내용물을 dy 만큼 스크롤(아래로 +)
 //   --drag "x1,y1,x2,y2"   기준 프레임 좌표(u)로 드래그(포인터 이벤트)
+//   --touchHold "<css>"    진짜 터치로 요소 가운데를 누르고 있다가 뗀다(CDP touchStart → 기본 700ms → touchEnd. 브라우저가 뗀 자리에 click 을 만든다).
+//                          시간을 바꾸려면 "<ms>@<css>", 검사 명세에서는 { "touchHold": "<css>", "ms": 700 }. 보이는 것 중 마지막 요소가 대상
 //   --type "<css>=>글자"   입력
 //   --press <key>          키 입력 (예: Enter, Escape)
 //   --eval "<js>"          페이지에서 JS 실행
@@ -78,6 +80,25 @@ async function runStep(page, step) {
       if (idx < 0) throw new Error('--type 은 "<css>=>글자" 형식입니다')
       return page.fill(value.slice(0, idx), value.slice(idx + 2))
     }
+    case 'touchHold': {
+      // 길게 누름 메뉴가 터치로 손을 뗄 때 닫히지 않는지 보려면 tap·click·eval 로는 안 된다(docs/requests/video3-room.md 5)
+      const m = /^(\d+)@(.+)$/.exec(String(value))
+      const selector = m ? m[2] : String(value)
+      const ms = m ? Number(m[1]) : Number(step[2]?.ms ?? 700)
+      const point = await page.evaluate((sel) => {
+        const els = [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length > 0)
+        const el = els[els.length - 1]
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+      }, selector)
+      if (!point) throw new Error(`누를 요소를 찾지 못했습니다: ${selector}`)
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+      await page.waitForTimeout(ms)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      return cdp.detach()
+    }
     case 'press':
       return page.keyboard.press(value)
     case 'eval':
@@ -87,7 +108,7 @@ async function runStep(page, step) {
   }
 }
 
-const STEP_KINDS = ['wait', 'click', 'tap', 'scrollY', 'wheel', 'swipe', 'drag', 'type', 'press', 'eval']
+const STEP_KINDS = ['wait', 'click', 'tap', 'scrollY', 'wheel', 'swipe', 'drag', 'touchHold', 'type', 'press', 'eval']
 
 /**
  * route 를 "/friends" 꼴로 정리한다. 앞의 "/" 는 있어도 되고 없어도 된다.
@@ -155,7 +176,8 @@ export function normalizeSteps(steps = []) {
     if (Array.isArray(s)) return s
     const kind = Object.keys(s).find((k) => STEP_KINDS.includes(k))
     if (!kind) throw new Error(`알 수 없는 단계: ${JSON.stringify(s)}`)
-    return [kind, s[kind]]
+    // 셋째 칸: 단계 객체 전체(touchHold 의 ms 처럼 덧붙인 값)
+    return [kind, s[kind], s]
   })
 }
 

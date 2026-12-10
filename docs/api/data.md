@@ -132,12 +132,14 @@
 | `useBirthdayFriends()` | 오늘 생일, 이름 순(5). '오늘'은 시계에서 온다(날짜가 바뀔 때만 다시 그린다) |
 | `useRooms()` | 채팅 탭 목록: 최근 순. **대화 없는 방은 빠진다** |
 | `useUnreadRooms()` | "안읽음" 필터 |
-| `useUnreadTotal()` | 채팅 탭 배지 숫자(124) = 모든 방의 안 읽은 수 합. 지금 탭 배지(25)·더보기 빨간 점은 세지 않는다(화면 틀의 기본값) |
+| `useUnreadTotal()` | 채팅 탭 배지 숫자(124) = 모든 방의 안 읽은 수 합. 지금 탭 배지(24)·더보기 빨간 점은 세지 않는다(화면 틀의 기본값) |
 | `useRoom(id)` | 방 하나. 읽는 중이거나 없는 방이면 `undefined` |
 | `useRoomOrNull(id)` | 방 하나. **읽는 중 `undefined`, 없는 방 `null`** — 주소로 없는 방에 들어왔을 때 목록으로 돌려보내는 데 쓴다(room 요청 1번) |
 | `useMessages(roomId)` | 방의 메시지, 오래된 것부터 |
 | `useFeedPosts()` | `FeedPost[]` 소식 게시물, 최근 것부터(5). 쓴 사람이 저장소에 없는 게시물은 빠진다 |
+| `usePostsByAuthor(authorId)` | `Post[] \| undefined` 한 사람(친구 id 또는 `ME_ID`)이 쓴 게시물, 최근 것부터(같은 시각이면 id 순 — `sortPostsNewestFirst`). **읽는 중 `undefined`**, authorId 가 없으면 빈 배열. 프로필 게시물 칸이 쓴다(2026-12-11, video3-profile 요청 2) |
 | `useRecentSearches()` | `RecentSearch[]` 최근 것부터(4) |
+| `useStartedFromSample()` | `boolean \| undefined` 예시 데이터에서 시작한 계정인가(meta `seed` 가 있음 — 예시를 고쳐 사용자 데이터가 되어도 true, 빈 계정이면 false). 읽는 중 `undefined`. 지금 탭·오픈채팅방의 예시 내용을 보일지 정한다(2026-12-11, video3-now 요청 1) |
 | `useSearch(query)` (`@/data/search`) | `{ rooms, friends, messages, messageRooms }` (아래) |
 
 목록 훅은 처음 읽기 전 빈 배열, 값 하나짜리 훅은 `undefined` 를 준다.

@@ -4,6 +4,7 @@ import type { Field } from '@/components/edit/editTypes'
 import { resetContentAction } from '@/components/edit/resetContentAction'
 import { readContent } from '@/data/content'
 import { setContent } from '@/data/edit'
+import { AD_LAYOUTS, isAdLayoutKey, type AdLayout } from '@/screens/chats/adLayouts'
 import {
   AD_CARDS,
   CHATS_AD_CARD_KEY,
@@ -22,7 +23,7 @@ import { EMOTICONS } from '@/screens/room/emoticons'
 
 /*
  * 채팅 탭의 화면 내용 편집 시트(docs/EDITING.md 1절 "화면 내용", 4절 chats "광고 배너는 content.ts").
- *   openAdCardSheet()          맨 위 광고 카드를 누르면: 모양(글 + 그림 / 그림 한 장)·글·그림, "기본값으로",
+ *   openAdCardSheet()          맨 위 광고 카드를 누르면: 모양(광고마다 잰 짜임 여덟 / 그림 한 장)·글·그림, "기본값으로",
  *                              "목록 광고 줄 고치기", "이모티콘 작은 그림 고치기"
  *   openListAdSheet()          목록 사이 광고 줄을 누르면: 자리·그림·글, "기본값으로"
  *   openEmoticonThumbsSheet()  미리보기 줄의 이모티콘 작은 그림(이모티콘 이름마다), "기본값으로"
@@ -35,12 +36,16 @@ import { EMOTICONS } from '@/screens/room/emoticons'
 
 /** 광고 카드 시트의 값. 모양에 쓰이지 않는 칸은 비워 둔다 */
 export type AdCardView = {
-  /** 'composed' = 글 + 그림, 'image' = 그림 한 장 */
+  /** 짜임 이름(adLayouts.ts — 글 + 그림) 또는 'image'(그림 한 장) */
   kind: string
+  eyebrow: string
+  /** 머리줄 그림. "지우기" 하면 undefined */
+  eyebrowIcon?: string
   title: string
+  subtitle: string
   notes: string[]
   tags: string[]
-  /** 글 + 그림의 오른쪽 그림. "지우기" 하면 undefined */
+  /** 글 + 그림의 그림. "지우기" 하면 undefined */
   art?: string
   /** 그림 한 장 카드의 그림 */
   src?: string
@@ -52,32 +57,60 @@ export type ListAdView = Omit<ListAd, 'logo'> & { logo?: string }
 /** 이모티콘 작은 그림 시트의 값: 이모티콘 이름 → 그림(없으면 undefined) */
 export type EmoticonThumbsView = { thumbs: Record<string, string | undefined> }
 
+/** "모양" 칩: 기준에서 본 광고마다 잰 짜임(adLayouts.ts) + 그림 한 장 */
 const KIND_OPTIONS = [
-  { value: 'composed', label: '글 + 그림' },
+  ...Object.entries(AD_LAYOUTS).map(([value, layout]) => ({ value, label: layout.label })),
   { value: 'image', label: '그림 한 장' },
 ]
 
+/** 짜임에 그 칸의 자리가 있는 모양들(도움말에 적는다) */
+function layoutsWith(has: (layout: AdLayout) => boolean): string {
+  const names = Object.values(AD_LAYOUTS)
+    .filter(has)
+    .map((layout) => layout.label.replace(/^.*\((.*)\)$/, '$1'))
+  return names.join('·')
+}
+
 const AD_CARD_FIELDS: Field[] = [
-  { kind: 'select', key: 'kind', label: '모양', options: KIND_OPTIONS, help: '"그림 한 장"은 카드 전체를 그림 하나로 채웁니다.' },
+  {
+    kind: 'select',
+    key: 'kind',
+    label: '모양',
+    options: KIND_OPTIONS,
+    help: '기준에서 본 광고마다 글·그림 자리를 잰 모양입니다. 모양에 자리가 없는 칸은 보이지 않습니다. "그림 한 장"은 카드 전체를 그림 하나로 채웁니다.',
+  },
   { kind: 'image', key: 'src', label: '카드 그림(그림 한 장)', shape: 'rect', help: '660 × 187 자리에 꽉 채워 보입니다(비율이 다르면 잘림).' },
-  { kind: 'text', key: 'title', label: '제목(글 + 그림)', help: '굵은 첫 줄. 길면 그림 앞에서 "…" 로 자릅니다.' },
+  {
+    kind: 'text',
+    key: 'eyebrow',
+    label: '머리줄 글',
+    help: `제목 위 작은 그림 옆 회색 글과 꺾쇠(${layoutsWith((l) => l.eyebrow !== undefined)}). 비우면 머리줄이 없습니다.`,
+  },
+  { kind: 'image', key: 'eyebrowIcon', label: '머리줄 그림', shape: 'rounded', help: '27 × 27. 비우면 같은 크기의 빈 자리입니다.' },
+  { kind: 'text', key: 'title', label: '제목', help: '굵은 줄. 길면 그림(또는 AD) 앞에서 "…" 로 자릅니다.' },
+  {
+    kind: 'text',
+    key: 'subtitle',
+    label: '회색 큰 줄',
+    help: `제목 아래(광고 C 는 위)의 회색 글(${layoutsWith((l) => l.subtitle !== undefined)}). 비우면 없습니다.`,
+  },
   {
     kind: 'list',
     key: 'notes',
-    label: '작은 글 줄(글 + 그림)',
+    label: '작은 글 줄',
     item: [{ kind: 'text', key: '', label: '글' }],
     newItem: () => '',
-    help: '제목 아래 회색 글. 두 줄까지 보입니다.',
+    help: '작은 회색 글. 모양마다 잰 줄 수까지 보입니다(광고 A·C 두 줄, ②④⑤⑥ 한 줄, ①③ 없음).',
   },
   {
     kind: 'list',
     key: 'tags',
-    label: '작은 칩(글 + 그림)',
+    label: '작은 칩',
     item: [{ kind: 'text', key: '', label: '칩 글자' }],
     newItem: () => '',
-    help: '그림 앞까지 들어가는 만큼만 보입니다.',
+    help: `회색 작은 칩(${layoutsWith((l) => l.tags !== undefined)}). 들어가는 만큼만 보입니다.`,
   },
-  { kind: 'image', key: 'art', label: '오른쪽 그림(글 + 그림)', shape: 'rounded', help: '218 × 161 자리에 꽉 채워 보입니다(비율이 다르면 잘림).' },
+  { kind: 'image', key: 'art', label: '그림(글 + 그림)', shape: 'rounded', help: '모양마다 잰 자리(광고 A 218 × 161, ① 200 × 139 …)에 꽉 채워 보입니다(비율이 다르면 잘림).' },
 ]
 
 const LIST_AD_FIELDS: Field[] = [
@@ -97,21 +130,35 @@ const LIST_AD_FIELDS: Field[] = [
 
 /** 저장된 카드 → 시트 값 */
 export function toAdCardView(card: AdCard): AdCardView {
-  if (card.kind === 'image') return { kind: 'image', title: '', notes: [], tags: [], src: card.src || undefined }
-  return { kind: 'composed', title: card.title, notes: [...card.notes], tags: [...card.tags], art: card.art || undefined }
+  if (card.kind === 'image') return { kind: 'image', eyebrow: '', title: '', subtitle: '', notes: [], tags: [], src: card.src || undefined }
+  return {
+    kind: card.layout,
+    eyebrow: card.eyebrow,
+    eyebrowIcon: card.eyebrowIcon || undefined,
+    title: card.title,
+    subtitle: card.subtitle,
+    notes: [...card.notes],
+    tags: [...card.tags],
+    art: card.art || undefined,
+  }
 }
 
 /**
  * 시트 값 → 저장할 카드. 화면 읽기용 이름(label)은 보이지 않는 글자라 필드로 두지 않는다:
  * 글 + 그림이면 "광고: 제목", 그림 한 장이면 전의 이름을 그대로 쓴다(그림의 글자는 알 수 없다).
+ * 모양을 바꿔도 다른 칸의 글은 지우지 않는다(그 모양에 자리가 없으면 보이지 않을 뿐 — 다시 바꾸면 돌아온다).
  */
 export function fromAdCardView(v: AdCardView, before: AdCard): AdCard {
   if (v.kind === 'image') return { kind: 'image', label: before.label, src: v.src ?? '' }
-  if (v.kind !== 'composed') throw new Error('모양을 고르세요')
+  if (!isAdLayoutKey(v.kind)) throw new Error('모양을 고르세요')
   return {
     kind: 'composed',
+    layout: v.kind,
     label: v.title.trim() === '' ? '광고' : `광고: ${v.title}`,
+    eyebrow: v.eyebrow,
+    eyebrowIcon: v.eyebrowIcon ?? '',
     title: v.title,
+    subtitle: v.subtitle,
     notes: v.notes,
     tags: v.tags,
     art: v.art ?? '',

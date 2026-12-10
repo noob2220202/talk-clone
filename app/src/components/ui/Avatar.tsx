@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import type { AvatarSpec, AvatarTone } from '@/data/avatar'
 import { useImageSrc } from '@/data/images'
 import { u } from '@/lib/u'
+import { placeholderFill } from '@/components/ui/avatarFill'
 
 /*
  * 프로필 그림. 모양은 원도 둥근 사각형도 아닌 "초타원"(|x/a|^n + |y/b|^n = 1)이다.
@@ -154,7 +155,7 @@ function Tile({ spec, size, rim }: { spec: SingleSpec; size: number; rim: boolea
         )}
         {spec.kind === 'image' && <Photo src={spec.src} />}
         {/* 원본에서 개인 사진이던 자리: 우리가 정한 옅은 단색 면 */}
-        {spec.kind === 'placeholder' && <rect width="100" height="100" fill={`hsl(${spec.hue} 30% 80%)`} />}
+        {spec.kind === 'placeholder' && <rect width="100" height="100" fill={placeholderFill(spec.hue)} />}
         {rim && <polygon points={shape} fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth={rimWidth} />}
       </g>
     </svg>

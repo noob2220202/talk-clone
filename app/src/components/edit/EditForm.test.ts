@@ -144,6 +144,25 @@ describe('EditForm 목록', () => {
     })
   })
 
+  it('max 가 있으면 남은 칸 수를 보이고, 다 차면 "추가" 가 꺼진다(지우면 다시 켜짐)', () => {
+    const capped: Field[] = [
+      { kind: 'list', key: 'q', label: '검색어', item: [{ kind: 'text', key: '', label: '검색어' }], newItem: () => '', max: 2 },
+    ]
+    const { view, latest } = setup(capped, { q: ['가'] })
+    const addButton = view.getByTestId('edit-list-add') as HTMLButtonElement
+    expect(view.getByTestId('edit-list-room').textContent).toBe('(1칸 남음)')
+    act(() => {
+      fireEvent.click(addButton)
+    })
+    expect(latest.value).toEqual({ q: ['가', ''] })
+    expect(addButton.disabled).toBe(true)
+    expect(view.getByTestId('edit-list-room').textContent).toBe('(2칸 다 참)')
+    act(() => {
+      fireEvent.click(view.getAllByTestId('edit-list-remove')[1])
+    })
+    expect(addButton.disabled).toBe(false)
+  })
+
   it('글자 하나짜리 항목(key 가 빈 글자)', () => {
     const strings: Field[] = [
       {

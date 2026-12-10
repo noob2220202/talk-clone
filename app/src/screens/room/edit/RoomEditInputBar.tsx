@@ -15,15 +15,25 @@ import type { RoomTheme } from '@/screens/room/theme'
  * 예전에는 칩이 계산한 사람을 효과(useEffect)로 GeneralRoom 의 상태에 되써 넣어, 한 번 더 그려지는 사이에는
  * 칩과 보내기 값이 달랐다(품질 점검 7). 지금은 고른 사람만 상태로 들고, 보일·보낼 사람은 그릴 때마다 계산한다.
  * 고른 사람은 편집 모드를 끄거나 방을 나가면 잊는다(다시 켜면 나부터).
+ * + · 이모티콘 단추는 편집 모드의 원래 동작(사진·이모티콘 메시지 보내기, docs/EDITING.md 4절)이고,
+ * 첨부 시트·이모티콘 패널은 편집 줄 끝의 칩으로 연다(그 안 내용을 room-extras 편집으로 고치려면 열려 있어야 한다).
  */
 
 type RoomEditInputBarProps = {
   room: ChatRoom
   messages: readonly Message[]
   theme: RoomTheme
+  /** 이모티콘 패널이 열려 있는지(이모티콘 단추 자리가 키보드 단추가 된다) */
+  panelOpen: boolean
+  /** 키보드 단추·입력칸 누름: 패널을 닫는다 */
+  onKeyboard: () => void
+  onInputFocus: () => void
+  /** 편집 줄의 "첨부 시트"·"이모티콘 패널" 칩 */
+  onOpenAttach: () => void
+  onOpenEmoji: () => void
 }
 
-export function RoomEditInputBar({ room, messages, theme }: RoomEditInputBarProps) {
+export function RoomEditInputBar({ room, messages, theme, panelOpen, onKeyboard, onInputFocus, onOpenAttach, onOpenEmoji }: RoomEditInputBarProps) {
   const me = useMe()
   const friends = useFriends()
   /** 칩에서 고른 사람. null = 나 */
@@ -43,7 +53,19 @@ export function RoomEditInputBar({ room, messages, theme }: RoomEditInputBarProp
       onSend={(text) => sendTextAs(room.id, who, text)}
       onAttach={() => sendPhotoAs(room.id, who)}
       onEmoji={() => openEmoticonSendSheet(room.id, who)}
-      above={<RoomEditRow roomId={room.id} cycle={cycle} sender={who} onSender={setPicked} />}
+      panelOpen={panelOpen}
+      onKeyboard={onKeyboard}
+      onInputFocus={onInputFocus}
+      above={
+        <RoomEditRow
+          roomId={room.id}
+          cycle={cycle}
+          sender={who}
+          onSender={setPicked}
+          onOpenAttach={onOpenAttach}
+          onOpenEmoji={onOpenEmoji}
+        />
+      }
     />
   )
 }

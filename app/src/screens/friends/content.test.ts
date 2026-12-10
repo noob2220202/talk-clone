@@ -4,6 +4,7 @@ import {
   BANNER,
   BIRTHDAY_CHECK,
   LIST_SHORTCUTS,
+  SHORTCUT_AVATAR_H,
   UPDATE_AD,
   isAssetSrc,
   sanitizeBirthdayCheck,
@@ -35,7 +36,7 @@ describe('화면 내용 다듬기', () => {
     const out = sanitizeShortcuts([{ key: 'a', title: '가', count: 3.6 }, 'x', { key: 'a', title: '나', count: -1 }, { title: '다' }])
     expect(out.map((s) => s.key)).toEqual(['a', 'shortcut-3', 'shortcut-4'])
     expect(out.map((s) => s.count)).toEqual([4, 0, 0])
-    expect(out[0].avatarHeight).toBe(91)
+    expect(out[0].avatarHeight).toBe(SHORTCUT_AVATAR_H)
   })
 
   it('자산 그림인지', () => {

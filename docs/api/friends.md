@@ -7,8 +7,8 @@
 
 | 파일 | 하는 일 |
 |---|---|
-| `FriendsTab.tsx` | 탭 화면: 상단바(내 프로필 + 아이콘 넷)·칩(친구·소식)·본문(ViewSlider). 편집 모드의 "+"(친구 추가), 친구 시트를 줄들에 내려 주는 `FriendSheetContext`, 검사용 플래그 `friendsLoading` |
-| `MyProfile.tsx` | 상단바 왼쪽 내 그림 + 이름. 이름 = 숨은 편집 트리거, 그림 = 편집 모드에서 내 프로필 시트 |
+| `FriendsTab.tsx` | 탭 화면: 상단바(내 프로필 + 아이콘 넷)·칩(친구·소식)·본문(ViewSlider). 톱니 → 메뉴(공용 `PopoverMenu`, 항목 멀티프로필·친구 목록 편집·친구 관리·전체 설정 — 기준에 다음 화면이 없어 누르면 닫히기만. `friends-menu-*`). 편집 모드의 "+"(친구 추가), 친구 시트를 줄들에 내려 주는 `FriendSheetContext`, 검사용 플래그 `friendsLoading` |
+| `MyProfile.tsx` | 상단바 왼쪽 내 그림 + 이름. 누르면 `/profile/me`(이름을 누르면 숨은 3번 누름을 0.4초 기다린 뒤). 이름 = 숨은 편집 트리거, 그림 = 편집 모드에서 내 프로필 시트 |
 | `FriendsPanel.tsx` | 친구 본문(배너 → 업데이트 프로필 → 생일인 친구 → 친구 목록) |
 | `AdBanner.tsx` · `UpdatedProfiles.tsx` · `BirthdaySection.tsx` · `FriendListSection.tsx` · `FriendRow.tsx` · `ListRow.tsx` · `SectionHeader.tsx` | 구역·줄 |
 | `IndexBar.tsx` · `indexLabels.ts` | 오른쪽 색인 막대·글자 풍선 |
@@ -18,7 +18,10 @@
 | `ContentImage.tsx` | 화면 내용에서 고른 사진을 90 프로필 자리에 그리는 `PickedAvatar` |
 | `friendsData.ts` · `ViewSlider.tsx` · `slide.ts` · `useRecentScroll.ts` · `metrics.ts` · `icons.tsx` | 데이터 묶음·보기 전환·치수·아이콘 |
 
-- 사람 데이터는 데이터 층 훅으로 읽는다: `useFriends`(이름 순), `useFriendCount`, `useUpdatedFriends`(`profileUpdatedAt` 최근 순), `useBirthdayFriends`(생일이 앱 시계의 오늘), `useMe`.
+- 사람 데이터는 데이터 층 훅으로 읽는다: `useFriends`(이름 순), `useFriendCount`, `useUpdatedFriends`(`profileUpdatedAt` 최근 순), `useMe`.
+  생일 구역은 `useFriends` 의 목록에서 생일이 앱 시계의 오늘·어제인 친구를 고른다(`friendsData.ts` 의 `useFriendsPanelData` → `birthdays: BirthdayEntry[]` = `{ friend, day: 'today' | 'yesterday' }`, 오늘 먼저·각각 이름 순).
+  오늘 생일을 따로 읽는 `useBirthdayFriends` 와 섞지 않는다(두 읽기가 따로 바뀌는 순간 같은 친구가 두 줄로 그려졌다).
+- 친구 줄(`FriendRow`)을 누르면 `/profile/<친구 id>`(기준에 없는 진입 — 명세 9.3). 편집 모드에서는 친구 시트.
   그래서 머리줄 숫자(업데이트 N · 생일인 친구 N · 친구 N)와 구역의 줄은 데이터를 고치면 바로 따라 바뀐다. 생일의 "오늘"은 앱 시계를 따른다.
 - 플래그: `friendsIndexHold`(색인 글자를 누른 상태), `friendsIndexBarPinned`(막대 숨기지 않음), `friendsLoading`(`'entry'`·`'banner'` 불러오는 중 모습). 명세 8절.
 
@@ -38,7 +41,7 @@
 | 오른쪽 아래 "+"(친구 보기일 때만) | **친구 추가** 시트(`edit-sheet-friend-new`) | 같은 필드. 처음 값: 이름 빈칸, 파란 기본 그림, 시각 지금(시계) |
 | 맨 위 광고 배너(`friends-banner`) | **친구 탭 배너** 시트(`edit-sheet-friends-banner`) | 배너 그림. "기본값으로", "업데이트 광고 칸", "생일 확인 줄", "추천친구·채널 줄"(각 시트로) |
 | 업데이트 프로필의 광고 칸(`friends-update-ad`) | **업데이트 광고 칸** 시트(`edit-sheet-friends-update-ad`) | 보이기(끄면 광고 칸 없음), 이름, 그림, 자리(친구 몇 명 뒤). "기본값으로" |
-| 상단바 선물 그림(`friends-topbar-gift`) | **상단바 선물 그림** 시트(`edit-sheet-friends-topbar-gift`) | 그림. "기본값으로" |
+| 상단바 선물 그림(`friends-topbar-gift`) | **상단바 선물 그림** 시트(`edit-sheet-friends-topbar-gift`) | 그림. "기본값으로(선물 상자)"(`…-action-0`), "쿠폰 그림으로"(`…-action-1`, #01 의 파랑 쿠폰 `TOPBAR_COUPON_SRC`) |
 | "친구의 생일을 확인해 보세요." 줄(`friends-birthday-check`) | **생일 확인 줄** 시트(`edit-sheet-friends-birthday-check`) | 글자, 그림. "기본값으로" |
 | 추천친구·채널 줄(`friends-recommend`, `friends-channel`) | **추천친구·채널 줄** 시트(`edit-sheet-friends-shortcuts`) | 줄 목록(추가·순서·빼기). 한 줄마다 제목, 제목 뒤 숫자, 그림. "기본값으로" |
 
@@ -88,13 +91,20 @@ normalizeBirthday('3/1')                          // '03-01'. 빈 글자 → und
 
 | 키 | 값의 꼴 | 기본값 | 뜻 |
 |---|---|---|---|
-| `friends.banner` | `{ src: string; label: string }` | `BANNER`(기준의 광고 그림) | 맨 위 배너. `src` 는 자산 경로 또는 `'img:<id>'`, 빈 글자면 회색 자리. 고른 사진은 660×187 을 꽉 채워 자른다. `label` 은 화면 읽기용 이름 |
-| `friends.updateAd` | `{ name: string; src: string; position: number } \| null` | `UPDATE_AD`(기준의 광고 칸, 친구 2명 뒤) | 업데이트 프로필 줄 사이 광고 칸. `null` = 광고 칸 없음. 자산 그림은 원래 자리(97×97), 고른 사진은 친구 칸과 같은 90 아바타 모양 |
-| `friends.topbarGift` | `{ src: string; label: string }` | `TOPBAR_GIFT` | 상단바 선물 그림. 고른 사진은 48×48 칸 안에 다 들어가게(`object-contain`) |
-| `friends.birthdayCheck` | `{ text: string; label: string; avatarSrc: string }` | `BIRTHDAY_CHECK` | 생일 구역 끝 줄(글자·그림). 생일인 친구가 없으면 구역째 없다. `label`(줄 단추의 화면 읽기용 이름)은 시트에서 글자를 바꿨을 때만 새 글자를 따른다(그림만 바꾸거나 글자를 비우면 그대로 — `fromBirthdayCheckView`) |
-| `friends.listShortcuts` | `ListShortcut[]` = `{ key; title; count; avatarSrc; avatarHeight }[]` | `LIST_SHORTCUTS`(추천친구 35, 채널 26) | "친구 N" 머리줄 아래 고정 줄. 빈 배열이면 줄 없음. `avatarHeight` 는 자산 그림의 높이(91~92, 고른 사진에는 쓰지 않음) |
+| `friends.banner` | `{ src: string; label: string }` | `BANNER`(screenshots3 #01 의 보험 광고 `ad-banner-insurance.png`) | 맨 위 배너. `src` 는 자산 경로 또는 `'img:<id>'`, 빈 글자면 회색 자리. 고른 사진은 660×187 을 꽉 채워 자른다. `label` 은 화면 읽기용 이름. 옛 기준의 `ad-banner-bmart.png` 는 옛 검사가 이 키로 넣는다 |
+| `friends.updateAd` | `{ name: string; src: string; position: number } \| null` | `UPDATE_AD`(#01 "NICE지키미" `update-ad-nice.png`, 친구 2명 뒤) | 업데이트 프로필 줄 사이 광고 칸. `null` = 광고 칸 없음. 자산 그림은 원래 크기(97×97)로 칸 가운데 − 49.5 · 위 12.5, 칸 폭 = 이름 폭 + 8.5(최소 129, 이름은 150 에서 말줄임). 고른 사진은 친구 칸과 같은 90 아바타 모양 |
+| `friends.topbarGift` | `{ src: string; label: string }` | `TOPBAR_GIFT`(선물 상자) | 상단바 셋째 그림. 시트 단추로 `TOPBAR_COUPON_SRC`(#01 쿠폰)를 넣는다. 고른 사진은 48×48 칸 안에 다 들어가게(`object-contain`) |
+| `friends.birthdayCheck` | `{ text: string; label: string; avatarSrc: string }` | `BIRTHDAY_CHECK`(그림 `avatar-birthday-check.svg`) | 생일 구역 끝 줄(글자·그림). 생일이 오늘·어제인 친구가 없으면 구역째 없다. 래스터 자산은 자른 그대로, SVG·고른 사진은 아바타 모양. `label`(줄 단추의 화면 읽기용 이름)은 시트에서 글자를 바꿨을 때만 새 글자를 따른다(그림만 바꾸거나 글자를 비우면 그대로 — `fromBirthdayCheckView`) |
+| `friends.listShortcuts` | `ListShortcut[]` = `{ key; title; count; avatarSrc; avatarHeight }[]` | `LIST_SHORTCUTS`(추천친구 34, 채널 26 — #03, 그림 90) | "친구 N" 머리줄 아래 고정 줄. 빈 배열이면 줄 없음. `avatarHeight` 는 자산 그림의 높이(지금 90, 고른 사진에는 쓰지 않음) |
+
+- 내보내는 것(`content.ts`): `FRIENDS_CONTENT_KEY`, 기본값 `BANNER` · `UPDATE_AD` · `TOPBAR_GIFT` · `TOPBAR_COUPON_SRC` · `BIRTHDAY_CHECK` · `LIST_SHORTCUTS` · `SHORTCUT_AVATAR_H`, 형 `ImageContent` · `UpdateAdContent` · `BirthdayCheckContent` · `ListShortcut`, `isAssetSrc`, `sanitize…`.
+- 다른 묶음이 쓰는 friends 자산: `/assets/friends/ad-banner-bmart.png`(friends.jpg 정확 자름 660×187, HD 짝 `app/assets-hd/friends/ad-banner-bmart.png`) — 옛 검사 · `tools/specs/profile.json` 의 배경,
+  소식 보기 배너로 바꾸자는 요청(`docs/requests/video3-friends.md` 7). 지우거나 이름을 바꾸지 않는다.
 
 - 저장소는 "배열인지·객체인지"만 본다. 화면은 읽은 값을 `sanitizeImage`·`sanitizeUpdateAd`·`sanitizeBirthdayCheck`·`sanitizeShortcuts` 로 다듬는다(빠진 칸 → 빈 글자·0, 줄 `key` 가 빠졌거나 겹치면 새로 지음). 편집 시트는 늘 모든 칸을 채워 저장한다.
+- 1차 수정(2026-12-11)에서 키 · 형 · 기본값은 바뀌지 않았다. 바뀐 것은 모습뿐이다(#03 글자색 · 정렬 알약 · 색인 막대 자리, 생일 확인 SVG 의 크림 띠 — 명세 friends.md 9.6).
+  상단바 셋째 그림이 저절로 바뀌는 움직임은 없다(시트로 넣은 그림이 그대로 보인다 — 명세 9.5).
+  기본 더미(업데이트 13 · 오늘 생일 5)는 그대로이고, #01 꼴로 바꾸는 일은 data · feed 에 요청했다(`docs/requests/video3-friends.md` 6).
 
 ### 확인하는 법
 

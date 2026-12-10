@@ -13,7 +13,7 @@ import { NewChatIcon, SearchIcon, SettingsIcon } from '@/components/icons/AppBar
 import { OverlayOutlet } from '@/components/overlay/OverlayOutlet'
 import { PopoverMenu } from '@/components/overlay/PopoverMenu'
 import { ChatList, type ChatFilter, type LoadingState } from '@/screens/chats/ChatList'
-import type { AdCardKey } from '@/screens/chats/content'
+import { isAdCardKey, type AdCardKey } from '@/screens/chats/content'
 import { ChipPlusIcon } from '@/screens/chats/icons'
 
 /*
@@ -109,12 +109,12 @@ const SETTINGS_MENU = [
 function doNothing() {}
 
 /**
- * 검사용: 맨 위 광고 카드 고르기(플래그 chatsAd = a · c · d, 명세 5.2).
+ * 검사용: 맨 위 광고 카드 고르기(플래그 chatsAd = a · c · d(영상 1) · k024 · k033 · k084 · k089 · k112 · k118(영상 3 장면), 명세 5.2·10.2).
  * 플래그가 없거나 모르는 값이면 undefined → 화면 내용(편집에서 바꾼 카드, 없으면 기본 카드 a — ChatList)
  */
 function adFlag(): AdCardKey | undefined {
   const value = getFlag<string>('chatsAd', '')
-  return value === 'a' || value === 'c' || value === 'd' ? value : undefined
+  return isAdCardKey(value) ? value : undefined
 }
 
 /** 검사용: 불러오는 중 화면 흉내(플래그 chatsLoading, ChatList 의 LoadingState). 평소에는 '' */

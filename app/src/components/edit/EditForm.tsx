@@ -110,6 +110,8 @@ function useListKeys(length: number) {
 function ListField({ field, value, update }: { field: ListFieldDef; value: unknown; update: FormUpdate }) {
   const list = asList(value)
   const { keys, add, remove, move } = useListKeys(list.length)
+  // 칸 수 끝(max)이 있으면 다 찼을 때 "추가" 를 끈다. 저장 값에 이미 더 많이 들어 있어도(옛 값) 지우기는 그대로 된다
+  const full = field.max !== undefined && list.length >= field.max
   const moveItem = (from: number, to: number) => {
     move(from, to)
     update((prev) => listMove(asList(prev), from, to))
@@ -158,6 +160,7 @@ function ListField({ field, value, update }: { field: ListFieldDef; value: unkno
         </div>
       ))}
       <EditButton
+        disabled={full}
         onClick={() => {
           // 새 항목은 고치기 함수 밖에서 만든다(고치기 함수는 개발 모드에서 두 번 불릴 수 있다 — newItem 이 매번 다른 값을 낼 수 있다)
           const item = field.newItem()
@@ -168,6 +171,11 @@ function ListField({ field, value, update }: { field: ListFieldDef; value: unkno
       >
         <PlusIcon size={34} />
         추가
+        {field.max !== undefined && (
+          <span className="fs-25 font-medium" data-testid="edit-list-room">
+            {full ? `(${field.max}칸 다 참)` : `(${field.max - list.length}칸 남음)`}
+          </span>
+        )}
       </EditButton>
     </div>
   )

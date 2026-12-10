@@ -27,4 +27,21 @@ export const ROOM_LABEL = {
   reactionAdd: '공감 더하기',
   reactionWho: '공감한 사람',
   share: '공유',
+  send: '전송',
+  keyboard: '키보드',
+  profile: '프로필',
+  closeMenu: '닫기',
+  reaction: '공감',
+  reactionMore: '공감 더 보기',
 } as const
+
+/** 말풍선을 길게 눌렀을 때의 메뉴 항목(screenshots3 #16, 위에서부터) */
+export const ROOM_LONG_PRESS = ['복사', '선택 복사', '답장', '공유', '나에게', 'ChatGPT', '공지', '책갈피 설정', '캡처', '삭제'] as const
+
+/** 자리표시 그림을 바꿔 넣은 값의 내용 키(art.ts) */
+export const ROOM_ART_KEY = 'room.art'
+/**
+ * 자리표시 그림 → 편집 모드에서 넣은 그림('img:<id>'). 자리 이름: 'empty'(빈 방 캐릭터), 이모티콘 이름(emoticons.ts EMOTICONS),
+ * 공감 종류(REACTIONS). 기본은 비어 있다 = 모두 회색 자리표시(선명한 기준 그림이 영상에만 있어서 — 흐린 그림 금지).
+ */
+export const ROOM_ART: Readonly<Record<string, string>> = {}

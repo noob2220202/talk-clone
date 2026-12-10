@@ -14,7 +14,8 @@ import { ROW_H } from '@/screens/friends/metrics'
  *   - 한 줄일 때: 줄중심 63 = 아바타 가운데 (친구 줄 63, 추천친구 63, 생일 확인 줄 63.1)
  *   - 글자는 오른쪽 끝(기본 x 664)에서 한 줄로 말줄임한다(video1 t012 상태 메시지 잉크 끝 664, 그 오른쪽이 색인 막대).
  *
- * 줄 전체를 누르면 눌림 표시만 한다(기준 영상에 누른 장면이 없다). 줄 안에 따로 눌리는 버튼(선물하기)이 있을 수 있어서
+ * 줄 전체를 누르면 눌림 표시 + onPress(준 줄만. 친구 줄 → 그 친구 프로필, FriendRow). 나머지 줄은 누른 장면이 없어 눌림만.
+ * 줄 안에 따로 눌리는 버튼(선물하기)이 있을 수 있어서
  * 버튼 안에 버튼을 넣지 않도록, 줄 전체를 덮는 버튼을 맨 아래에 깔고 내용은 그 위에 "누름이 통과되게" 올린다.
  * 흰 바탕이 들어 있는 그림(자산)은 mix-blend-multiply 로 그려서 눌림 회색이 그림 바탕에 가려지지 않게 한다.
  * 편집 모드(onEdit 를 준 줄): 줄 전체가 Editable(누르면 편집 시트, 점선 테두리). 감싸는 요소를 만들지 않아 가상화 목록 안에서도 같다.
@@ -44,12 +45,14 @@ type ListRowProps = {
   testId?: string
   /** 편집 모드에서 줄을 누르면 부를 것(편집 시트 열기). 없으면 편집할 수 없는 줄 */
   onEdit?: () => void
+  /** 평소에 줄을 누르면 부를 것. 편집 모드에서는 Editable 이 누름을 먼저 가로채므로 불리지 않는다 */
+  onPress?: () => void
 }
 
-export function ListRow({ label, avatar, title, subtitle, textRight = 664, trailing, testId, onEdit }: ListRowProps) {
+export function ListRow({ label, avatar, title, subtitle, textRight = 664, trailing, testId, onEdit, onPress }: ListRowProps) {
   const row = (
     <div className="relative" style={{ height: u(ROW_H) }} data-testid={testId}>
-      <Pressable shape="rect" className="absolute inset-0">
+      <Pressable shape="rect" className="absolute inset-0" onClick={onPress}>
         <span className="sr-only">{label}</span>
       </Pressable>
       <div className="pointer-events-none absolute top-16.5 left-30 size-90">{avatar}</div>

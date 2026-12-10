@@ -158,7 +158,7 @@ type EditSheetSpec<T> = {
 | `avatar` | | `AvatarSpec` | 미리보기 + "사진 고르기" + 기본 그림 세 색(민트·파랑·보라). 처음 값이 세 색이 아니면(placeholder·group·사진) "원래 그림" 칸이 남는다 |
 | `person` | `multiple?`, `includeMe?`, `allowNew?`, `roomId?` | `PersonRef`(multiple 이면 `PersonRef[]`) | 고른 사람 줄 + "고르기/바꾸기"(하나) 또는 "사람 더하기"(여럿, 줄마다 × 로 빼기). 사람 고르기 시트(6절)를 연다 |
 | `color` | | `'#rrggbb'` | 색 8개 + 기기 색 고르기 칸(`<input type="color">`) |
-| `list` | `item: Field[]`, `newItem: () => unknown` | 배열 | 항목 카드(번호, ↑ ↓ ×) 안에 item 필드들 + "추가". 항목 key 는 항목 안의 칸 이름 |
+| `list` | `item: Field[]`, `newItem: () => unknown`, `max?: number` | 배열 | 항목 카드(번호, ↑ ↓ ×) 안에 item 필드들 + "추가". 항목 key 는 항목 안의 칸 이름. `max` 가 있으면 "추가" 옆에 남은 칸 수(`edit-list-room`), 다 차면 "추가" 가 꺼진다(2026-12-11, video3-more 요청 6) |
 
 ### 예: 친구 시트(friends)
 
@@ -367,7 +367,7 @@ return src ? <img src={src} alt="" className="…" /> : <div className="…빈 �
 | `edit-image-<key>`, `edit-image-pick`, `edit-image-clear`, `edit-image-preview` | 사진 필드 |
 | `edit-avatar-<key>`, `…-preview`, `…-photo`, `…-tone-<mint\|blue\|purple>`, `…-original` | 프로필 그림 필드 |
 | `edit-person-<key>`, `edit-person-<key>-pick` | 사람 필드 |
-| `edit-list-<key>`, `edit-list-item`, `edit-list-up`, `edit-list-down`, `edit-list-remove`, `edit-list-add` | 목록 필드 |
+| `edit-list-<key>`, `edit-list-item`, `edit-list-up`, `edit-list-down`, `edit-list-remove`, `edit-list-add`, `edit-list-room` | 목록 필드(`edit-list-room` 은 `max` 가 있을 때 남은 칸 수) |
 | `edit-person-picker`, `edit-person-search`, `edit-person-head`(묶음 머리), `edit-person-row`(`data-person-id`), `edit-person-new`, `edit-person-new-name`, `edit-person-new-create`, `edit-person-done`, `edit-person-close` | 사람 고르기 |
 | `edit-clock`, `edit-clock-state`, `edit-clock-now`, `edit-clock-date`, `edit-clock-run`, `edit-clock-date-input`, `edit-clock-time-input`, `edit-clock-apply`, `edit-clock-bump-<1m\|10m\|1h\|1d>`, `edit-clock-real`, `edit-clock-close` | 시계 시트 |
 | `edit-confirm`, `edit-confirm-ok`, `edit-confirm-cancel` | 확인 대화상자 |

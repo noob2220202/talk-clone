@@ -39,7 +39,7 @@ export type LoadingState = '' | 'title' | 'ad' | 'list'
  * 방이 하나도 없으면 광고 카드만 그린다. 빈 목록 안내는 기준에 없어 만들지 않는다(ARCHITECTURE 10.1, EDITING 1절 "빈 계정").
  *
  * 광고 카드·목록 광고 줄은 화면 내용이다(content 표 'chats.adCard'·'chats.listAd', 기본값 content.ts — 편집 모드에서 누르면 adSheets.ts).
- *   검사 플래그 chatsAd(a·c·d)를 주면 바꾼 값 대신 그 카드를 그린다(명세 5.2 의 영상 속 광고들).
+ *   검사 플래그 chatsAd(a·c·d·k024…k118)를 주면 바꾼 값 대신 그 카드를 그린다(명세 5.2·10.2 의 영상 속 광고들).
  * 줄의 시각("오후 2:03", "어제")은 앱 시계 기준이다: 여기서 useNow() 를 한 번 읽어 줄마다 넘긴다(30초마다, 시계를 바꾸면 바로 다시 그림).
  */
 export function ChatList({

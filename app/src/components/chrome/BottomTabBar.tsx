@@ -16,7 +16,9 @@ import { u } from '@/lib/u'
  *   - 아이콘 가운데 x 79.2 / 219.6 / 360 / 500.4 / 640.8 → 간격 140.4 = (720 − 9 − 9) / 5.
  *     그래서 좌우 여백 9 + 같은 폭 5칸으로 나눈다. 아이콘 세로 가운데 y 1519.5 = 내용 높이(105)의 가운데.
  *   - 선택: --color-tab-on(#2f363e), 비선택: --color-tab-off(#b8bcbf). 모양은 같다.
- *   - 배지 윗변 y 1489(내용 위에서 22). 왼쪽 변: 채팅 229.5(아이콘 가운데 +10), 지금 367.8(+8).
+ *   - 배지 윗변 y 1489(내용 위에서 22). 왼쪽 변: 채팅 228.0(탭 가운데 +8.4), 지금 368.0(+8).
+ *     (채팅은 처음에 229.5(+10)로 적었는데, 배지 가운데 줄 y 1503 에서 화소 덮임으로 다시 재니 friends.jpg·chats.jpg·스크린샷 3 #01·#22·#27 모두
+ *      왼쪽 변 228.0 이었다 — 2026-12-11. 위·아래 줄은 알약의 둥근 끝이라 안쪽으로 들어가 보인다)
  *   - 더보기 빨간 점: 가운데 (675, 1493), 지름 9 → 아이콘 가운데에서 +34.2, 위에서 21.5.
  * 배지 값은 tabBadgeValues.ts(편집 메뉴 "탭 배지"에서 바꾼 값, 채팅은 기본이 안 읽은 수 합계).
  * 숫자가 999 를 넘으면 "999+"(CountBadge 기본값. 카카오 고객센터: 채팅 목록 배지는 999+ 까지 — CountBadge 주석).
@@ -38,7 +40,7 @@ type TabDef = {
 
 const TABS: TabDef[] = [
   { key: 'friends', tab: 'friends', label: '친구', Icon: TabFriendsIcon },
-  { key: 'chats', tab: 'chats', label: '채팅', Icon: TabChatsIcon, badgeLeft: 10 },
+  { key: 'chats', tab: 'chats', label: '채팅', Icon: TabChatsIcon, badgeLeft: 8.4 },
   { key: 'now', tab: 'now', label: '지금', Icon: TabNowIcon, badgeLeft: 8 },
   { key: 'shop', tab: 'shop', label: '쇼핑', Icon: TabShopIcon },
   { key: 'more', tab: 'more', label: '더보기', Icon: TabMoreIcon },

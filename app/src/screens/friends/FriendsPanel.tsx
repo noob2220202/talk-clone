@@ -3,7 +3,7 @@ import type { Friend } from '@/data/types'
 import { AdBanner } from '@/screens/friends/AdBanner'
 import { BirthdaySection } from '@/screens/friends/BirthdaySection'
 import { FriendListSection } from '@/screens/friends/FriendListSection'
-import type { FriendsPanelData } from '@/screens/friends/friendsData'
+import type { BirthdayEntry, FriendsPanelData } from '@/screens/friends/friendsData'
 import { UpdatedProfiles } from '@/screens/friends/UpdatedProfiles'
 import type { ViewPhase } from '@/screens/friends/ViewSlider'
 
@@ -35,12 +35,12 @@ export function FriendsPanel({ data, phase, topLoading = false }: { data: Friend
  * 소식 → 친구로 밀려 들어오기 시작하는 첫 프레임을 늦추지 않으려고. 데이터가 바뀌면 배열이 바뀌어 다시 그린다.
  * loading: 검사용 불러오는 중 화면(friendsLoading 'banner', video1 t007) — 배너 그림이 아직 없고 업데이트 프로필 구역도 아직 없다.
  */
-const TopSections = memo(function TopSections({ updated, birthdays, loading }: { updated: Friend[]; birthdays: Friend[]; loading: boolean }) {
+const TopSections = memo(function TopSections({ updated, birthdays, loading }: { updated: Friend[]; birthdays: BirthdayEntry[]; loading: boolean }) {
   return (
     <>
       <AdBanner imageHidden={loading} />
       {!loading && <UpdatedProfiles friends={updated} />}
-      <BirthdaySection friends={birthdays} />
+      <BirthdaySection entries={birthdays} />
     </>
   )
 })

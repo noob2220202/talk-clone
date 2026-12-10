@@ -6,6 +6,12 @@
       "route": "friends",
       "steps": [
         {
+          "eval": "(async () => { const e = window.__talkEdit; await e.setContent('friends.banner', { src: '/assets/friends/ad-banner-bmart.png', label: '광고 배너' }); await e.setContent('friends.updateAd', { name: '메리츠화재 보험', src: '/assets/friends/update-ad-meritz.png', position: 2 }); })()"
+        },
+        {
+          "wait": 600
+        },
+        {
           "scrollY": 0
         }
       ],
@@ -184,6 +190,12 @@
       "route": "friends",
       "steps": [
         {
+          "eval": "(async () => { const e = window.__talkEdit; await e.setContent('friends.listShortcuts', [{ key: 'recommend', title: '추천친구', count: 35, avatarSrc: '/assets/friends/avatar-recommend.png', avatarHeight: 90 }, { key: 'channel', title: '채널', count: 26, avatarSrc: '/assets/friends/avatar-channel.png', avatarHeight: 90 }]); })()"
+        },
+        {
+          "wait": 600
+        },
+        {
           "scrollY": 991
         },
         {
@@ -339,6 +351,12 @@
       "ref": "reference/video1/frames/t012.jpg",
       "route": "friends",
       "steps": [
+        {
+          "eval": "(async () => { const e = window.__talkEdit; await e.setContent('friends.listShortcuts', [{ key: 'recommend', title: '추천친구', count: 35, avatarSrc: '/assets/friends/avatar-recommend.png', avatarHeight: 90 }, { key: 'channel', title: '채널', count: 26, avatarSrc: '/assets/friends/avatar-channel.png', avatarHeight: 90 }]); })()"
+        },
+        {
+          "wait": 600
+        },
         {
           "scrollY": 1505.5
         },
@@ -515,6 +533,12 @@
       "steps": [
         {
           "wait": 400
+        },
+        {
+          "eval": "(async () => { const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const bar = document.querySelector('[data-testid=friends-index-bar]'); const roots = [...document.querySelectorAll('[data-scroll-root]')].filter((el) => el.getClientRects().length > 0); const sc = roots[roots.length - 1]; bar.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, isPrimary: true })); await sleep(300); sc.scrollTop = sc.scrollTop + 600; await sleep(300); const s = [...bar.querySelectorAll('span')].find((el) => el.textContent === 'ㅇ').getBoundingClientRect(); bar.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, isPrimary: true, clientX: s.x + s.width / 2, clientY: s.y + s.height / 2 })); })()"
+        },
+        {
+          "wait": 600
         }
       ],
       "flags": {
@@ -676,6 +700,12 @@
       "route": "friends",
       "steps": [
         {
+          "eval": "(async () => { const e = window.__talkEdit; await e.setContent('friends.listShortcuts', [{ key: 'recommend', title: '추천친구', count: 35, avatarSrc: '/assets/friends/avatar-recommend.png', avatarHeight: 90 }, { key: 'channel', title: '채널', count: 26, avatarSrc: '/assets/friends/avatar-channel.png', avatarHeight: 90 }]); })()"
+        },
+        {
+          "wait": 600
+        },
+        {
           "wait": 300
         }
       ],
@@ -786,6 +816,758 @@
         }
       ],
       "tol": 28
+    },
+    {
+      "name": "friends-v3-top",
+      "ref": "reference/screenshots3/Screenshot_20261210_231433_KakaoTalk.jpg",
+      "route": "friends",
+      "flags": {
+        "promoTooltip": false
+      },
+      "steps": [
+        {
+          "eval": "(async () => { const e = window.__talkEdit; const day = 86400000; const at = Date.parse('2026-12-09T12:00:00+09:00'); for (const id of ['friend-birthday-1', 'friend-birthday-2', 'friend-birthday-3', 'friend-birthday-4']) await e.updateFriend(id, { birthday: '12-08' }); for (const [i, id] of ['friend-0001', 'friend-0002', 'friend-0003', 'friend-0004'].entries()) await e.updateFriend(id, { profileUpdatedAt: at - (9 + i) * day }); await e.updateFriend('friend-updated-01', { avatar: { kind: 'default', tone: 'blue' } }); await e.setContent('friends.topbarGift', { src: '/assets/friends/topbar-coupon.png', label: '선물하기' });  await e.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "scrollY": 0
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            100,
+            78,
+            130,
+            56
+          ],
+          "why": "내 이름 자리: 기준 2자 → 더미 홍길동(3자)이라 폭이 다름"
+        },
+        {
+          "rect": [
+            155,
+            548,
+            102,
+            106
+          ],
+          "why": "업데이트 프로필 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            412,
+            548,
+            102,
+            106
+          ],
+          "why": "업데이트 프로필 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            541,
+            548,
+            102,
+            106
+          ],
+          "why": "업데이트 프로필 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            670,
+            548,
+            50,
+            106
+          ],
+          "why": "업데이트 프로필 6번째 항목 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            18,
+            660,
+            116,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            146,
+            660,
+            122,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            402,
+            660,
+            128,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            531,
+            660,
+            128,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            660,
+            660,
+            60,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            140,
+            829,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            952,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            1075,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            1198,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            1321,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            28,
+            942,
+            94,
+            94
+          ],
+          "why": "생일인 친구 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            1065,
+            94,
+            94
+          ],
+          "why": "생일인 친구 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            1311,
+            94,
+            94
+          ],
+          "why": "생일인 친구 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        }
+      ]
+    },
+    {
+      "name": "friends-v3-menu",
+      "ref": "reference/screenshots3/Screenshot_20261210_231438_KakaoTalk.jpg",
+      "route": "friends",
+      "flags": {
+        "promoTooltip": false
+      },
+      "steps": [
+        {
+          "eval": "(async () => { const e = window.__talkEdit; const day = 86400000; const at = Date.parse('2026-12-09T12:00:00+09:00'); for (const id of ['friend-birthday-1', 'friend-birthday-2', 'friend-birthday-3', 'friend-birthday-4']) await e.updateFriend(id, { birthday: '12-08' }); for (const [i, id] of ['friend-0001', 'friend-0002', 'friend-0003', 'friend-0004'].entries()) await e.updateFriend(id, { profileUpdatedAt: at - (9 + i) * day }); await e.updateFriend('friend-updated-01', { avatar: { kind: 'default', tone: 'blue' } });  await e.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "scrollY": 0
+        },
+        {
+          "click": "[data-testid=friends-settings]"
+        },
+        {
+          "wait": 700
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            100,
+            78,
+            130,
+            56
+          ],
+          "why": "내 이름 자리: 기준 2자 → 더미 홍길동(3자)이라 폭이 다름"
+        },
+        {
+          "rect": [
+            155,
+            548,
+            102,
+            106
+          ],
+          "why": "업데이트 프로필 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            412,
+            548,
+            102,
+            106
+          ],
+          "why": "업데이트 프로필 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            541,
+            548,
+            102,
+            106
+          ],
+          "why": "업데이트 프로필 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            670,
+            548,
+            50,
+            106
+          ],
+          "why": "업데이트 프로필 6번째 항목 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            18,
+            660,
+            116,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            146,
+            660,
+            122,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            402,
+            660,
+            128,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            531,
+            660,
+            128,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            660,
+            660,
+            60,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            140,
+            829,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            952,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            1075,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            1198,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            1321,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            28,
+            942,
+            94,
+            94
+          ],
+          "why": "생일인 친구 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            1065,
+            94,
+            94
+          ],
+          "why": "생일인 친구 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            1311,
+            94,
+            94
+          ],
+          "why": "생일인 친구 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        }
+      ]
+    },
+    {
+      "name": "friends-v3-list",
+      "ref": "reference/screenshots3/Screenshot_20261210_231451_KakaoTalk.jpg",
+      "route": "friends",
+      "flags": {
+        "promoTooltip": false,
+        "friendsIndexBarPinned": true,
+        "seedState": "video"
+      },
+      "steps": [
+        {
+          "eval": "(async () => { const e = window.__talkEdit; await e.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "scrollY": 1492.5
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            28,
+            397,
+            94,
+            94
+          ],
+          "why": "친구 목록 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            520,
+            94,
+            94
+          ],
+          "why": "친구 목록 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            643,
+            94,
+            94
+          ],
+          "why": "친구 목록 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            766,
+            94,
+            94
+          ],
+          "why": "친구 목록 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            889,
+            94,
+            94
+          ],
+          "why": "친구 목록 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            1258,
+            94,
+            94
+          ],
+          "why": "친구 목록 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            1381,
+            94,
+            94
+          ],
+          "why": "친구 목록 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            140,
+            407,
+            530,
+            75
+          ],
+          "why": "친구 목록 더미 이름·상태 메시지(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            140,
+            530,
+            530,
+            75
+          ],
+          "why": "친구 목록 더미 이름·상태 메시지(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            140,
+            653,
+            530,
+            75
+          ],
+          "why": "친구 목록 더미 이름·상태 메시지(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            140,
+            776,
+            530,
+            75
+          ],
+          "why": "친구 목록 더미 이름·상태 메시지(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            140,
+            899,
+            530,
+            75
+          ],
+          "why": "친구 목록 더미 이름·상태 메시지(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            140,
+            1022,
+            530,
+            75
+          ],
+          "why": "친구 목록 더미 이름·상태 메시지(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            140,
+            1145,
+            530,
+            75
+          ],
+          "why": "친구 목록 더미 이름·상태 메시지(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            140,
+            1268,
+            530,
+            75
+          ],
+          "why": "친구 목록 더미 이름·상태 메시지(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            140,
+            1391,
+            530,
+            75
+          ],
+          "why": "친구 목록 더미 이름·상태 메시지(기준과 글자가 다름)"
+        }
+      ]
+    },
+    {
+      "name": "friends-v3-press-my-profile",
+      "ref": "reference/video3/all/f0677.jpg",
+      "route": "friends",
+      "flags": {
+        "promoTooltip": false
+      },
+      "steps": [
+        {
+          "eval": "(async () => { const e = window.__talkEdit; const day = 86400000; const at = Date.parse('2026-12-09T12:00:00+09:00'); for (const id of ['friend-birthday-1', 'friend-birthday-2', 'friend-birthday-3', 'friend-birthday-4']) await e.updateFriend(id, { birthday: '12-08' }); for (const [i, id] of ['friend-0001', 'friend-0002', 'friend-0003', 'friend-0004'].entries()) await e.updateFriend(id, { profileUpdatedAt: at - (9 + i) * day }); await e.updateFriend('friend-updated-01', { avatar: { kind: 'default', tone: 'blue' } });  await e.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "scrollY": 0
+        },
+        {
+          "eval": "(() => { const b = document.querySelector('[data-testid=friends-my-profile]'); const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.x + 102, clientY: r.y + 50, pointerId: 1, isPrimary: true })) })()"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "masks": [
+        {
+          "rect": [
+            100,
+            78,
+            130,
+            56
+          ],
+          "why": "내 이름 자리: 기준 2자 → 더미 홍길동(3자)이라 폭이 다름"
+        },
+        {
+          "rect": [
+            155,
+            548,
+            102,
+            106
+          ],
+          "why": "업데이트 프로필 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            412,
+            548,
+            102,
+            106
+          ],
+          "why": "업데이트 프로필 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            541,
+            548,
+            102,
+            106
+          ],
+          "why": "업데이트 프로필 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            670,
+            548,
+            50,
+            106
+          ],
+          "why": "업데이트 프로필 6번째 항목 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            18,
+            660,
+            116,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            146,
+            660,
+            122,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            402,
+            660,
+            128,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            531,
+            660,
+            128,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            660,
+            660,
+            60,
+            38
+          ],
+          "why": "업데이트 프로필 더미 이름(기준과 글자가 다름)"
+        },
+        {
+          "rect": [
+            28,
+            258,
+            666,
+            196
+          ],
+          "why": "맨 위 광고 배너: 광고는 들어올 때마다 바뀜(f0677 은 다른 광고, 앱 기본은 #01 광고)"
+        },
+        {
+          "rect": [
+            170,
+            500,
+            60,
+            40
+          ],
+          "why": "업데이트 프로필 수: 영상 18 · 스크린샷 #01 17(스크린샷을 따름)"
+        },
+        {
+          "rect": [
+            140,
+            829,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            952,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            1075,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            1198,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            140,
+            1321,
+            135,
+            40
+          ],
+          "why": "생일인 친구 더미 이름(기준과 글자가 다름) — 케이크 표시가 이름 폭을 따라 움직임"
+        },
+        {
+          "rect": [
+            28,
+            942,
+            94,
+            94
+          ],
+          "why": "생일인 친구 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            1065,
+            94,
+            94
+          ],
+          "why": "생일인 친구 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        },
+        {
+          "rect": [
+            28,
+            1311,
+            94,
+            94
+          ],
+          "why": "생일인 친구 프로필 사진 자리(사진은 옮기지 않으므로 자리표시로 그림)"
+        }
+      ]
     }
   ]
 }

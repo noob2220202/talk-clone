@@ -1,7 +1,9 @@
 import { openEditSheet } from '@/components/edit/editSheets'
+import { messageOf } from '@/components/edit/guards'
 import { EDIT_COUNT_MAX } from '@/components/edit/editTheme'
 import type { Field } from '@/components/edit/editTypes'
 import { resetContentAction } from '@/components/edit/resetContentAction'
+import { toast } from '@/components/overlay/toast'
 import { readContent } from '@/data/content'
 import { setContent } from '@/data/edit'
 import { newId } from '@/data/newId'
@@ -13,6 +15,7 @@ import {
   LIST_SHORTCUTS,
   type ListShortcut,
   SHORTCUT_AVATAR_H,
+  TOPBAR_COUPON_SRC,
   TOPBAR_GIFT,
   UPDATE_AD,
   type UpdateAdContent,
@@ -27,14 +30,12 @@ import {
  *   openBannerSheet()         맨 위 광고 배너
  *   openUpdateAdSheet()       업데이트 프로필 줄 사이의 광고 칸
  *   (화면에서 없어질 수 있는 칸 — 광고 칸·생일 확인 줄·고정 줄 — 은 늘 보이는 배너의 시트에서도 연다)
- *   openTopbarGiftSheet()     상단바 선물 그림
+ *   openTopbarGiftSheet()     상단바 셋째 그림(선물 상자 · 쿠폰 · 고른 사진)
  *   openBirthdayCheckSheet()  "친구의 생일을 확인해 보세요." 줄
  *   openShortcutsSheet()      추천친구·채널 줄(목록: 더하기·빼기·순서)
  * 기본값은 content.ts 이고 바꾼 값만 저장소 content 표에 둔다(setContent). "기본값으로"는 바꾼 값을 지운다(resetContent).
  * 사진 칸은 "지우기" 하면 undefined → 빈 글자로 저장한다(그림 자리만 남는다).
  */
-
-
 
 type ImageView = { src?: string; label: string }
 
@@ -95,7 +96,20 @@ export function openTopbarGiftSheet(): void {
     value: { src: current.src || undefined, label: current.label },
     fields: [{ kind: 'image', key: 'src', label: '그림', shape: 'rounded', help: '48 × 48 칸 안에 다 들어가게 보입니다. 지우면 빈 칸(누를 수는 있음).' }],
     onSave: (v) => setContent(KEY.topbarGift, { src: v.src ?? '', label: v.label || TOPBAR_GIFT.label }),
-    actions: [resetContentAction(KEY.topbarGift)],
+    // 기준에 나온 두 그림: 선물 상자(friends.jpg·#02) = "기본값으로", 쿠폰(#01) = 아래 단추
+    actions: [
+      resetContentAction(KEY.topbarGift, '기본값으로(선물 상자)'),
+      // 시트가 닫힌 뒤에 불리므로 결과를 알림으로 알린다(resetContentAction 과 같게)
+      {
+        label: '쿠폰 그림으로',
+        onPress: () => {
+          setContent(KEY.topbarGift, { src: TOPBAR_COUPON_SRC, label: current.label || TOPBAR_GIFT.label }).then(
+            () => toast('쿠폰 그림으로 바꿨습니다'),
+            (e: unknown) => toast(messageOf(e, '그림을 바꾸지 못했습니다')),
+          )
+        },
+      },
+    ],
     testId: 'edit-sheet-friends-topbar-gift',
   })
 }

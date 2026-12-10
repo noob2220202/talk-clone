@@ -26,6 +26,9 @@
   | `smokylab` | `logo-smokylab.png` |
   | `iwinv` | `logo-iwinv.png` |
 
+  2026-12-11 영상에서 자른 로고는 지움 — 자리 표시: 위 표의 `burgerking` ~ `iwinv` 열한 파일은 영상(video1 t076·t078)에서 자른 흐린 그림이라 지웠고,
+  그 방들은 다시 자리 표시 `photo(hue)` 다(예시 데이터 판 9, docs/requests/video3-chrome.md 1·4). 남은 로고는 `logo-gift` · `logo-kfc` · `logo-wallet`.
+
 - 왜: 기업 로고는 잘라 써도 되는 자산이다(COMMON 1.3). 자산은 이미 `app/public/assets/chats/` 에 있다(명세 5.1, 90 x 90, 모서리는 Avatar 가 둥글린다).
   `seed/rooms.ts` 머리 주석에도 "채팅 화면 담당이 로고를 잘라 avatar 를 image 로 바꾼다" 고 되어 있지만, 이번 작업 지시는 data 파일을 고치지 말라고 해서 요청으로 남긴다.
 - 확인한 것: 위 표대로 저장소를 바꿔(캡처 도구의 `--eval`) 찍으면 로고 자리가 chats.jpg 의 3·4·6번 줄 로고와 1 안으로 겹친다.

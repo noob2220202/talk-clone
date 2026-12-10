@@ -12,11 +12,13 @@ import { PressFade } from '@/screens/friend-add/PressFade'
  *
  * 시트 높이 325 = 상태바 48(TopSheet 가 넣음) + 머리줄 112 + 방법 버튼 줄 165.
  * 흐름(reference/SCENES.md t030·t033·t035·t038):
- *   - "QR 코드" · "연락처": 시트 자리를 그 화면으로 바꿔 연다(replace). 그래서 그 화면에서 뒤로 가면 시트가 아니라 친구 탭이다.
- *     시트는 움직임 없이 바로 사라진다(video1 @30.7 → @30.733, @35.667).
+ *   - "QR 코드" · "연락처" · "카카오톡 ID": 시트 자리를 그 화면으로 바꿔 연다(replace). 그래서 그 화면에서 뒤로 가면 시트가 아니라 친구 탭이다.
+ *     시트는 움직임 없이 바로 사라진다(video1 @30.7 → @30.733, @35.667 / video3 f0472 → f0473).
+ *     "카카오톡 ID"(video3 k009 → k010): 누름 f0462(16.090, 글자 #191919 → #bcbcbc = 옅어짐 0.29), 뗌 f0467(16.190),
+ *     ID 화면이 한 프레임에 나타남 f0473(16.389). 뗀 뒤 0.2 초의 틈은 다른 두 방법처럼 두지 않는다(누른 결과가 바로 열림, 명세 7절).
  *   - ←: 닫히는 움직임(TopSheet) 뒤에 주소를 되돌린다. 영상에서 이 시트의 ← 는 누른 적이 없어,
  *     같은 TopSheet·머리줄을 쓰는 "새로운 채팅" 시트의 닫힘과 같다고 둔다(docs/spec/ui.md 7절).
- *   - "카카오톡 ID" · "추천친구", 어둠막: 누른 장면이 없다 → 눌림만 보이고 아무 일도 하지 않는다.
+ *   - "추천친구", 어둠막: 누른 장면이 없다 → 눌림만 보이고 아무 일도 하지 않는다.
  * ← 와 이동은 공용 훅(app/navigation.ts): useGoBack = 앞 항목이 없으면(주소로 바로 엶) 친구 탭으로 바꿔 연다,
  * useNavigateOnce = 빠르게 두 번 눌러도 이동은 한 번(docs/api/app.md).
  * 편집 모드: 시트 자체는 앱 글자뿐이라 바꿀 것이 없다. 아래 QR 카드의 이름·아이디·그림은 MyQrCard 가 받는다.
@@ -30,6 +32,7 @@ export function AddFriendSheet() {
   const onPress: Partial<Record<MethodKey, () => void>> = {
     qr: () => go('/add-friend/qr', { replace: true }),
     contact: () => go('/add-friend/contact', { replace: true }),
+    'kakao-id': () => go('/add-friend/id', { replace: true }),
   }
 
   return (

@@ -1,0 +1,43 @@
+{
+  "captures": [
+    {
+      "name": "settings-top",
+      "ref": "reference/screenshots3/Screenshot_20261210_231855_KakaoTalk.jpg",
+      "route": "settings",
+      "steps": [
+        { "scrollY": 0 },
+        { "wait": 300 }
+      ],
+      "masks": [
+        { "rect": [160, 192, 430, 72], "why": "이름·전화번호는 개인정보라 더미(홍길동, +82 10-0000-0000)로 바꿈" },
+        { "rect": [86, 566, 604, 40], "why": "카카오계정 아래 이메일은 개인정보라 더미(example.com)로 바꿈" }
+      ],
+      "tol": 28
+    },
+    {
+      "name": "settings-bottom",
+      "ref": "reference/screenshots3/Screenshot_20261210_231858_KakaoTalk.jpg",
+      "route": "settings",
+      "steps": [
+        { "scrollY": 1231 },
+        { "wait": 300 }
+      ],
+      "masks": [],
+      "tol": 28
+    },
+    {
+      "name": "settings-loading",
+      "ref": "reference/video3/all/f3106.jpg",
+      "route": "settings",
+      "steps": [
+        { "wait": 300 },
+        { "eval": "(() => { const p = document.querySelector('[data-testid=settings-page]'); if (p) p.style.transform = 'translateY(calc(var(--spacing) * 22))' })()" }
+      ],
+      "flags": { "settingsLoading": true },
+      "masks": [
+        { "rect": [0, 0, 720, 23], "why": "기준 프레임은 창 전체가 아직 22 아래로 올라오는 중(← 잉크 109..141, 멈춘 자리 88..120 — 움직임은 공용 화면 전환): 위로 드러난 검은 띠는 시스템 화면. 우리 캡처는 같은 22 를 eval 로 내려 겹친다" }
+      ],
+      "tol": 28
+    }
+  ]
+}

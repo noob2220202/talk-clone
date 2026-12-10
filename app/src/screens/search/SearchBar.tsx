@@ -6,7 +6,7 @@ import { BackArrowIcon, ClearIcon, ScanIcon } from '@/screens/search/icons'
 /*
  * 검색 머리(명세 1.0절): 회색 둥근 입력줄 안에 ← · 입력칸 · (스캔 | 지우기). 스크롤해도 움직이지 않는다.
  *
- * 입력줄: x 24.5..696.5(카드와 같은 폭), y 65..144.5(t093 반쯤 바뀐 지점 65.0 / 144.7, t089 65.9 / 144.6), #e8e8e8.
+ * 입력줄: x 24..696(카드와 같은 폭), y 65..144(screenshots3 #06: 65..143 화소, 번진 줄 없음), #e7e7e7(#06. 영상 값 #e8e8e8).
  *   모서리: 왼쪽 위 모서리의 45° 지점이 두 변에서 약 3 안쪽 → 반지름 10(명세는 "약 12, ±4").
  * ←: 누르는 동안 지름 80 의 회색 원(가운데 69,105, #cdcdcd = #e8e8e8 바탕에 검정 11.6% — 공용 Pressable 의 기본 진하기와 같다, t099).
  * 입력 글자: 잉크 시작 117(t093 "남", t089 "검색" 모두), 25u 보통(textfit 24.2 · 명세 25.5 의 사이), #161616.
@@ -18,7 +18,7 @@ import { BackArrowIcon, ClearIcon, ScanIcon } from '@/screens/search/icons'
  */
 
 const BAR_TOP = 17
-const BAR_H = 79.5
+const BAR_H = 79
 const BAR_RADIUS = 10
 /** ← 버튼 = 눌림 원 상자(화면 29..109). 입력줄 왼쪽 끝 24.5 에서 4.5 안쪽 */
 const BACK_LEFT = 29 - CARD_LEFT
@@ -35,7 +35,7 @@ type SearchBarProps = {
 export function SearchBar({ query, onQueryChange, onBack }: SearchBarProps) {
   return (
     <header className="relative shrink-0" style={{ height: u(HEADER_H) }}>
-      <div className="absolute bg-[#e8e8e8]" style={{ top: u(BAR_TOP), left: u(CARD_LEFT), width: u(CARD_W), height: u(BAR_H), borderRadius: u(BAR_RADIUS) }}>
+      <div className="absolute bg-[#e7e7e7]" style={{ top: u(BAR_TOP), left: u(CARD_LEFT), width: u(CARD_W), height: u(BAR_H), borderRadius: u(BAR_RADIUS) }}>
         <Pressable
           shape="circle"
           circleSize={80}
