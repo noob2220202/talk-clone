@@ -7,10 +7,11 @@
 
 | 파일 | 하는 일 |
 |---|---|
-| `FriendsTab.tsx` | 탭 화면: 상단바(내 프로필 + 아이콘 넷)·칩(친구·소식)·본문(ViewSlider). 톱니 → 메뉴(공용 `PopoverMenu`, 항목 멀티프로필·친구 목록 편집·친구 관리·전체 설정 — 기준에 다음 화면이 없어 누르면 닫히기만. `friends-menu-*`). 편집 모드의 "+"(친구 추가), 친구 시트를 줄들에 내려 주는 `FriendSheetContext`, 검사용 플래그 `friendsLoading` |
-| `MyProfile.tsx` | 상단바 왼쪽 내 그림 + 이름. 누르면 `/profile/me`(이름을 누르면 숨은 3번 누름을 0.4초 기다린 뒤). 이름 = 숨은 편집 트리거, 그림 = 편집 모드에서 내 프로필 시트 |
+| `FriendsTab.tsx` | 탭 화면: 상단바(내 프로필 + 아이콘 넷)·칩(친구·소식)·본문(ViewSlider). 톱니 → 메뉴(공용 `PopoverMenu`, 항목 멀티프로필·친구 목록 편집·친구 관리·전체 설정. `friends-menu-*`). 전체 설정(`friends-menu-settings`)은 메뉴가 닫힌 뒤(`onExited`) 설정 화면 `/settings` 로 간다 — 기준 영상에는 없는 진입(웹 근거, 명세 9.8.3), 일반·편집 모드 같음. 나머지 셋은 기준에 다음 화면이 없어 누르면 닫히기만. 편집 모드의 "+"(친구 추가), 친구 시트를 줄들에 내려 주는 `FriendSheetContext`, 검사용 플래그 `friendsLoading` |
+| `MyProfile.tsx` | 상단바 왼쪽 내 그림 + 이름. 누르면 `/profile/me`(이름을 누르면 숨은 3번 누름을 0.4초 기다린 뒤). 누름 표시는 누른 자리에서 퍼지는 칸 물결(공용 `Pressable` `rectFrom="pointer"`, video3 k015 — 2026-12-11 후속 통합). 이름 = 숨은 편집 트리거, 그림 = 편집 모드에서 내 프로필 시트 |
 | `FriendsPanel.tsx` | 친구 본문(배너 → 업데이트 프로필 → 생일인 친구 → 친구 목록) |
 | `AdBanner.tsx` · `UpdatedProfiles.tsx` · `BirthdaySection.tsx` · `FriendListSection.tsx` · `FriendRow.tsx` · `ListRow.tsx` · `SectionHeader.tsx` | 구역·줄 |
+| `bannerReveal.ts` | 다시 들어올 때 배너가 늦게 나타나는 잰 표(`BANNER_REVEAL_TRACK` — ms · 옅기 · 배율)와 Web Animations 키프레임(`bannerRevealAnimation`), 표 값 읽기(`bannerRevealAt`), 검사 캡처가 움직임을 멈춰 세우는 때 `BANNER_REVEAL_AT`(f4420 134.5 · f4437 587.3 ms — f4416 부터). 플래그 `friendsLoading='banner-v3'` 일 때만 `AdBanner` 가 쓴다(그림 `data-testid=friends-banner-reveal`) |
 | `IndexBar.tsx` · `indexLabels.ts` | 오른쪽 색인 막대·글자 풍선 |
 | `content.ts` | 화면 내용의 기본값·키(`FRIENDS_CONTENT_KEY`)·다듬기(`sanitize…`) |
 | `friendSheets.ts` | 친구 시트(`openFriendSheet`, `openNewFriendSheet`), 값 바꾸기(`toFriendView`, `toFriendFields`, `normalizeBirthday`), `useFriendSheetOpener`·`FriendSheetContext`·`useFriendSheet` |
@@ -23,7 +24,7 @@
   오늘 생일을 따로 읽는 `useBirthdayFriends` 와 섞지 않는다(두 읽기가 따로 바뀌는 순간 같은 친구가 두 줄로 그려졌다).
 - 친구 줄(`FriendRow`)을 누르면 `/profile/<친구 id>`(기준에 없는 진입 — 명세 9.3). 편집 모드에서는 친구 시트.
   그래서 머리줄 숫자(업데이트 N · 생일인 친구 N · 친구 N)와 구역의 줄은 데이터를 고치면 바로 따라 바뀐다. 생일의 "오늘"은 앱 시계를 따른다.
-- 플래그: `friendsIndexHold`(색인 글자를 누른 상태), `friendsIndexBarPinned`(막대 숨기지 않음), `friendsLoading`(`'entry'`·`'banner'` 불러오는 중 모습). 명세 8절.
+- 플래그: `friendsIndexHold`(색인 글자를 누른 상태), `friendsIndexBarPinned`(막대 숨기지 않음), `friendsLoading`(`'entry'`·`'banner'` 불러오는 중 모습, `'banner-v3'` 다시 들어올 때 배너만 450ms 흰 자리 → 0.2초 동안 커지며 짙어짐 — video3 k113, 2026-12-11). 명세 8절 · 9.8.2.
 
 ## 2. 편집 모드
 
@@ -99,7 +100,7 @@ normalizeBirthday('3/1')                          // '03-01'. 빈 글자 → und
 
 - 내보내는 것(`content.ts`): `FRIENDS_CONTENT_KEY`, 기본값 `BANNER` · `UPDATE_AD` · `TOPBAR_GIFT` · `TOPBAR_COUPON_SRC` · `BIRTHDAY_CHECK` · `LIST_SHORTCUTS` · `SHORTCUT_AVATAR_H`, 형 `ImageContent` · `UpdateAdContent` · `BirthdayCheckContent` · `ListShortcut`, `isAssetSrc`, `sanitize…`.
 - 다른 묶음이 쓰는 friends 자산: `/assets/friends/ad-banner-bmart.png`(friends.jpg 정확 자름 660×187, HD 짝 `app/assets-hd/friends/ad-banner-bmart.png`) — 옛 검사 · `tools/specs/profile.json` 의 배경,
-  소식 보기 배너로 바꾸자는 요청(`docs/requests/video3-friends.md` 7). 지우거나 이름을 바꾸지 않는다.
+  소식 보기 배너의 기본 그림(feed `FEED_BANNER`, 2026-12-11 — 요청서 7 처리). 지우거나 이름을 바꾸지 않는다.
 
 - 저장소는 "배열인지·객체인지"만 본다. 화면은 읽은 값을 `sanitizeImage`·`sanitizeUpdateAd`·`sanitizeBirthdayCheck`·`sanitizeShortcuts` 로 다듬는다(빠진 칸 → 빈 글자·0, 줄 `key` 가 빠졌거나 겹치면 새로 지음). 편집 시트는 늘 모든 칸을 채워 저장한다.
 - 1차 수정(2026-12-11)에서 키 · 형 · 기본값은 바뀌지 않았다. 바뀐 것은 모습뿐이다(#03 글자색 · 정렬 알약 · 색인 막대 자리, 생일 확인 SVG 의 크림 띠 — 명세 friends.md 9.6).

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion, type Easing } from 'motion/react'
 import { getUnitPx } from '@/app/unit'
-import { PRESS } from '@/components/overlay/motion'
+import { PRESS, RECT_RIPPLE } from '@/components/overlay/motion'
 import { u } from '@/lib/u'
 
 /*
@@ -21,6 +21,10 @@ import { u } from '@/lib/u'
  * 누른 자리가 가운데에서 (다 커진 반지름 − 처음 반지름)보다 멀면 그 둘레까지만 어긋나게 시작한다 → 처음 원이 다 커진 원 밖으로 나가지 않는다.
  *   기준: 연락처 ←(video1 38.050~38.224)·상단바 새 채팅(102.827~102.974) 모두 처음 원이 다 커진 원에 안쪽으로 닿아, 닿은 쪽 끝이 처음부터 제자리였다.
  *   안드로이드 RippleForeground 의 clampStartingPosition 도 같은 규칙이다(AOSP 원본 확인, docs/spec/ui.md 3.6).
+ * rect 도 rectFrom="pointer" 이면 칸 전체가 한꺼번에 옅게 나타나는 대신 누른 자리에서 원이 커지며 칸을 채운다(칸 밖은 잘림).
+ *   원은 칸 반대각선 × 0.45 크기로 누른 자리에서 시작해, 가운데로 옮겨 가며 반대각선까지 커진다(0.18초 cubic-bezier(0.4, 0, 0.2, 1)).
+ *   근거: video3 k015 친구 탭 내 프로필 줄(값과 잰 방법은 overlay/motion.ts 의 RECT_RIPPLE). 채팅 목록 줄(k025)은 퍼짐이 안 보여 기본은 그대로 둔다.
+ *   진해지는 시간(pressInDuration)·색(pressColor)·옅어짐은 rect 와 같고, 커지는 시간·곡선은 circleGrowDuration·circleGrowEase 로 바꿀 수 있다.
  */
 
 const CIRCLE_ALPHA = 0.115
@@ -51,13 +55,15 @@ type PressableProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   circleStartSize?: number
   /** circle 이 다 커지기까지(pointer 면 가운데로 옮겨 가기까지)의 시간(초). 기본 pressInDuration */
   circleGrowDuration?: number
-  /** 커지는(옮겨 가는) 곡선. 기본 'linear' */
+  /** 커지는(옮겨 가는) 곡선. 기본 'linear'(rect 의 rectFrom="pointer" 는 RECT_RIPPLE.growEase) */
   circleGrowEase?: Easing
+  /** rect 눌림이 나타나는 방식. 'fill' = 칸 전체가 옅게 나타남(기본), 'pointer' = 누른 자리에서 커지는 원이 칸을 채움(머리 주석) */
+  rectFrom?: 'fill' | 'pointer'
   children: ReactNode
 }
 
-/** 지금 보이는 눌림. 누를 때마다 id 가 바뀐다. dx·dy 는 누른 자리 − 버튼 가운데(px) */
-type Press = { id: number; dx: number; dy: number }
+/** 지금 보이는 눌림. 누를 때마다 id 가 바뀐다. dx·dy 는 누른 자리 − 버튼 가운데(px), reach 는 rect 물결의 다 커진 반지름(u, 칸 반대각선) */
+type Press = { id: number; dx: number; dy: number; reach: number }
 
 export function Pressable({
   shape,
@@ -70,7 +76,8 @@ export function Pressable({
   circleFrom = 'center',
   circleStartSize,
   circleGrowDuration,
-  circleGrowEase = 'linear',
+  circleGrowEase,
+  rectFrom = 'fill',
   children,
   className = '',
   onPointerDown,
@@ -99,12 +106,15 @@ export function Pressable({
     clearTimeout(g.timer)
     let dx = 0
     let dy = 0
-    if (circleFrom === 'pointer') {
+    let reach = 0
+    const ripple = shape === 'rect' && rectFrom === 'pointer'
+    if (circleFrom === 'pointer' || ripple) {
       const r = e.currentTarget.getBoundingClientRect()
       dx = e.clientX - (r.left + r.width / 2)
       dy = e.clientY - (r.top + r.height / 2)
-      // 처음 원이 다 커진 원 안에 들도록 어긋남을 줄인다(머리 주석)
-      const room = Math.max(0, (circleSize - startSize) / 2) * getUnitPx()
+      reach = Math.hypot(r.width, r.height) / 2 / getUnitPx()
+      // 처음 원이 다 커진 원 안에 들도록 어긋남을 줄인다(머리 주석). rect 물결은 반지름 reach 의 원이 다 커진 원이다
+      const room = (ripple ? reach * (1 - RECT_RIPPLE.startScale) : Math.max(0, (circleSize - startSize) / 2)) * getUnitPx()
       const dist = Math.hypot(dx, dy)
       if (dist > room) {
         dx *= room / dist
@@ -120,7 +130,7 @@ export function Pressable({
         if (g.released) finish()
       }, pressMinDuration * 1000)
     }
-    setPress({ id: ++g.seq, dx, dy })
+    setPress({ id: ++g.seq, dx, dy, reach })
   }
   const end = () => {
     const g = gate.current
@@ -177,12 +187,40 @@ export function Pressable({
                 y: 0,
                 transition: {
                   duration: circleGrowDuration ?? pressInDuration,
-                  ease: circleGrowEase,
+                  ease: circleGrowEase ?? 'linear',
                   opacity: { duration: pressInDuration, ease: 'linear' },
                 },
               }}
               exit={exit}
             />
+          ) : rectFrom === 'pointer' ? (
+            // 칸 모양으로 자르는 겉층이 진해지고 옅어지며, 안의 원이 누른 자리에서 가운데로 옮겨 가며 커진다. 누를 때마다 새 원
+            <motion.span
+              key={`press-${press.id}`}
+              aria-hidden
+              className="pointer-events-none absolute inset-0 overflow-hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: pressInDuration, ease: 'linear' } }}
+              exit={exit}
+            >
+              <motion.span
+                className="absolute top-1/2 left-1/2 rounded-full"
+                style={{
+                  width: u(press.reach * 2),
+                  height: u(press.reach * 2),
+                  marginLeft: u(-press.reach),
+                  marginTop: u(-press.reach),
+                  backgroundColor: pressColor ?? `rgba(0,0,0,${RECT_ALPHA})`,
+                }}
+                initial={{ scale: RECT_RIPPLE.startScale, x: press.dx, y: press.dy }}
+                animate={{
+                  scale: 1,
+                  x: 0,
+                  y: 0,
+                  transition: { duration: circleGrowDuration ?? RECT_RIPPLE.growDuration, ease: circleGrowEase ?? RECT_RIPPLE.growEase },
+                }}
+              />
+            </motion.span>
           ) : (
             <motion.span
               key="press"

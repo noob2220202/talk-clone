@@ -18,6 +18,14 @@ export function photo(hue: number): AvatarSpec {
   return { kind: 'placeholder', hue }
 }
 
+/**
+ * 프로필 배경 자리(원본에서 개인 사진이던 자리): 한 색 면 SVG data URL. 흰 이름·상태 메시지가 그 위에 얹히므로
+ * 흰 글자 아래 자리표시 색 #767676(흰 글자와 대비 약 4.5:1)으로 칠한다. 크기는 비율용이다(화면은 가운데 꽉 채움 — docs/spec/profile.md 2.4)
+ */
+export function backgroundPlaceholder(): string {
+  return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='1440'%3E%3Crect width='1080' height='1440' fill='%23767676'/%3E%3C/svg%3E"
+}
+
 export function group(...members: AvatarSpec[]): AvatarSpec {
   return { kind: 'group', members }
 }

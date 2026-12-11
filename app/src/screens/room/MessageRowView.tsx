@@ -19,12 +19,13 @@ export interface SenderFallback {
   avatar: AvatarSpec
 }
 
-/** 시각(1.2): 19 / 400, 줄중심 = 내용 아래 − 10.5 (줄 높이 21 의 가운데) */
-function TimeLabel({ at, side, theme }: { at: number; side: 'me' | 'other'; theme: RoomTheme }) {
+/** 시각(1.2): 19 / 400, 줄중심 = 내용 아래 − 10.5 (줄 높이 21 의 가운데). 내 사진 옆은 말풍선 옆보다 가깝다(metrics.ts TIME.gapMinePhoto) */
+function TimeLabel({ at, side, photo, theme }: { at: number; side: 'me' | 'other'; photo: boolean; theme: RoomTheme }) {
+  const gapMine = photo ? TIME.gapMinePhoto : TIME.gapMine
   return (
     <span
       className="shrink-0 fs-19 leading-21 whitespace-nowrap"
-      style={{ color: theme.timeInk, ...(side === 'me' ? { marginRight: u(TIME.gapMine) } : { marginLeft: u(TIME.gapOther) }) }}
+      style={{ color: theme.timeInk, ...(side === 'me' ? { marginRight: u(gapMine) } : { marginLeft: u(TIME.gapOther) }) }}
     >
       {formatClock(at)}
     </span>
@@ -62,7 +63,7 @@ type MessageRowProps = {
 export function MessageRowView({ row, theme, sender, onEdit, onLongPress, onAvatar }: MessageRowProps) {
   const { message, side, first, last } = row
   const press = useLongPress(() => onLongPress?.(message), onLongPress !== undefined)
-  const time = last ? <TimeLabel at={message.createdAt} side={side} theme={theme} /> : null
+  const time = last ? <TimeLabel at={message.createdAt} side={side} photo={message.kind === 'image'} theme={theme} /> : null
   // 길게 누름은 내용에만 건다. 감싸는 요소는 상자를 만들지 않는다(contents) → 배치가 그대로다
   const content = (
     <div className={onLongPress ? 'contents select-none' : 'contents'} {...press}>

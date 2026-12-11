@@ -1039,6 +1039,134 @@
         }
       ],
       "tol": 28
+    },
+    {
+      "name": "room-photo-reaction",
+      "ref": "reference/video3/all/f3589.jpg",
+      "route": "chat/general",
+      "time": "2026-12-10T15:31:00+09:00",
+      "steps": [
+        {
+          "wait": 600
+        },
+        {
+          "eval": "(async () => { const e = window.__talkEdit; const t = (hm) => Date.parse('2026-12-10T' + hm + ':00+09:00'); await e.addMessage({ roomId: 'general', senderId: 'me', kind: 'image', image: { width: 720, height: 1600 }, createdAt: t('14:49'), unreadOverride: 0 }); await e.addMessage({ roomId: 'general', senderId: 'friend-general', kind: 'text', text: '새잎이 벌써 2장 더 났네요!', createdAt: t('14:49') + 20000 }); await e.addMessage({ roomId: 'general', senderId: 'me', kind: 'text', text: 'ㅎ', createdAt: t('14:52'), reactions: [{ kind: 'heart', count: 1 }], unreadOverride: 0 }); await e.addMessage({ roomId: 'general', senderId: 'me', kind: 'text', text: '화분 받침 3개 샀어요', createdAt: t('15:26'), unreadOverride: 0 }); await e.addMessage({ roomId: 'general', senderId: 'friend-general', kind: 'text', text: '물 준 뒤 받침은 꼭 비워 줄래요?\\n뿌리가 썩어요.', createdAt: t('15:31'), reactions: [{ kind: 'heart', count: 1 }] }) })()"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "tol": 28,
+      "masks": [
+        {
+          "rect": [
+            0,
+            200,
+            14,
+            228
+          ],
+          "why": "시스템 엣지 패널 손잡이(앱이 그리지 않음)"
+        },
+        {
+          "rect": [
+            104,
+            86,
+            64,
+            36
+          ],
+          "why": "방 이름 [이름 2자] → 더미 이름이라 글자 모양이 다름"
+        },
+        {
+          "rect": [
+            106,
+            1490,
+            12,
+            36
+          ],
+          "why": "깜박이는 입력 커서(찍는 순간에 따라 보이거나 안 보임)"
+        },
+        {
+          "rect": [
+            338,
+            157,
+            366,
+            712
+          ],
+          "why": "개인 사진 메시지(송금 영수증 화면 — 이름·계좌·금액) → 더미 사진 자리. 사진 자리는 probe 로 잼(기준 x 341..700 · 아래 866, 앱 340.5..700.5 · 65.5..865.5)"
+        },
+        {
+          "rect": [
+            17,
+            886,
+            71,
+            70
+          ],
+          "why": "상대 프로필 사진(개인 사진) → 기본 그림"
+        },
+        {
+          "rect": [
+            96,
+            886,
+            64,
+            30
+          ],
+          "why": "보낸 사람 이름 → 더미 이름"
+        },
+        {
+          "rect": [
+            114,
+            938,
+            317,
+            40
+          ],
+          "why": "상대 말풍선 글(개인 대화) → 더미 문장(폭은 기준 말풍선에 맞춘 글자 수)"
+        },
+        {
+          "rect": [
+            655,
+            1027,
+            32,
+            36
+          ],
+          "why": "내 말풍선 글(1글자, 개인 대화) → 더미 1글자"
+        },
+        {
+          "rect": [
+            440,
+            1176,
+            250,
+            38
+          ],
+          "why": "내 말풍선 글(개인 대화) → 더미 문장"
+        },
+        {
+          "rect": [
+            17,
+            1244,
+            71,
+            74
+          ],
+          "why": "상대 프로필 사진(개인 사진) → 기본 그림"
+        },
+        {
+          "rect": [
+            96,
+            1244,
+            64,
+            32
+          ],
+          "why": "보낸 사람 이름 → 더미 이름"
+        },
+        {
+          "rect": [
+            114,
+            1298,
+            362,
+            70
+          ],
+          "why": "상대 2줄 말풍선 글(개인 대화) → 더미 2줄"
+        }
+      ]
     }
   ]
 }

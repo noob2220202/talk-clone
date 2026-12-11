@@ -3,7 +3,9 @@ import { previewText } from '@/data/preview'
 import { buildSeed } from '@/data/seed'
 import { FRIEND_COUNT } from '@/data/seed/friends'
 import { EMPTY_ROOM_FRIEND_PHONE, PURPLE_FRIEND_PHONE } from '@/data/seed/friend-add'
+import { POSTS } from '@/data/seed/feed'
 import { FRIEND_ID, ROOM_ID } from '@/data/seed/ids'
+import { PROFILE_POSTS } from '@/data/seed/profile'
 import type { ChatRoom, Friend } from '@/data/types'
 import { indexKeyOf, matchesQuery, sortByName } from '@/lib/hangul'
 import { formatClock, formatListTime, formatPostTime, monthDayKey } from '@/lib/time'
@@ -68,8 +70,10 @@ describe('수량은 기준과 같다', () => {
     for (const id of Object.values(ROOM_ID)) expect(ids).toContain(id)
     expect(seed.messages.filter((m) => m.roomId === ROOM_ID.empty)).toHaveLength(0)
   })
-  it('기준 인물·문장을 쓰지 않는다: 나는 홍길동', () => {
+  it('기준 인물·문장을 쓰지 않는다: 나는 홍길동, 설정 화면의 번호·이메일은 가짜 값(0 으로 채운 번호, example.com)', () => {
     expect(seed.me.name).toBe('홍길동')
+    expect(seed.me.phone).toBe('+82 10-0000-0000')
+    expect(seed.me.email).toBe('gildong.hong@example.com')
   })
 })
 
@@ -325,9 +329,14 @@ describe('통합 검색 "남"(명세 search 4절)', () => {
 })
 
 describe('소식 게시물(명세 feed 4절)', () => {
+  // 소식 묶음의 5개(seed/feed.ts). 프로필 길 게시물(seed/profile.ts)은 그보다 오래되어 뒤에 붙는다(아래 '친구 프로필 길')
+  const feedPosts = seed.posts.slice(0, POSTS.length)
+  it('소식 묶음의 것이 맨 앞 5개', () => {
+    expect(feedPosts.map((p) => p.id)).toEqual(POSTS.map((p) => p.id))
+  })
   it('5개, 최근 것부터, 시각 표기·종류·사진 비율·숫자', () => {
     expect(
-      seed.posts.map((p) => [
+      feedPosts.map((p) => [
         formatPostTime(p.createdAt, NOW),
         p.kind,
         p.photos.map((ph) => (ph.height / ph.width).toFixed(2)),
@@ -346,7 +355,7 @@ describe('소식 게시물(명세 feed 4절)', () => {
   })
   it('쓴 사람은 친구: 1·2 는 업데이트 프로필 1번(민지), 3~5 는 햇살가득한오후', () => {
     const friends = new Map(seed.friends.map((f) => [f.id, f]))
-    expect(seed.posts.map((p) => friends.get(p.authorId)?.name)).toEqual([
+    expect(feedPosts.map((p) => friends.get(p.authorId)?.name)).toEqual([
       '민지',
       '민지',
       '햇살가득한오후',
@@ -356,7 +365,31 @@ describe('소식 게시물(명세 feed 4절)', () => {
     expect(friends.get(FRIEND_ID.updatedFirst)?.profileUpdatedAt).toBe(seed.posts[0].createdAt)
   })
   it('본문(줄 수)', () => {
-    expect(seed.posts.map((p) => p.text?.split('\n').length ?? 0)).toEqual([0, 0, 2, 1, 0])
+    expect(feedPosts.map((p) => p.text?.split('\n').length ?? 0)).toEqual([0, 0, 2, 1, 0])
+  })
+})
+
+describe('친구 프로필 길(video3 k090~k103, seed/profile.ts)', () => {
+  const author = seed.friends.find((f) => f.id === FRIEND_ID.feedAuthor)
+  it('1:1 방의 상대는 소식 쓴 사람: 자리 표시 사진 그림(사진 크게가 열림)과 #767676 한 색 배경 자리', () => {
+    const room = seed.rooms.find((r) => r.id === ROOM_ID.profile)
+    expect(room).toMatchObject({ kind: 'direct', friendId: FRIEND_ID.feedAuthor, title: '햇살가득한오후', unreadCount: 0 })
+    expect(author?.avatar.kind).toBe('placeholder')
+    expect(author?.background).toContain('%23767676')
+    expect(author?.background?.startsWith('data:image/svg+xml,')).toBe(true)
+  })
+  it('게시물 16개 = 6줄(손으로 밀어 머리줄이 접히는 가장 적은 수), 더한 13개는 소식 글보다 오래되어 소식 맨 끝', () => {
+    const mine = seed.posts.filter((p) => p.authorId === FRIEND_ID.feedAuthor)
+    expect(mine).toHaveLength(16)
+    expect(seed.posts.slice(POSTS.length).map((p) => p.id)).toEqual(PROFILE_POSTS.map((p) => p.id))
+    const oldestFeed = Math.min(...seed.posts.slice(0, POSTS.length).map((p) => p.createdAt))
+    for (const p of seed.posts.slice(POSTS.length)) expect(p.createdAt).toBeLessThan(oldestFeed)
+  })
+  it('그 방은 가장 오래된 대화라 채팅 목록 맨 아래(두 상태 모두), 대화에 검색어 "남"이 없다', () => {
+    for (const state of ['screenshot', 'video'] as const) expect(listRooms(state).at(-1)?.id).toBe(ROOM_ID.profile)
+    const texts = seed.messages.filter((m) => m.roomId === ROOM_ID.profile).map((m) => m.text ?? '')
+    expect(texts.length).toBeGreaterThan(0)
+    for (const t of texts) expect(t).not.toContain('남')
   })
 })
 

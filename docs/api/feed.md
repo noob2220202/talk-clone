@@ -13,14 +13,14 @@
 | `AdPostCard.tsx` | 게시물 사이 광고 게시물(화면 내용 `feed.ads`) |
 | `FeedSkeleton.tsx` | 처음 불러오는 동안의 뼈대(플래그 `feedLoading=true` 일 때만) |
 | `feedItems.ts` | 게시물 사이에 광고를 끼우는 규칙(`withAds`) |
-| `content.ts` | 화면 내용의 기본값(`FEED_BANNER`, `FEED_ADS`)·키(`FEED_BANNER_KEY`, `FEED_ADS_KEY`)·`sanitizeAds` |
+| `content.ts` | 화면 내용의 기본값(`FEED_BANNER`, `FEED_ADS`)·키(`FEED_BANNER_KEY`, `FEED_ADS_KEY`)·읽은 값 다듬기(`sanitizeBanner`, `sanitizeAds`) |
 | `postSheet.ts` | 게시물 편집 시트(`openPostSheet`, `openNewPostSheet`)와 값 바꾸기(`toPostView`, `toPostInput`, `photosOf`, `shapeOf`) |
 | `adSheets.ts` | 배너·광고 게시물 편집 시트(`openBannerSheet`, `openAdsSheet`) |
 | `metrics.ts` · `icons.tsx` | 치수(u)·아이콘 |
 | `splash/SplashPage.tsx` | 시작 화면(1.13초 뒤 `/friends?view=feed` 로 `replace`). 로고 자리는 지금 같은 상자의 빈 자리(`splash-logo-slot`, 명세 1.S "로고 그림") |
 
 - 게시물은 데이터 층에서 읽는다: `useFeedPosts()`(최근 것부터, 쓴 사람의 **지금** 이름·그림이 붙음, 쓴 사람(나·친구)이 저장소에 없으면 빠짐 — docs/api/data.md 2·3절, E2 `deleteFriend`).
-- 플래그: `splashHold`(시작 화면에 머묾), `feedLoading`(뼈대로 고정). 검사용 `data-testid` 는 명세 8절(`feed-post-<n>`, `feed-banner`, `feed-ad-apply` …).
+- 플래그: `splashHold`(시작 화면에 머묾), `feedLoading`(뼈대로 고정). 검사용 `data-testid` 는 명세 8절(`feed-post-<n>`, `feed-banner`, `feed-ad-apply` …). 광고 게시물의 빈 로고 · 그림 자리는 `feed-ad-logo-slot` · `feed-ad-image-slot`.
 
 ## 2. 화면 내용 키 (content 표)
 
@@ -28,15 +28,19 @@
 
 | 키 | 값의 꼴 | 기본값 | 뜻 |
 |---|---|---|---|
-| `feed.banner` | `{ src: string; label: string }` | `FEED_BANNER` = `{ src: '/assets/feed/ad-banner-bmart-feed.png', label: '광고 배너' }` | 맨 위 배너. `src` 는 자산 경로 또는 고른 사진 `'img:<id>'`, 빈 글자면 회색 자리만. `label` 은 화면 읽기용 이름(보이지 않음) |
-| `feed.ads` | `FeedAd[]` | `FEED_ADS`(기준 화면의 광고 1개, 게시물 2개 뒤) | 게시물 사이 광고 게시물. 빈 배열이면 광고 게시물 없음 |
+| `feed.banner` | `{ src: string; label: string }` | `FEED_BANNER` = `{ src: '/assets/friends/ad-banner-bmart.png', label: '광고 배너' }`(friends.jpg 에서 자른 돈워리 B마트 그림 — video1@20.4 소식 보기의 배너. 2026-12-11 까지는 영상에서 자른 `/assets/feed/ad-banner-bmart-feed.png` 였고 흐려서 뺌) | 맨 위 배너. `src` 는 자산 경로 또는 고른 사진 `'img:<id>'`, 빈 글자면 회색 자리만. `label` 은 화면 읽기용 이름(보이지 않음) |
+| `feed.ads` | `FeedAd[]` | `FEED_ADS`(기준 화면의 광고 1개, 게시물 2개 뒤. 로고 · 그림은 영상에만 있어 `logoSrc` · `imageSrc` 가 `''` — 빈 자리, 2026-12-11) | 게시물 사이 광고 게시물. 빈 배열이면 광고 게시물 없음 |
 
 `FeedAd` = `{ id: string; position: number; advertiser: string; logoSrc: string; imageSrc: string; buttonLabel: string; title: string; description: string; likeCount: number }`
 
 - `position`: 게시물 몇 개 뒤에 끼우는지. 앞에 게시물이 그 수만큼 없으면 그리지 않는다(0 = 배너 바로 아래, 게시물이 없어도 보임).
-- `logoSrc`·`imageSrc`: 자산 경로 또는 `'img:<id>'`. 빈 글자면 로고 자리는 비우고 광고 그림 자리는 회색(#f4f4f4). 바꾼 그림은 자리(69×69, 660×660)를 꽉 채워 자른다.
+- `logoSrc`·`imageSrc`: 자산 경로 또는 `'img:<id>'`. 빈 글자면 같은 크기의 회색(#f4f4f4) 빈 자리 — 로고 69×69(`data-testid=feed-ad-logo-slot`), 광고 그림 660×660(`feed-ad-image-slot`). 편집 모드 광고 게시물 시트의 "광고주 로고" · "광고 그림"으로 채운다. 바꾼 그림은 자리(69×69, 660×660)를 꽉 채워 자른다.
 - `title`(굵게)·`description`: 빈 글자면 그 줄을 그리지 않는다. 둘 다 비면 버튼 줄이 광고 카드 바로 아래(25 띄움, 일반 게시물의 사진 아래와 같은 값)로 올라온다 — 기준에 없어 정한 값(미확인, AdPostCard 주석). 길면 한 줄로 자른다.
 - 저장소는 배열인지만 보므로, 화면은 읽은 값을 `sanitizeAds` 로 다듬는다(빠진 칸 → 빈 글자·0, 객체가 아닌 항목은 뺌, `id` 가 빠졌거나 앞 항목과 같으면 `ad-<자리 번호>` 로 새로 지어 key 가 겹치지 않게). 편집 시트는 늘 모든 칸을 채워 저장한다.
+- 배너도 같은 까닭으로 `sanitizeBanner` 로 다듬어 읽는다(`FeedBanner` · 배너 시트): 글자가 아닌 `src` → 빈 글자(회색 자리), 빈 `label` → 기본 이름.
+- **옛 기본 그림 경로**: 2026-12-11 에 뺀 흐린 그림 셋(`_removed/2026-12-11/app/public/assets/feed/`)의 경로가 그 전에 시트로 저장한 값이나 백업에 남아 있으면(시트는 모든 칸을 저장한다), 파일이 없어 깨진 그림이 되므로 읽을 때 **지금 기본값**으로 바꾼다:
+  `feed.banner` 의 `'/assets/feed/ad-banner-bmart-feed.png'` → `FEED_BANNER.src`, `feed.ads` 의 `logoSrc` · `imageSrc` 가 `'/assets/feed/ad-post-logo.png'` · `'/assets/feed/ad-post-image.png'` → `''`(회색 빈 자리).
+  저장된 값 자체는 그대로 두고(시트에서 다시 저장하면 새 값으로 바뀜), 화면과 시트가 같은 다듬은 값을 쓴다. 확인: 편집 손잡이로 옛 값을 넣어 찍으면 배너 자리(y 250..459)가 기본 배너 캡처와 화소까지 같고, 광고 그림(x 360 세로줄 294..953) · 로고(y 237 가로줄 30..98)는 #f4f4f4(깨진 그림의 회색 테 #c0c0c0 없음), 시트는 기본 배너 그림 · "사진 없음" 두 칸(feed 명세 8.2).
 
 ## 3. 편집 모드
 
@@ -108,4 +112,4 @@ node tools/shot.mjs "friends?view=feed" out.png --empty --eval "window.__editMod
 ```
 
 - 사진 고르기는 playwright 의 `filechooser`(docs/api/edit.md 11절).
-- 시험: `screens/feed/feedSheets.test.ts`(사진 모양, 게시물 ↔ 시트 값, 사진 저장 크기, 광고 값 다듬기), `feedItems.test.ts`(광고 끼우기).
+- 시험: `screens/feed/feedSheets.test.ts`(사진 모양, 게시물 ↔ 시트 값, 사진 저장 크기, 광고 · 배너 값 다듬기 — 옛 기본 그림 경로 포함), `feedItems.test.ts`(광고 끼우기).

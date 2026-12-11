@@ -42,7 +42,8 @@ describe('심기', () => {
   it('저장소의 수량', async () => {
     expect(await db.friends.count()).toBe(1496)
     expect(await db.me.get(ME_ID)).toMatchObject({ name: '홍길동' })
-    expect(await db.posts.count()).toBe(5)
+    // 소식 5개(seed/feed.ts) + 친구 프로필 길 13개(seed/profile.ts)
+    expect(await db.posts.count()).toBe(18)
     expect(await db.recentSearches.count()).toBe(4)
   })
   it('걸린 시간(참고: 가짜 IndexedDB 라 브라우저보다 느리다)', async () => {

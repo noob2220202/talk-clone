@@ -53,3 +53,48 @@
 1 처리: `SEED_VERSION` 8 → 9. · 2 처리: `/assets/ui/coach-teamchat.png`(·HD)을 #10 에서 자른 그림으로 바꾸고 `CoachMark` 기본 크기 320 x 147, 갤러리 `pt-284`, ui 명세·api 고침.
 3 처리: 더보기 → 설정 = 올라오기, 설정 ← = 아래로 밀기 + 자리 잡기(routeTransitions.ts). · 4 처리: search 명세 네 줄, chats 요청서 표 아래 한 줄.
 5 미처리: 광고 속 사람 이름·사진을 어떻게 볼지는 총괄·사용자 판단(STATUS). · 6 처리: EDITING.md 두 줄.
+
+## 후속 2026-12-11 (shared-chats — 공용 부품·채팅 탭 마무리)
+
+1. **more / 통합 — `more-loading` 마스크 셋 빼기.** 탭 틀이 플래그 `moreLoading` 일 때 하단 탭 배지·더보기 점과 말풍선 왼쪽 그림을 그리지 않게 됐다
+   (`TabLayout` → `BottomTabBar loading` · `PromoTooltip iconPending`, 근거 video1 t001·t002 — docs/spec/chrome.md 1·7절, docs/requests/more.md 1).
+   `tools/specs/more.json` 의 `more-loading` 마스크 중 배지 170,1458,410,34 · 점 666,1485,17,17 · 말풍선 그림 374,1408,37,36 은 이제 필요 없다(이 묶음이 고칠 수 없는 파일).
+   마스크를 둔 채 그 자리를 따로 재면 불일치 배지 1.39 → 0.19%, 점 23.9 → 0%, 그림 57.8 → 0%. 검사 값은 1.74 → 1.58%(마스크 그대로).
+2. **friends — 내 프로필 줄 눌림 퍼짐(docs/requests/video3-friends.md 3) 처리.** 공용 `Pressable` 에 `rectFrom="pointer"` 를 더했다(기본 'fill' 은 그대로).
+   값은 k015 f0667~f0676 를 맞춘 `RECT_RIPPLE`(칸 반대각선 × 0.45 로 누른 자리에서 시작, 가운데로 옮겨 가며 반대각선까지 0.18초 cubic-bezier(0.4,0,0.2,1),
+   네 줄 32점 제곱평균 차 2.9 — docs/spec/ui.md 3.6). 쓰려면 `MyProfile.tsx` 에서 `<Pressable shape="rect" rectFrom="pointer" pressColor="rgba(0,0,0,0.035)" pressInDuration={0.1}>`.
+   쓸지는 friends 가 고른다(검사 `friends-v3-press-my-profile` 이 바뀔 수 있음). 채팅 목록 줄(k025)은 한 프레임에 거의 다 칠해져 퍼짐이 안 보여 그대로 둔다.
+3. **shop — 상단바·칩 줄 두 단계 나타남(docs/requests/video3-shop.md 3) 답.** 공용 `TabScreen` 에는 넣지 않는다. k061~k062 는 쇼핑 화면이 다시 그려지는 차례였다:
+   f2431~f2491 빈 화면 → f2492 상단바 전체(제목·아이콘)가 제자리에 한 번에(내려오는 움직임 없음) → f2514~f2551 상단바만, 본문 빈 흰색 → f2552~f2561(약 0.17초) 칩 줄이 상단바 밑에서 내려옴(본문은 아직 빔).
+   쇼핑을 처음 열 때(k036)도 나뉜다: f1389~f1446 제목만(아이콘·칩 없음, 도는 원) → f1447 칩 줄 → f1448 아이콘. 지금(f1334)·더보기(f2639)는 제목·아이콘·칩 줄이 같은 프레임에 함께 바뀐다
+   (프레임마다 진한 화소를 센 값 — docs/spec/chrome.md 4절). 재현하려면 쇼핑의 불러오는 단계(shopPhase)로 다루는 것이 맞다.
+   참고(요청 아님): `shopFlags.ts` 의 `blank` 설명은 "f1447~f1455 상단바 아이콘·칩 줄은 있고"인데, f1447 에는 칩 줄만 있고 아이콘은 f1448(62.169)부터다.
+   - 2026-12-11 고침(검수 지적): 처음 쓴 "탭을 처음 열 때는 상단바·칩이 같은 프레임에 함께 있다(… 쇼핑 f1451)", "f2492 제목이 제자리에" 는 틀려서 위처럼 고쳤다.
+4. **room-open (알림) — ui 검사 `dialog`·`dialog-plain` 이 예시 오픈채팅방에서 찍힌다.** 갤러리 흰 바탕 대신 `open/open-1`·`open/open-2`(들어가면 같은 글의 창)에서 찍고
+   상자 둘레 11 띠만 견준다(마스크 그대로). 방 화면이 바뀌면 ui 값도 조금 바뀐다(15.81 → 8.24%, 14.84 → 3.26%). `topsheet-newchat` 도 `chats/new` + `seedState: video` 에서 찍는다(9.42 → 7.89%).
+5. **shop / 통합 (알림) — 토스트 바탕이 반투명이 됐다.** `rgba(66,66,66,0.74)` + 뒤 흐림 33u, 글 1 아래(video3 쇼핑 토스트에서 잼 — docs/spec/ui.md 2.6). 검사 `v3-toast` 11.79 → 11.49~11.50%.
+6. **data (참고, 요청 아님) — 예시 채팅 목록 길이.** `chats-scrolled`·`chats-unread-scrolled` 에 `tabScrollBar: "show"` 를 켰다. 막대 길이로 거꾸로 센 기준 목록은 약 17,350(안읽음 6,810)이고
+   예시 목록은 5,217(4,080 — 검수 뒤 다시 잼, 처음 잰 전체 5,093 보다 한 줄(124) 길다 — 그 사이 예시 데이터 파일이 바뀜)이라 막대가 길고 아래에 있다(chats-scrolled 5.71 → 6.11%). 기준 목록 아래쪽 방은 영상에 없어 더미로 늘리지 않았다.
+7. **통합 — 기준선 `chats/chats-scrolled` 가 0.3%p 넘게 높음(검수 지적, 2026-12-11).** 6 때문에 `compare/_baseline-video3.json` 보다 `chats-scrolled` 5.71 → 6.11(+0.40),
+   `chats-unread-scrolled` 5.78 → 5.89(+0.11). 같은 캡처를 막대만 숨겨(`tabScrollBar: "hide"`) 찍으면 5.71 · 5.78 로 기준선과 같다 — 늘어난 것은 막대 칸(x 704..720)뿐이다
+   (불일치 화소 +3,304 = 우리 막대 412.5 × 8 이 기준 막대 169.5..293 과 안 겹침 · 안읽음 +985). 막대 계산은 맞고(docs/spec/chrome.md 4.1절) 근본 까닭은 예시 목록 길이(6)다.
+   → 기준선의 `chats.chats-scrolled` 를 6.11, `chats.chats-unread-scrolled` 를 5.89 로 올리거나, STATUS "남은 차이" 에
+   `chats-scrolled | 5.71 → 6.11 (+0.40) | chats | 스크롤 막대를 켜서 견줌 — 예시 목록이 짧아 막대가 길고 아래에 있음(막대를 숨기면 5.71)` 을 넣어 주세요.
+
+### 검수 뒤 고침 (2026-12-11, shared-chats 수정 담당)
+
+- docs/spec/ui.md 3.6: 기준 영상 채팅 목록 줄의 실제 방 이름이 들어가 있던 것을 `[방 이름 5자]` 로 바꿨다(COMMON 1.2).
+- `motion.ts`: `RECT_RIPPLE` 가 `ICON_PRESS` 설명 주석과 선언 사이에 끼어 있던 것을 `ICON_PRESS` 뒤로 옮겼다(값은 그대로).
+- docs/spec/chrome.md 4절 · 위 3: 쇼핑 첫 열기·f2492 의 나타남 순서를 프레임마다 다시 세어 고쳤다.
+- docs/spec/ui.md 2.4: 팝오버 항목 글 색 #222222 → #191919(코드와 같게, 스크린샷 3 #02).
+- 위 6·7: 채팅 전체 목록의 막대 값을 지금 예시 데이터로 다시 쟀다.
+
+## 통합 처리 (2026-12-11 후속, 통합 담당)
+
+1 처리: `tools/specs/more.json` `more-loading` 의 가림 셋(배지 170,1458,410,34 · 점 666,1485,17,17 · 말풍선 그림 374,1408,37,36)을 뺐다(시스템 가장자리 0,198,14,230 만 남음).
+  값 1.58 → 1.57%. 뺀 자리를 따로 재면 말풍선 그림 0/1332(0%) · 배지 줄 27/13940(0.19%) · 점 0/289(0%) — 셋 다 앱도 그리지 않아 기준과 같다(`compare/_tmp/fu-integrate/regiondiff.mjs`).
+2 처리: `MyProfile.tsx` 에 `rectFrom="pointer"` 를 켰다(색 rgba(0,0,0,0.035) · 진해짐 0.1초는 그대로). 누른 뒤 y 152 오른쪽 끝 9ms 195 → 61ms 269 → 94ms 333 → 127ms 360 → 161ms 370(기준 17ms 191 → 50ms 265 → 88ms 331 → 122ms 366 → 138ms 370 — 한 프레임쯤 늦음, ui 3.6 과 같음). `friends-v3-press-my-profile` 2.40% 그대로(다 덮은 모습은 같음). docs/spec/friends.md 9.2.
+3 처리(일부): `shopFlags.ts` · `ShopTab.tsx` 주석과 docs/spec/shop.md 0절 표의 `blank` 를 f1448~f1455(62.17~62.80초)로 고치고 f1447 은 칩 줄만이라고 적었다.
+  두 단계 나타남(f1447 칩 줄만 한 장, k061~k062 다시 그리기의 "상단바만 → 칩 줄 내려옴")은 만들지 않았다 — 불러오는 중 모습이라 플래그로만 둘 수 있는데(COMMON 4.4) 검사 명세에 그 모습의 플래그·캡처가 없고, 지금 `spinner`(제목만)·`blank`(아이콘 · 칩 줄)로 앞뒤 모습은 이미 볼 수 있다. STATUS "미확인"에 적음.
+4 · 5 알림: 받음(STATUS 검사 결과에 ui · v3-toast 값). · 6 참고: 예시 목록은 늘리지 않음(기준 목록 아래쪽 방은 영상에 없다 — 지어내지 않음).
+7 처리: 새 기준값 `compare/_baseline-video3b.json` 에 `chats-scrolled` 6.11 · `chats-unread-scrolled` 5.89 를 넣고, STATUS "남은 차이"에 앞 기준(`compare/_baseline-video3.json` 5.71)보다 높은 까닭을 적었다. 앞 기준 파일은 그대로 둔다(비교의 기록).

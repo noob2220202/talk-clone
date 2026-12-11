@@ -7,6 +7,7 @@ import { useMe } from '@/data/hooks'
 import { u } from '@/lib/u'
 import { SettingsList } from './SettingsList'
 import { MembershipBand, MyInfoRow } from './SettingsTop'
+import { settingsAccountOf } from './account'
 import { SETTINGS_DEFAULT, SETTINGS_KEY, normalizeSettings } from './content'
 
 /*
@@ -26,7 +27,10 @@ import { SETTINGS_DEFAULT, SETTINGS_KEY, normalizeSettings } from './content'
 export function SettingsPage() {
   const goBack = useGoBack('/more')
   const me = useMe()
-  const content = normalizeSettings(useContent(SETTINGS_KEY, SETTINGS_DEFAULT))
+  // 판 번호·N 표는 화면 내용, 전화번호·이메일은 데이터의 나(옛 저장소면 화면 내용에 남은 옛 값 — account.ts)
+  const stored = useContent<unknown>(SETTINGS_KEY, SETTINGS_DEFAULT)
+  const content = normalizeSettings(stored)
+  const account = settingsAccountOf(me, stored)
   const loading = getFlag('settingsLoading', false)
   return (
     <div data-testid="settings-page" className="flex h-full flex-col overflow-hidden bg-surface">
@@ -52,10 +56,10 @@ export function SettingsPage() {
         {loading ? null : (
           <>
             {/* 내 정보가 아직 없으면(빈 계정을 읽는 중) 그 줄만 비워 두고 나머지는 그대로 그린다 */}
-            {me ? <MyInfoRow me={me} content={content} /> : <div className="h-151" />}
+            {me ? <MyInfoRow me={me} account={account} /> : <div className="h-151" />}
             <MembershipBand />
             <div className="h-38" />
-            <SettingsList content={content} />
+            <SettingsList content={content} account={account} />
           </>
         )}
       </div>

@@ -21,6 +21,8 @@ import { u } from '@/lib/u'
  *      왼쪽 변 228.0 이었다 — 2026-12-11. 위·아래 줄은 알약의 둥근 끝이라 안쪽으로 들어가 보인다)
  *   - 더보기 빨간 점: 가운데 (675, 1493), 지름 9 → 아이콘 가운데에서 +34.2, 위에서 21.5.
  * 배지 값은 tabBadgeValues.ts(편집 메뉴 "탭 배지"에서 바꾼 값, 채팅은 기본이 안 읽은 수 합계).
+ * 앱을 연 직후 불러오는 중(video1 t001 — 다음 초 t002 에 배지 128·25 와 점이 나타난다)에는 배지·점이 없다 → loading 이면 그리지 않는다.
+ *   TabLayout 이 플래그 moreLoading(그 순간을 멈춰 보는 검수용, 더보기 탭이 불러오는 중)일 때 켠다.
  * 숫자가 999 를 넘으면 "999+"(CountBadge 기본값. 카카오 고객센터: 채팅 목록 배지는 999+ 까지 — CountBadge 주석).
  *
  * 누르면: 친구 → 친구 탭(마지막에 본 보기, friendsView.ts), 채팅 → 채팅 탭. 기록을 쌓는 방법은 tabNavigation.ts
@@ -48,7 +50,7 @@ const TABS: TabDef[] = [
 
 const TAB_CLASS = 'relative flex flex-1 items-center justify-center'
 
-export function BottomTabBar() {
+export function BottomTabBar({ loading = false }: { loading?: boolean }) {
   const { chats, now, moreDot } = useTabBadgeValues()
   const counts: Record<string, number> = { chats, now }
   // 친구 탭은 마지막에 본 보기(처음에는 소식)로 연다. friendsView.ts 참고.
@@ -63,10 +65,10 @@ export function BottomTabBar() {
           const marks: ReactNode = (
             <>
               <Icon />
-              {badgeLeft !== undefined && count > 0 && (
+              {!loading && badgeLeft !== undefined && count > 0 && (
                 <CountBadge count={count} className="absolute top-22" style={{ left: `calc(50% + ${u(badgeLeft)})` }} />
               )}
-              {key === 'more' && moreDot && (
+              {!loading && key === 'more' && moreDot && (
                 <span className="absolute top-21.5 size-9 rounded-full bg-badge" style={{ left: `calc(50% + ${u(34.2 - 4.5)})` }} />
               )}
             </>

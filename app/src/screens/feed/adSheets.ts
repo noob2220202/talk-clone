@@ -5,7 +5,7 @@ import { resetContentAction } from '@/components/edit/resetContentAction'
 import { readContent } from '@/data/content'
 import { setContent } from '@/data/edit'
 import { newId } from '@/data/newId'
-import { FEED_ADS, FEED_ADS_KEY, FEED_BANNER, FEED_BANNER_KEY, type FeedAd, sanitizeAds } from '@/screens/feed/content'
+import { FEED_ADS, FEED_ADS_KEY, FEED_BANNER, FEED_BANNER_KEY, type FeedAd, sanitizeAds, sanitizeBanner } from '@/screens/feed/content'
 
 /*
  * 소식의 광고 편집 시트(docs/EDITING.md 1절 "화면 내용", 4절 feed "광고 게시물은 content.ts").
@@ -52,7 +52,8 @@ const AD_FIELDS: Field[] = [
 
 /** 편집 모드에서 맨 위 광고 배너를 누르면 */
 export function openBannerSheet(): void {
-  const current = readContent(FEED_BANNER_KEY, FEED_BANNER)
+  // 화면(FeedBanner)과 같은 값으로 연다: 옛 기본 그림 경로면 지금 기본 그림(content.ts sanitizeBanner)
+  const current = sanitizeBanner(readContent<unknown>(FEED_BANNER_KEY, FEED_BANNER))
   openEditSheet<BannerView>({
     title: '소식 배너',
     value: { src: current.src || undefined, label: current.label },

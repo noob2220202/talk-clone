@@ -125,6 +125,7 @@ video3 k000~k022 에 맞추며 본 것. 공용 파일(`components/overlay/*`, `c
 | `feed-ad-full`(video1@22.42) | 1.48 | 46.07 | `[28,200,73,73]`, `[28,292,664,664]` (같은 까닭) | 2.31 |
 | `feed-ad-bottom`(t022) | 2.84 | 17.86 | `[28,48,664,115]` 광고 그림 아랫부분(같은 까닭) | 2.49 |
 
+     (검수 뒤 고침: `feed-ad-top` 의 `[28,968,664,499]` 는 하단 탭 안내 말풍선까지 덮어, 말풍선 둘레 9조각으로 나눴다 → 1.77 대신 2.99. 맨 아래 "검수 뒤 수정", feed 명세 8.2)
      `feed-ad-full` 이 0.83%p 나빠지는 것은 지금은 바로 그 프레임에서 자른 그림이 같은 프레임과 겹쳐 맞던 660×660 자리를 가리게 되어 남은 차이의 몫이 커져서다.
      잰 자리: 바꾼 캡처의 x 360 세로줄에서 회색 자리 970..1466(`feed-ad-top`, 1408..1444 는 말풍선), 294..953(`feed-ad-full`), ~161 까지(`feed-ad-bottom`). 로고 자리는 feed 명세 1.B(21.87초 30,879,69,69)와 5절(22.42초 30,202,69,69).
      배너 자리 · 모서리를 가리지 않고 보고 싶으면 video1@20.4 를 기준으로 하는 캡처를 더할 수 있다(`feed-top` 과 같은 단계 · 가림으로 5.92% — 배너 줄 300..400 에서 18.5% 는 움직이는 바구니 그림).
@@ -134,3 +135,67 @@ video3 k000~k022 에 맞추며 본 것. 공용 파일(`components/overlay/*`, `c
 - 확인할 것: 빈 계정은 시작 화면 다음(`/friends?view=feed`) 맨 위에 이 배너만 보인다(검수 캡처 `compare/_tmp/v3-qa-규칙/empty/friends-feed.png`).
   광고 게시물은 게시물이 2개 이상일 때만 끼므로(`FEED_ADS` position 2) 빈 계정에는 없고 예시 데이터에서 보인다.
 - friends 쪽에서 한 것: `ad-banner-bmart.png` 와 HD 짝을 지우지 않고 두며(friends 명세 5절), 위 값을 다시 쟀다. friends 코드 · 자산은 바꾸지 않았다.
+
+## 후속 2026-12-11 (feed-friends 갈래 — 최종 검수 뒤 후속)
+
+### 처리한 것(구역 안)
+
+- 7 처리: `feed/content.ts` `FEED_BANNER.src` → `'/assets/friends/ad-banner-bmart.png'`, `FEED_ADS[0]` `logoSrc` · `imageSrc` → `''`.
+  로고 칸도 69 × 69 회색(#f4f4f4) 빈 자리로 보이게 했다(`AdPostCard.tsx`, `feed-ad-logo-slot` · 그림 칸 `feed-ad-image-slot`). 편집 모드 광고 게시물 시트로 둘 다 채울 수 있음을 확인.
+  `tools/specs/feed.json` 가림은 7 표 그대로(이유 적음) + 새 캡처 `feed-top-banner`(video1@20.8 — 7 의 20.4 대신: 20.4초는 배너 글자가 옅게 나타나는 중이라 다 나온 20.8초로). feed 명세 1.A · 1.B · 1.C · 5 · 7 · 8.1, api/feed.md.
+- 상단바 선물 그림 4배(`app/assets-hd/friends/topbar-gift.png`)를 기준 모양대로 다시 그림(friends 명세 9.8.1).
+- 친구 탭 다시 들어옴(video3 k113) 상태: 플래그 `friendsLoading='banner-v3'`, 캡처 `friends-v3-reload-white`(f4420) · `friends-v3-reload-fade`(f4437) (friends 명세 9.8.2).
+- 톱니 메뉴 "전체 설정" → `/settings`(기준 영상에는 없는 진입, 웹 근거 — friends 명세 9.8.3). 나머지 세 항목은 그대로.
+
+### 옮긴 것(`_removed/2026-12-11/README.md` 에 적어 주세요 — 이 파일은 통합 담당 몫)
+
+| 옮긴 파일(같은 경로로 `_removed/2026-12-11/` 아래) | 까닭 | 옮기기 전 이름 찾기 |
+|---|---|---|
+| `app/public/assets/feed/ad-banner-bmart-feed.png` · `app/assets-hd/feed/ad-banner-bmart-feed.png` | 영상(t006)에서 자른 흐린 배너 — friends.jpg 배너로 바꿈 | app/src · app/index.html · app/scripts · tools/specs 에서 0회 |
+| `app/public/assets/feed/ad-post-logo.png` · `app/assets-hd/feed/ad-post-logo.png` | 영상(@22.42)에서 자른 흐린 로고 — 빈 자리로 바꿈 | 0회 |
+| `app/public/assets/feed/ad-post-image.png` · `app/assets-hd/feed/ad-post-image.png` | 영상(@22.42)에서 자른 흐린 광고 그림 — 빈 자리로 바꿈 | 0회 |
+| `app/public/assets/feed/topbar-badge-feed.png` · `app/assets-hd/feed/topbar-badge-feed.png` | 영상(t006)에서 자른 그림, 앱에서 쓰지 않음 | 0회 |
+| `app/assets-hd/friends/topbar-gift.png`(옛 4배) | 기준과 모양이 다른 4배 그림 — 같은 경로에 새로 그린 4배를 둠(옛 것은 바이트 그대로 옮김) | (같은 이름으로 바뀜) |
+| `app/assets-hd/friends/topbar-coupon.png`(옛 HD 144×144, 검수 뒤 옮김) | 1배를 lanczos 3배로 키우기만 한 흐린 그림 — 같은 경로에 새로 그린 4배(192×192 벡터, friends 명세 9.8.5)를 둠(옛 것은 바이트 그대로 옮김, `cmp` 같음) | (같은 이름으로 바뀜 — 1배 `TOPBAR_COUPON_SRC` 는 그대로 씀) |
+
+`app/public/assets/feed/` · `app/assets-hd/feed/` 는 이제 비어 있다(`app/scripts/apply-hd-assets.mjs` 는 빈 폴더여도 됨).
+
+### 총괄에게
+
+1. `docs/STATUS.md` "스크린샷이 있어야 채울 것"에 두 줄(7-5 그대로):
+   "소식 광고 게시물 | video1@21.87 · @22.42 · t022 | 광고주 로고 · 광고 그림",
+   "소식 배너(t005 · t006 의 배민B마트 광고) | video1 t006 | 그 그림(그 전까지 친구 보기 옛 배너 돈워리 B마트를 씀)".
+2. 기준값(`compare/_baseline-video3.json`)에 더하거나 바꿀 값:
+   - feed: `feed-top` 2.56 → 2.94(+0.38), `feed-ad-full` 1.48 → 2.31(+0.83) — 둘 다 가림 밖 다른 화소 수는 그대로이고 가린 자리(옛 그림이 같은 프레임에서 잘라 맞던 곳)만큼 분모가 줄어서다(feed 명세 8.1).
+     `feed-ad-top` 2.47 → **2.99**(+0.52 — 검수 뒤 고침: 처음 1.77 은 그림 가림이 하단 탭 안내 말풍선까지 덮은 값. 말풍선을 다시 비교에 넣으니 그 글자 가장자리(영상 번짐 · 글꼴)의 다른 화소가 줄어든 분모에서 두 배 몫이 됐다 — feed 명세 8.2),
+     `feed-ad-bottom` 2.84 → 2.49, 새 `feed-top-banner` 4.79. 나머지 넷 그대로.
+   - friends: 있던 10개 그대로, 새 `friends-v3-reload-white` 1.97(멈추는 때를 f4420 의 바른 시각 134.5 로 고쳐도 같음) · `friends-v3-reload-fade` 2.10.
+3. app-nav(공용 `app/src/app/routeTransitions.ts`, 구역 밖): 친구 탭 → 설정(`/friends` → `/settings`)으로 갈 때 움직임이 없다(지금은 `/more` → `/settings` 만 올라오기 `RISE_MOTION`).
+   이 길은 기준 영상에 없어(웹 근거로 연 진입) 움직임 자료가 없다 — 더보기 → 설정과 같게 할지 판단해 주세요. 뒤로 나가는 움직임은 `/settings` 에서 나가는 쪽 규칙(아래로 밀기)이라 그대로 맞는다.
+4. (처리함 — 검수 뒤) `topbar-coupon.png` 의 HD 는 1배를 lanczos 3배로 키운 흐린 그림(144×144)이었다. 4배(192×192) 벡터로 다시 그렸고 옛 것은 `_removed/2026-12-11/` 로 옮겼다(위 "옮긴 것", friends 명세 9.8.5).
+5. `--empty` 검사: 새 friends 캡처 둘은 `friends-v3-top` · `-menu` · `-press-my-profile` 처럼 첫 단계(없는 친구 `friend-birthday-1`)에서 멈춘다. 플래그 화면 자체는 빈 계정에서 페이지 오류 0.
+
+
+### 검수 뒤 수정(2026-12-11, feed-friends 갈래 — 검수 minor 넷)
+
+| 지적 | 처리(구역 안) | 근거 · 값 |
+|---|---|---|
+| `friends-v3-reload-white` 를 멈추는 83.5ms 는 f4419 의 시각, f4430 은 흰 자리가 아님 | `bannerReveal.ts` `BANNER_REVEAL_AT.f4420` 134.5, `tools/specs/friends.json` `currentTime = 134.5`, 명세 9.8.2 흰 자리 f4416~f4429 | `frame-times.csv` n 번째 줄 = f(n−1): f4420 164.766733(+134.5ms). 배너 자리 흰 화소 f4429 100% · f4430 85.0%. 값 1.97 그대로(friends 명세 9.8.5) |
+| `topbar-coupon.png` HD 가 1배를 키우기만 한 흐린 그림 | 192×192 벡터 4배로 다시 그림, 옛 것은 `_removed/2026-12-11/` | 줄여 견준 차 lanczos3 3.254(옛 HD 2.498 은 1배를 키운 것이라 돌아오는 값), 겹쳐 잰 가장자리 차 0.38 이하(friends 명세 9.8.5) |
+| `feed-ad-top` 그림 가림이 하단 탭 안내 말풍선까지 덮음 | 가림을 말풍선 둘레 9조각으로 나눔(말풍선 알약 · 꼬리는 비교) | 1.77 → 2.99 — 위 "총괄에게" 2, feed 명세 8.2 |
+| 옛 기본 그림 경로가 저장된 값 · 백업이면 깨진 그림 | `feed/content.ts` `sanitizeBanner`(새) · `sanitizeAds` 가 옛 경로를 지금 기본값으로 읽음(배너 → friends 배너, 로고 · 그림 → 빈 자리). `FeedBanner` · 배너 시트가 `sanitizeBanner` 를 씀 | 옛 값을 넣어 찍어도 배너는 기본 배너와 화소가 같고 로고 · 그림은 #f4f4f4 빈 자리, 옮긴 파일 요청 0(feed 명세 8.2, api/feed.md 2절) |
+
+- 참고(구역 밖, 고치지 않음): `app/android/app/src/main/assets/public/` 은 git 이 무시하는 옛 빌드 결과다. 지금 그 안에 옮긴 feed 그림 다섯 장과 옛 기본값이 든 `FriendsTab-*.js` 가 남아 있다.
+  다음 APK 빌드(`npm run build` → `hd-assets` → Capacitor 복사)에서 새 `dist` 로 바뀌어야 한다 — APK 를 만들 때 그 폴더에 옛 그림이 남지 않는지 확인해 주세요.
+
+## 통합 처리 (2026-12-11 후속, 통합 담당)
+
+- 옮긴 것 10개(feed 8 · topbar-gift · topbar-coupon 옛 HD): `_removed/2026-12-11/README.md` "후속" 절에 까닭 · 이름 찾기 · 되돌리는 법을 적었다.
+  feed 이름은 `feed/content.ts` 의 옛 경로 상수(RETIRED_*)와 그 시험에만 남아 있고, 소식 보기를 예시 · 빈 계정으로 열어 옮긴 그림 요청 0건 · HTTP 4xx 0건을 확인했다(`compare/_tmp/fu-integrate/empty-check.mjs`).
+- 총괄에게 1: STATUS "스크린샷이 있어야 채울 것"에 두 줄을 넣었다. · 2: 새 기준값 `compare/_baseline-video3b.json` 에 feed(feed-top 2.94 · feed-top-banner 4.79 · feed-ad-top 2.99 · feed-ad-full 2.31 · feed-ad-bottom 2.49)와
+  friends 새 둘(friends-v3-reload-white 1.97 · friends-v3-reload-fade 2.10)을 넣고, 앞 기준보다 0.3%p 넘게 높은 셋(feed-top · feed-ad-top · feed-ad-full)의 까닭을 STATUS "남은 차이"에 적었다.
+- 3(친구 탭 → 설정 움직임): **넣지 않음**(바로 바뀜 그대로). 친구 탭에서 여는 다른 화면(검색 · 내 프로필)은 옅어지며 나타나고(video3) 더보기 → 설정은 올라오기라,
+  이 앱은 같은 화면도 어디서 여느냐에 따라 움직임이 다르다(방 → 친구 프로필은 올라오기, 친구 탭 → 내 프로필은 옅어지기). 그래서 친구 탭 → 설정이 어느 쪽인지 정할 근거가 없다 — STATUS "미확인"(친구 줄 → 친구 프로필과 같은 다룸).
+- 요청서 3(내 프로필 줄 퍼짐): 공용 `rectFrom="pointer"` 를 `MyProfile.tsx` 에 켰다(docs/requests/video3-chrome.md 통합 처리 2).
+- 참고(APK 옛 빌드 복사본): 할 일 없음. Capacitor 의 복사(`npx cap sync`/`copy`)는 `app/android/app/src/main/assets/public` 을 **지운 뒤** 새 `dist` 를 복사한다
+  (`app/node_modules/@capacitor/cli/dist/tasks/copy.js` `copyWebDir`: `remove(nativeAbsDir)` → `copy(webAbsDir, nativeAbsDir)`). GitHub Actions 는 새로 받은 저장소에서 빌드하고 이 폴더는 git 이 무시한다(`app/android/.gitignore` 96행).

@@ -3,7 +3,7 @@
  * buildSeed 는 순수 함수다: 같은 now·state 면 언제나 같은 결과(테스트가 확인한다).
  *
  * 내용은 담당 묶음별 파일에 있다(한 파일에 담당은 하나. docs/api/data.md "더미 파일 담당"):
- *   friends.ts(friends) · chats.ts(chats) · room.ts(room) · feed.ts(feed) · search.ts(search) · friend-add.ts(friend-add)
+ *   friends.ts(friends) · chats.ts(chats) · room.ts(room) · feed.ts(feed) · search.ts(search) · friend-add.ts(friend-add) · profile.ts(data — 친구 프로필 길)
  * 이 파일은 그것들을 모아 저장소 모양으로 바꾸고, 나머지 친구를 이름 생성기로 채운다.
  */
 import type { AvatarSpec } from '@/data/avatar'
@@ -14,6 +14,7 @@ import { FEED_FRIENDS, POSTS } from '@/data/seed/feed'
 import { EMPTY_ROOM, PHONE_FRIENDS } from '@/data/seed/friend-add'
 import { BIRTHDAY_FRIENDS, FRIEND_COUNT, LIST_TOP_FRIENDS, O_SECTION_FRIENDS, UPDATED_FRIENDS } from '@/data/seed/friends'
 import { ME } from '@/data/seed/me'
+import { PROFILE_FRIEND_EXTRAS, PROFILE_POSTS, PROFILE_ROOM, PROFILE_ROOM_MESSAGES } from '@/data/seed/profile'
 import { createRng, makeFriendName, makeStatus } from '@/data/seed/random'
 import { ROOM_MESSAGES } from '@/data/seed/room'
 import { RECENT_SEARCHES, SEARCH_FRIENDS, SEARCH_MESSAGES } from '@/data/seed/search'
@@ -31,8 +32,10 @@ import { ME_ID, SYSTEM_SENDER_ID, type ChatRoom, type Friend, type Me, type Mess
  * 7: 검색 "남" 메시지 0번(12월 7일 일반 방)을 상대 글로 바꿨다(결과 줄 그림이 기준처럼 파랑 기본 그림 — seed/search.ts).
  * 8: 마지막 개인정보 점검(2026-12-10)으로 친구·소식·채팅·검색 더미 몇 개를 다시 지었다(기준 값의 짜임을 따르거나 기준 이름을 품던 값).
  * 9: 채널 방 11개의 그림을 영상에서 자른 로고(지운 파일)에서 자리 표시 photo(hue)로 바꿨다(2026-12-11, seed/chats.ts — docs/requests/video3-chrome.md 1).
+ * 10: 나에 설정 화면의 전화번호·이메일(가짜 값)을 더했다(2026-12-11, seed/me.ts — 화면 내용 기본값에 있던 것을 데이터로 옮김).
+ *     친구 프로필 길을 더했다(seed/profile.ts — 소식 쓴 사람과의 1:1 방, 배경 자리, 게시물 13개).
  */
-export const SEED_VERSION = 9
+export const SEED_VERSION = 10
 
 /**
  * 어느 순간의 모습으로 심을지.
@@ -80,7 +83,8 @@ const NAME_SEED = 20261209
 function buildFriends(now: number): Friend[] {
   const fixed = FIXED_FRIENDS.map((seed, i): Friend => {
     const { birthdayToday, profileUpdated, ...rest } = seed
-    const friend: Friend = { ...rest, addedAt: now - (400 + i) * DAY }
+    // 다른 묶음 파일의 친구에게 덧붙이는 칸(프로필 길의 배경 — seed/profile.ts)
+    const friend: Friend = { ...rest, ...PROFILE_FRIEND_EXTRAS[seed.id], addedAt: now - (400 + i) * DAY }
     if (birthdayToday) friend.birthday = monthDayOf(now)
     if (profileUpdated) friend.profileUpdatedAt = stamp(now, profileUpdated)
     return friend
@@ -169,8 +173,8 @@ export function buildSeed(now: number, state: SeedState = 'screenshot'): SeedDat
   const friendsById = new Map(friends.map((f) => [f.id, f]))
   const rooms: ChatRoom[] = []
   const messages: Omit<Message, 'id'>[] = []
-  for (const seed of [...ROOMS, EMPTY_ROOM]) {
-    const detailed = ROOM_MESSAGES[seed.id]
+  for (const seed of [...ROOMS, PROFILE_ROOM, EMPTY_ROOM]) {
+    const detailed = ROOM_MESSAGES[seed.id] ?? PROFILE_ROOM_MESSAGES[seed.id]
     const own = detailed ? detailed.map((m) => toMessage(seed, friendsById, m, now)) : simpleMessages(seed, friendsById, now)
     const extra = (SEARCH_MESSAGES[seed.id] ?? []).map((m) => toMessage(seed, friendsById, m, now))
     // 검색용 메시지를 시각 순으로 끼운다(같은 시각이면 검색용이 앞). 마지막 메시지는 방 담당이 적은 것 그대로다.
@@ -189,7 +193,7 @@ export function buildSeed(now: number, state: SeedState = 'screenshot'): SeedDat
     rooms.push(room)
     messages.push(...roomMessages)
   }
-  const posts: Post[] = POSTS.map(({ at, ...post }) => ({ ...post, createdAt: stamp(now, at) }))
+  const posts: Post[] = [...POSTS, ...PROFILE_POSTS].map(({ at, ...post }) => ({ ...post, createdAt: stamp(now, at) }))
   const recentSearches: RecentSearch[] = RECENT_SEARCHES.map(({ at, ...entry }) => ({ ...entry, searchedAt: stamp(now, at) }))
   return { me: ME, friends, rooms, messages, posts, recentSearches }
 }

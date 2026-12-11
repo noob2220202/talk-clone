@@ -18,6 +18,8 @@ import { useUnreadTotal } from '@/data/hooks'
  *   - 주소 기록을 어떻게 쌓는지는 components/chrome/tabNavigation.ts(ARCHITECTURE 9절 "하단 탭 이동 기록").
  *     그 판단에 쓰도록 탭 화면이 보일 때마다 "몇 번째 기록에서 어느 탭을 보았는지"를 적는다(TabEntryRecorder).
  * 안내 말풍선: 기본으로 떠 있고 × 를 누르거나 쇼핑 탭을 열면(video1 t127, ShopTab) 닫힌다. 검수용으로 getFlag('promoTooltip', true) 로 끌 수 있다.
+ * 앱을 연 직후 불러오는 중(video1 t001, 플래그 moreLoading — 더보기 탭이 그 순간을 그린다): 하단 탭 배지·더보기 점과 말풍선 왼쪽 그림이 아직 없다.
+ *   그 순간을 멈춰 보는 검수용 플래그라 여기서 한 번 읽어 두 부품에 넘긴다(평소 앱은 기다림을 재현하지 않는다 — COMMON "불러오는 중 화면").
  * 채팅 탭 배지의 자동 값(안 읽은 수 합계): 저장소 값(useUnreadTotal)을 여기서 읽어 tabBadges 에 적는다(UnreadTotalSync).
  *   탭 틀은 어느 탭에서나 떠 있으므로 채팅 탭을 열지 않아도 맞는다(video1 t002 의 하단 탭에서 이미 128).
  *   처음 읽기 전(undefined)에는 적지 않는다 — 그동안 배지는 prepareData() 가 읽어 둔 값을 쓴다(tabBadges.ts autoUnreadTotal).
@@ -25,6 +27,7 @@ import { useUnreadTotal } from '@/data/hooks'
 export function TabLayout() {
   const dismissed = usePromoTooltip((s) => s.dismissed)
   const promo = getFlag('promoTooltip', true) && !dismissed ? PROMO_TOOLTIP : null
+  const loading = getFlag('moreLoading', false)
 
   return (
     <div className="flex h-full flex-col bg-surface">
@@ -34,8 +37,8 @@ export function TabLayout() {
         <Outlet />
       </div>
       <div className="relative z-30 shrink-0">
-        {promo && <PromoTooltip text={promo.text} />}
-        <BottomTabBar />
+        {promo && <PromoTooltip text={promo.text} iconPending={loading} />}
+        <BottomTabBar loading={loading} />
       </div>
     </div>
   )

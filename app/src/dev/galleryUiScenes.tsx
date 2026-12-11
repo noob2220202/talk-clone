@@ -207,6 +207,17 @@ export function PressScene() {
       <Pressable shape="rect" data-testid="g-press-rect" className="absolute top-300 left-300 h-88 w-117 fs-29 font-semibold text-[#1775ce]">
         확인
       </Pressable>
+      {/* 누른 자리에서 퍼지는 칸 눌림: video3 k015 친구 탭 내 프로필 줄과 같은 칸(x 31..369 · y 54..156 을 아래로 옮김)·색(검정 3.5%)·진해짐 0.1초 */}
+      <Pressable
+        shape="rect"
+        rectFrom="pointer"
+        data-testid="g-press-rect-pointer"
+        pressColor="rgba(0,0,0,0.035)"
+        pressInDuration={0.1}
+        className="absolute top-454 left-31 h-102 w-338 text-left fs-25"
+      >
+        누른 자리에서 퍼짐
+      </Pressable>
     </>
   )
 }

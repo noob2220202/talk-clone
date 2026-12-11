@@ -52,6 +52,9 @@
 | `talkId` | string | QR 카드의 아이디(friend-add-qr.jpg). 더미 `gildong` |
 | `avatar` | AvatarSpec | 민트 기본 프로필(friends.jpg 상단바) |
 | `statusMessage?` | string | 없음 |
+| `background?` | string | 프로필 배경 그림 주소. 없음 |
+| `phone?` | string | 설정 화면 내 이름 아래 전화번호(스크린샷 3 #32). 화면에 보이는 그대로의 글. 예시 계정 `'+82 10-0000-0000'`(기준의 꼴을 0 으로 채운 가짜), 빈 계정 `''`. 칸이 없으면(이 칸이 생기기 전 저장소) 설정 화면이 옛 화면 내용 값을 쓴다(docs/api/settings.md 2절). 2026-12-11 후속에 더함 |
+| `email?` | string | 설정 화면 카카오계정 줄 아래 작은 글자(#32). 예시 계정 `'gildong.hong@example.com'`, 빈 계정 `''`. 규칙은 `phone?` 과 같음 |
 
 ### Friend
 | 필드 | 형 | 뜻 · 근거 |
@@ -198,6 +201,7 @@ function Feed() {
 | `general` | video2 일반 채팅방(목록 5번 줄) | 1:1 `하늘`(파랑 기본 그림). 어제 오후 9:50~9:57 대화 21개(긴 글 + 전체보기, 하트 공감, 아주 긴 글, 답장 + 큰 이모지, 사진, 마지막 이모티콘 + 웃음 공감). 그 앞에 검색용 글 2개(12월 7일·12월 4일, 둘 다 상대 글) |
 | `empty` | video1 t070 빈 1:1 방 | 1:1 `한유진`(파랑 기본 그림, 전화 `01000000002`). 메시지 0, 목록에 없음 |
 | `library` | 채팅 목록 1번 줄(기준은 알림톡 방) | 같은 꼴의 일반 더미 채널 `새봄도서관`: 미리보기 1줄+…, 오늘 오후 2:03, 안 읽은 수 0(영상 상태 4). 줄의 testid `chats-row-library` |
+| `direct-profile`(`ROOM_ID.profile`) | video3 k090~k103 친구 프로필 길(방 → 상대 프사 → 배경·게시물 있는 친구 프로필) | 1:1 `햇살가득한오후`(소식 쓴 사람, 자리 표시 사진 그림). 40일 전 대화 3개라 채팅 목록 맨 아래, 안 읽은 수 0. 상대에게 배경 자리(#767676 한 색)와 게시물 16개(소식 3 + 13). `seed/profile.ts`, 2026-12-11 후속 |
 
 그 밖의 방 id 는 `data/seed/chats.ts` 에 있다(`direct-a`, `gift`, `kfc`, `wallet`, `group-club`, `direct-b`, `team-1`, … `iwinv`, `extra-1`~`extra-10`).
 `alimtalk`·`open-1`·`open-2` 는 없다.
@@ -206,7 +210,7 @@ function Feed() {
 
 | 파일 | 내용 |
 |---|---|
-| `seed/index.ts` | `buildSeed(now, state)` — 순수 함수. 담당 파일들을 모아 저장소 모양으로 바꾸고 나머지 친구를 이름 생성기로 채운다. 메시지는 모두 `unreadOverride: 0`(기준 화면은 모두 읽힌 상태, E5). **`SEED_VERSION`**(지금 8) |
+| `seed/index.ts` | `buildSeed(now, state)` — 순수 함수. 담당 파일들을 모아 저장소 모양으로 바꾸고 나머지 친구를 이름 생성기로 채운다. 메시지는 모두 `unreadOverride: 0`(기준 화면은 모두 읽힌 상태, E5). **`SEED_VERSION`**(지금 10) |
 | `seed/ids.ts` | 여러 파일이 함께 가리키는 id(`ROOM_ID`, `FRIEND_ID`) |
 | `seed/shapes.ts` | 더미의 꼴(`FriendSeed`, `RoomSeed`, `MessageSeed`, `PostSeed`, `RecentSearchSeed`) |
 | `seed/friends.ts` | 친구 탭: 업데이트 13, 생일 5, 목록 맨 위 9줄, 'ㅇ' 칸 12줄, `FRIEND_COUNT` |
@@ -215,13 +219,15 @@ function Feed() {
 | `seed/feed.ts` | 게시물 5와 쓴 사람 1명 |
 | `seed/search.ts` | 검색 "남"용 친구 21명·메시지 3개, 최근 검색어 4 |
 | `seed/friend-add.ts` | 번호로 찾는 친구 2명, 빈 방 |
-| `seed/me.ts` | 나 |
+| `seed/profile.ts` | 친구 프로필 길(video3 k090~k103): 소식 쓴 사람과의 1:1 방(대화 3개, 40일 전), 그 친구의 배경 자리, 게시물 13개(16~28일 전) |
+| `seed/me.ts` | 나(`홍길동`, 설정 화면의 가짜 전화번호·example.com 이메일) |
 | `seed/random.ts` | 씨앗 고정 난수(mulberry32), 이름·상태 메시지 생성기 |
 | `seed/when.ts` | `when(며칠 전, 'HH:mm')` — 시각 적는 법 |
-| `seed/avatars.ts` | `tone()`, `photo()`, `group()` |
+| `seed/avatars.ts` | `tone()`, `photo()`, `group()`, `backgroundPlaceholder()`(프로필 배경 자리, #767676 한 색 SVG data URL) |
 
 맞춘 수량: 친구 1496(= 고정 70 + 생성 1426, video1 "친구 1496"), 업데이트 프로필 13, 오늘 생일 5(friends.jpg), 채팅 배지 124(chats.jpg) — 영상 상태로는 128,
-게시물 5(6번째 이후는 영상에 없음), 최근 검색어 4(t089).
+게시물 5(6번째 이후는 영상에 없음) + 친구 프로필 길 13(소식 쓴 사람, 소식 5보다 오래되어 소식 끝에 붙음 — 소식 검사 자리 밖), 최근 검색어 4(t089).
+채팅 목록은 36방 + 친구 프로필 길의 1:1 방 1(가장 오래되어 맨 아래, 안 읽은 수 0 — 배지 그대로).
 채팅 목록 26줄의 종류·순서·시각 표기·안 읽은 수·미리보기 줄 수는 `data/seed.test.ts` 의 표와 같다.
 
 **화면 담당이 자기 영역의 더미를 고치는 법**
@@ -376,9 +382,10 @@ await __talkDb.rooms.update('library', { unreadCount: 9 })            // 값 바
 | `seed/feed.ts` | feed | 소식 게시물(`POSTS`)과 그 쓴 사람(`FEED_FRIENDS`) |
 | `seed/search.ts` | search | 검색 "남"을 위한 친구(`SEARCH_FRIENDS`)·메시지(`SEARCH_MESSAGES`), 최근 검색어(`RECENT_SEARCHES`) |
 | `seed/friend-add.ts` | friend-add | 번호로 찾는 친구(`PHONE_FRIENDS`, `PURPLE_FRIEND_PHONE`, `EMPTY_ROOM_FRIEND_PHONE`)와 빈 방(`EMPTY_ROOM`) |
+| `seed/profile.ts` | data(profile 묶음 길) | 친구 프로필 길(video3 k090~k103): 소식 쓴 사람과의 1:1 방(`PROFILE_ROOM`·`PROFILE_ROOM_MESSAGES`), 그 친구에게 덧붙이는 배경(`PROFILE_FRIEND_EXTRAS` — `buildFriends` 가 합침), 게시물 13개(`PROFILE_POSTS`, 소식 글보다 오래됨). 2026-12-11 후속 |
 | `seed/index.ts` | data | 모아서 저장소 모양으로 바꾸기(`buildSeed`), 나머지 친구를 이름 생성기로 채우기, `SEED_VERSION` |
 | `seed/ids.ts`, `seed/shapes.ts` | data | 여러 파일이 함께 가리키는 id(`ROOM_ID`, `FRIEND_ID`), 더미의 꼴(형). 새 id·필드가 필요하면 data 에 요청 |
-| `seed/me.ts`, `seed/random.ts`, `seed/when.ts`, `seed/avatars.ts` | data | 나(`홍길동`), 이름·상태 메시지 생성기, 시각 적는 법(`when`), 그림 도우미(`tone`·`photo`·`group`) |
+| `seed/me.ts`, `seed/random.ts`, `seed/when.ts`, `seed/avatars.ts` | data | 나(`홍길동`, 설정 화면의 가짜 번호·이메일), 이름·상태 메시지 생성기, 시각 적는 법(`when`), 그림 도우미(`tone`·`photo`·`group`, 프로필 배경 자리 `backgroundPlaceholder()` — #767676 한 색 SVG data URL, 흰 글자가 얹히는 자리) |
 | `seed.test.ts` | data | 더미 표 검사. 더미를 바꿔 깨지면 의도한 변경인지 보고 data 에 고쳐 달라고 요청 |
 
 **서로 걸린 값**(한쪽을 바꾸면 다른 담당과 맞춰야 한다. `seed.test.ts` 가 지킨다):
@@ -392,6 +399,7 @@ await __talkDb.rooms.update('library', { unreadCount: 9 })            // 값 바
 - 채팅 탭 배지 124 / 영상 상태 128 = chats 의 안 읽은 수 합(+ `VIDEO_UNREAD`).
 - 빈 방 이름 = `01000000002` 친구 이름(friend-add). room 의 `room-empty` 검사가 이 이름 자리(폭 130)를 가리므로 그 안에 드는 길이여야 한다. 결과 카드 이름 자리(폭 160, 가운데 맞춤)도 같다.
 - 1:1 상대·번호 친구(chats·friend-add)도 친구 목록에 들어간다. 목록 맨 위 9줄·'ㅇ' 칸 12줄 사이에 오지 않는 이름이어야 한다(`seed.test.ts` 가 지킨다).
+- 친구 프로필 길(data, `seed/profile.ts`)의 상대 = 소식 쓴 사람(feed `FEED_FRIENDS`). 그 친구의 그림이 기본 그림으로 바뀌면 프로필 사진 크게가 열리지 않는다. 게시물 13개는 소식 글(15일 전)보다 오래되어야 소식 화면 끝에 붙고(소식 검사 자리 그대로), 방 대화(40일 전)는 다른 방보다 오래되어야 채팅 목록 맨 아래다(`seed.test.ts` '친구 프로필 길').
 
 **고치는 법**: 5절. 줄이면 — 자기 파일만 고치고 `npm --prefix app run test` 로 확인한 뒤, 바꾼 것을 `docs/requests/<담당>.md` 에 적어 data 에 알린다
 (`SEED_VERSION`·`seed.test.ts` 는 data 가 고친다). 이름·문장은 새로 짓고 기준을 고쳐 쓰지 않는다(COMMON 1.2).
@@ -478,12 +486,13 @@ setClockState({ mode: 'real' }) // 실제 시각으로
 - 단, 꼭 있어야 하는 칸은 비울 수 없고 숫자 칸은 유한한 숫자여야 한다. 어기면 `Error`(무슨 칸인지 적힌 한국어)를 던지고 아무것도 바꾸지 않는다(`assertRow`·`ROW_RULES`, `data/edit/shared.ts`).
   나: `name`·`talkId`·`avatar` / 친구: `name`·`avatar`·`addedAt` / 방: `kind`·`title`·`avatar`·`unreadCount` / 메시지: `roomId`·`senderId`·`kind`·`createdAt` /
   게시물: `authorId`·`kind`·`createdAt`·`photos`·`likeCount`·`commentCount` / 최근 검색어: `query`·`searchedAt`. 숫자 칸: 위의 시각·수와 `profileUpdatedAt`·`memberCount`·`unreadOverride`(있을 때).
+  글 칸(있을 때 글이어야 함, `RowRule.texts`): 나의 `phone`·`email`(설정 화면이 그대로 글자로 그린다 — 2026-12-11 후속).
   왜: 메시지의 시각을 비우거나 `NaN` 을 넣으면 그 메시지가 색인(`[roomId+createdAt]`)에서 빠져 화면에서 사라지고, 화면에서 다시 고칠 수도 지울 수도 없게 된다.
 - 시각을 주지 않으면 지금(`now()`, 시계). 새 id 는 `<종류>-<무작위 8자>`(`friend-k3j9x0qa`, `room-…`, `post-…`, `search-…`, `photo-…`)이고 메시지 번호는 자동 증가다.
 
 | 함수 | 하는 일 · 정한 것 |
 |---|---|
-| `updateMe(patch)` | 내 이름·그림·상태 메시지·카톡 아이디 |
+| `updateMe(patch)` | 내 이름·그림·상태 메시지·카톡 아이디·배경, 설정 화면의 전화번호·이메일(`phone`·`email` — `''` 은 비운 것으로 칸이 남는다, `undefined` 는 칸을 지워 옛 화면 내용 값으로 돌아간다) |
 | `addFriend(input) → id` | 친구 더하기. `addedAt`(친구가 된 시각, "친구추가순") 기본 지금. **한 번호에는 친구 하나만**: 같은 번호(숫자만 견줌)의 다른 친구가 있으면 Error `같은 번호의 친구가 이미 있습니다(이름)` — 찾기가 그 번호의 첫 친구만 돌려주므로. `updateFriend` 도 번호를 바꿀 때 같은 규칙(번호를 그대로 두면 보지 않는다). 모든 시트가 이 오류 글을 알림으로 보인다 |
 | `updateFriend(id, patch)` | 이름·그림이 바뀌면 같은 트랜잭션에서 따라 고친다: 그 친구와의 1:1 방 이름·그림(방에서 따로 바꾸지 않은 경우 = 옛 값과 같을 때만), 그 친구가 보낸 메시지의 `senderName`·`senderAvatar`, 방 참여자 목록(`members`). 게시물 머리는 읽을 때 붙으므로 저절로 따라간다 |
 | `deleteFriend(id)` | 친구만 지운다. 그 친구와의 방·메시지는 남는다(방 이름·말풍선 이름은 저장된 그대로). 그 친구의 게시물은 남지만 소식에서는 빠진다(`useFeedPosts` 는 쓴 사람이 없는 글을 그리지 않는다) |
@@ -697,7 +706,7 @@ node tools/shot.mjs chats out.png --eval "window.__talkEdit.clock.setClockTo(Dat
 
 | 주제 | 정한 것 | 이유 |
 |---|---|---|
-| 빈 계정의 나 | 이름 `나`, 민트 기본 그림, 상태 메시지 없음, 카톡 아이디 `''` | EDITING 1절. 색은 예시 데이터의 나와 같게(근거가 없어 정한 값) |
+| 빈 계정의 나 | 이름 `나`, 민트 기본 그림, 상태 메시지 없음, 카톡 아이디 `''`, 전화번호·이메일 `''`(설정 화면의 두 줄이 빈 글 — 예시 계정 값이 보이지 않게, 2026-12-11 후속) | EDITING 1절. 색은 예시 데이터의 나와 같게(근거가 없어 정한 값) |
 | 그림 없이 만든 방 | 파랑 기본 그림 | 근거가 없어 정한 값(일반 방 상대 `하늘` 과 같은 색) |
 | 새 id | `<종류>-<무작위 8자>` | 시계를 멈춰 두면 시각으로 만든 id 가 겹친다 |
 | 안 읽은 수(목록 배지) | 메시지를 더해도 저절로 바뀌지 않는다. 방 시트에서 정한다. 평소의 `sendMessage` 는 예전처럼 0, 방에 들어가면 0 | EDITING 2.4 "room unreadCount 는 자동으로 바꾸지 않는다" |

@@ -15,8 +15,10 @@ import { usePromoTooltip } from '@/components/chrome/promoTooltipStore'
  *   글자 칸 오른쪽에 56 을 비워 둔다(× 자리 + 사이). 기준 문구는 우리 글꼴로 글자 칸이 약 174 라 알약이 최소 폭 294 그대로다
  *   (캡처: 알약 355..648, 글자 잉크 418..591, × 609..623).
  * 언제: 앱을 켠 뒤 모든 탭 화면에 떠 있다(TabLayout). × 를 눌렀을 때의 모습은 영상에 없다. 닫기 단추이므로 누르면 닫히게 했다(미확인).
+ * 앱을 연 직후 불러오는 중(video1 t001)에는 말풍선은 떠 있는데 왼쪽 그림만 아직 없고 글자는 그림이 있을 때(t002)와 같은 자리다
+ *   → iconPending 이면 그림 자리는 남기고 그림만 숨긴다(TabLayout 이 플래그 moreLoading 일 때 켠다).
  */
-export function PromoTooltip({ text }: { text: string }) {
+export function PromoTooltip({ text, iconPending = false }: { text: string; iconPending?: boolean }) {
   const dismiss = usePromoTooltip((s) => s.dismiss)
   return (
     <div
@@ -24,7 +26,7 @@ export function PromoTooltip({ text }: { text: string }) {
       data-testid="promo-tooltip"
       className="absolute bottom-full left-354.5 mb-10.5 flex h-60.5 max-w-365.5 min-w-294 items-center r-30.25 bg-tooltip pr-56"
     >
-      <PromoBadgeIcon />
+      <PromoBadgeIcon hidden={iconPending} />
       <span className="ml-8.5 min-w-0 truncate fs-21.5 leading-32 font-medium text-white">{text}</span>
       <button type="button" aria-label="안내 닫기" onClick={dismiss} className="absolute top-8.25 right-10 flex size-44 items-center justify-center">
         <svg viewBox="609 1418 15 15" className="size-15" fill="none" stroke="#aaaaaa" strokeWidth={2.4} strokeLinecap="round" aria-hidden="true">
@@ -50,9 +52,9 @@ const BADGE_PATH = (() => {
   return `M${pts.join(' L')} Z`
 })()
 
-function PromoBadgeIcon() {
+function PromoBadgeIcon({ hidden }: { hidden: boolean }) {
   return (
-    <svg viewBox="376 1410 33 32" className="ml-21.5 h-32 w-33 shrink-0" aria-hidden="true">
+    <svg viewBox="376 1410 33 32" className={`ml-21.5 h-32 w-33 shrink-0 ${hidden ? 'invisible' : ''}`} aria-hidden="true">
       <path d={BADGE_PATH} fill="#06bbf6" />
       <path d="M386 1432 L399 1419.5" stroke="#ffffff" strokeWidth={3.4} strokeLinecap="round" />
       <circle cx={387} cy={1421.5} r={2.3} fill="#ffffff" />

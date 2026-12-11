@@ -10,7 +10,7 @@ export const ME_ID = 'me'
 /** 앱 안내 문구("…님이 들어왔습니다")의 보낸 사람 id. 예시 데이터·쓰기 함수·읽음 숫자·사람 고르기가 모두 이 값을 본다 */
 export const SYSTEM_SENDER_ID = 'system'
 
-/** 나 (friends.jpg 상단바, friend-add-qr.jpg 의 QR 카드) */
+/** 나 (friends.jpg 상단바, friend-add-qr.jpg 의 QR 카드, 스크린샷 3 #32 설정 화면의 내 정보 줄·카카오계정 줄) */
 export interface Me {
   id: typeof ME_ID
   name: string
@@ -20,6 +20,14 @@ export interface Me {
   statusMessage?: string
   /** 프로필 배경 그림('img:<id>' 또는 자산 경로). 없으면 기본 배경(회색) — video3 k017·k092 */
   background?: string
+  /**
+   * 설정 화면의 내 이름 아래 전화번호(#32). 화면에 보이는 그대로의 글이다(예시 계정은 기준과 같은 꼴의 가짜 '+82 10-0000-0000').
+   * 빈 글('')이면 그 자리 글자만 비운다(빈 계정). 칸이 없으면(이 칸이 생기기 전에 저장된 나) 설정 화면이 옛 화면 내용 값을 쓴다
+   * (screens/settings/account.ts)
+   */
+  phone?: string
+  /** 설정 화면 카카오계정 줄 아래 작은 글자(#32). phone 과 같은 규칙. 예시 계정은 example.com 주소 */
+  email?: string
 }
 
 /** 친구 (friends.jpg, video1 t010~t018 친구 목록) */

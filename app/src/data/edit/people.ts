@@ -9,7 +9,10 @@ import { ME_ID, type Friend, type Me } from '@/data/types'
 import { now } from '@/lib/clock'
 import { normalizePhone } from '@/lib/phone'
 
-/** 내 프로필(이름·그림·상태 메시지·카톡 아이디)을 고친다. 값을 undefined 로 주면 그 필드를 비운다 */
+/**
+ * 내 프로필(이름·그림·상태 메시지·카톡 아이디·배경, 설정 화면의 전화번호·이메일)을 고친다. 값을 undefined 로 주면 그 필드를 비운다.
+ * 전화번호·이메일을 "비운 것"으로 두려면 빈 글('')을 준다(칸이 없으면 설정 화면이 옛 화면 내용 값을 쓴다 — Me.phone).
+ */
 export async function updateMe(patch: Partial<Omit<Me, 'id'>>): Promise<void> {
   await editTransaction([db.me], async () => {
     const me = (await db.me.get(ME_ID)) ?? EMPTY_ME

@@ -11,6 +11,8 @@ export const ROOM_ID = {
   empty: 'empty',
   /** 채팅 목록 맨 위 줄. 기준의 알림톡 방 자리를 같은 꼴의 일반 더미 방으로 채웠다(알림톡은 만들지 않는다) */
   top: 'library',
+  /** 친구 프로필 길(video3 k090~k103)의 1:1 방. 상대 = 소식 쓴 사람, 채팅 목록 맨 아래(seed/profile.ts) */
+  profile: 'direct-profile',
 } as const
 
 /** 친구 id */

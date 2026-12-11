@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ME_ID, type FeedPost } from '@/data/types'
 import { fromAdView, newAdView, toAdView } from '@/screens/feed/adSheets'
-import { FEED_ADS, sanitizeAds } from '@/screens/feed/content'
+import { FEED_ADS, FEED_BANNER, sanitizeAds, sanitizeBanner } from '@/screens/feed/content'
 import { newPostView, photosOf, shapeOf, toPostInput, toPostView } from '@/screens/feed/postSheet'
 
 /*
@@ -110,5 +110,28 @@ describe('광고 게시물 값', () => {
     const b = newAdView()
     expect(a.id).not.toBe(b.id)
     expect(a.position).toBe(2)
+  })
+  it('옛 기본 그림 경로(2026-12-11 에 뺀 흐린 그림)는 빈 글자 = 회색 빈 자리로, 고른 사진 · 다른 경로는 그대로', () => {
+    const saved = { ...FEED_ADS[0], logoSrc: '/assets/feed/ad-post-logo.png', imageSrc: '/assets/feed/ad-post-image.png' }
+    expect(sanitizeAds([saved])).toEqual(FEED_ADS)
+    expect(sanitizeAds([{ ...saved, logoSrc: 'img:logo', imageSrc: '/assets/friends/ad-banner-bmart.png' }])[0]).toMatchObject({
+      logoSrc: 'img:logo',
+      imageSrc: '/assets/friends/ad-banner-bmart.png',
+    })
+  })
+})
+
+describe('소식 배너 값', () => {
+  it('기본값은 다듬어도 같다', () => {
+    expect(sanitizeBanner(FEED_BANNER)).toEqual(FEED_BANNER)
+  })
+  it('옛 기본 그림 경로는 지금 기본 그림으로, 고른 사진 · 빈 글자는 그대로', () => {
+    expect(sanitizeBanner({ src: '/assets/feed/ad-banner-bmart-feed.png', label: '광고 배너' })).toEqual(FEED_BANNER)
+    expect(sanitizeBanner({ src: 'img:banner', label: '배너' })).toEqual({ src: 'img:banner', label: '배너' })
+    expect(sanitizeBanner({ src: '', label: '광고 배너' }).src).toBe('')
+  })
+  it('칸이 빠지거나 틀리면: 그림은 빈 글자(회색 자리), 이름은 기본 이름', () => {
+    expect(sanitizeBanner({ src: 3 })).toEqual({ src: '', label: FEED_BANNER.label })
+    expect(sanitizeBanner([])).toEqual({ src: '', label: FEED_BANNER.label })
   })
 })

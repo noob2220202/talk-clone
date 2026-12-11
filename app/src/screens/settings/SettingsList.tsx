@@ -1,8 +1,9 @@
 import { Fragment } from 'react'
 import { Editable } from '@/components/edit/Editable'
 import { NewBadge } from './SettingsParts'
+import type { SettingsAccount } from './account'
 import type { SettingsBadges, SettingsContent } from './content'
-import { openSettingsSheet } from './settingsSheet'
+import { openAccountSheet, openSettingsSheet } from './settingsSheet'
 import { SettingsIcon, type SettingsIconName } from './settingsIcons'
 
 /*
@@ -12,6 +13,8 @@ import { SettingsIcon, type SettingsIconName } from './settingsIcons'
  * - 보통 줄 높이 105: 아이콘 칸 위 29(가운데 53), 이름 한글 잉크 위 41·아래 65.5. 두 줄짜리(카카오계정·언어·앱 관리) 142:
  *   아이콘 칸 위 25.25, 이름 한글 잉크 위 37, 작은 글자 줄 가운데 97.9.
  * - 이름: 29.25 보통 굵기 #191919, 잉크 x 90(상자 89). 작은 글자: 23 #767676, 잉크 x 89.
+ * - 카카오계정 아래 이메일은 데이터의 나(account.ts), 앱 관리 아래 판 번호는 화면 내용(content.ts). 빈 글이면 글자만 비우고
+ *   두 줄짜리 줄 모양(높이 142, 작은 글자 줄 높이 32)은 그대로 둔다 — 빈 모습은 기준에 없어 지어내지 않는다.
  * - 누르면 열리는 화면은 기준에 없어 줄을 눌러도 아무 일이 없다(누름 표시도 기준에 없음).
  */
 
@@ -53,17 +56,25 @@ const SECTION_INFO: Row[] = [
   { key: 'app', label: '앱 관리', icon: 'info', sub: 'version' },
 ]
 
-function subText(kind: SubKind, content: SettingsContent): string {
-  if (kind === 'email') return content.email
-  if (kind === 'version') return content.version
-  // 언어 줄의 "시스템 기본 언어"는 앱이 보여 주는 글자(#33 y 563 줄)
-  return '시스템 기본 언어'
+type RowData = { content: SettingsContent; account: SettingsAccount }
+
+/** 두 줄짜리 줄의 작은 글자: 줄 높이 32, 위 82 → 줄 가운데 98(잰 값 97.9). 높이를 적어 두어 글이 비어도 누를 자리가 남는다 */
+const SUB_CLASS = 'absolute top-82 right-30 left-89 h-32 truncate fs-23 leading-32 text-[#767676]'
+
+/** 고칠 수 있는 작은 글자: 이메일은 내 계정 시트, 판 번호는 설정 화면 시트 */
+function EditableSub({ kind, rowKey, data }: { kind: 'email' | 'version'; rowKey: string; data: RowData }) {
+  const open = kind === 'email' ? () => openAccountSheet(data.account) : () => openSettingsSheet(data.content)
+  return (
+    <Editable onEdit={open} label={kind === 'email' ? '내 계정' : '설정 화면'}>
+      <p className={SUB_CLASS} data-testid={`settings-sub-${rowKey}`}>
+        {kind === 'email' ? data.account.email : data.content.version}
+      </p>
+    </Editable>
+  )
 }
 
-/** 두 줄짜리 줄의 작은 글자: 줄 높이 32, 위 82 → 줄 가운데 98(잰 값 97.9) */
-const SUB_CLASS = 'absolute top-82 right-30 left-89 truncate fs-23 leading-32 text-[#767676]'
-
-function SettingsRow({ row, content }: { row: Row; content: SettingsContent }) {
+function SettingsRow({ row, data }: { row: Row; data: RowData }) {
+  const { content } = data
   const twoLine = row.sub !== undefined
   const showBadge = row.badge !== undefined && content.badges[row.badge]
   return (
@@ -81,39 +92,35 @@ function SettingsRow({ row, content }: { row: Row; content: SettingsContent }) {
           </Editable>
         )}
       </div>
-      {row.sub === 'language' && <p className={SUB_CLASS}>{subText(row.sub, content)}</p>}
-      {(row.sub === 'email' || row.sub === 'version') && (
-        <Editable onEdit={() => openSettingsSheet(content)} label="설정 화면">
-          <p className={SUB_CLASS} data-testid={`settings-sub-${row.key}`}>
-            {subText(row.sub, content)}
-          </p>
-        </Editable>
-      )}
+      {/* 언어 줄의 "시스템 기본 언어"는 앱이 보여 주는 글자(#33 y 563 줄) */}
+      {row.sub === 'language' && <p className={SUB_CLASS}>시스템 기본 언어</p>}
+      {(row.sub === 'email' || row.sub === 'version') && <EditableSub kind={row.sub} rowKey={row.key} data={data} />}
     </div>
   )
 }
 
-function Section({ rows, content, className }: { rows: Row[]; content: SettingsContent; className: string }) {
+function Section({ rows, data, className }: { rows: Row[]; data: RowData; className: string }) {
   return (
     <div className={className}>
       {rows.map((row, i) => (
         <Fragment key={row.key}>
           {i > 0 && <div className="mx-30 h-1 bg-[#efefef]" />}
-          <SettingsRow row={row} content={content} />
+          <SettingsRow row={row} data={data} />
         </Fragment>
       ))}
     </div>
   )
 }
 
-export function SettingsList({ content }: { content: SettingsContent }) {
+export function SettingsList({ content, account }: RowData) {
+  const data = { content, account }
   return (
     <div data-testid="settings-list">
       <div className="h-1 bg-[#e0e0e0]" />
-      <Section rows={SECTION_MAIN} content={content} className="py-30" />
+      <Section rows={SECTION_MAIN} data={data} className="py-30" />
       <div className="h-1 bg-[#e0e0e0]" />
       {/* 맨 아래 여백(28 + 제스처 바)은 스크롤 칸이 준다(SettingsPage) */}
-      <Section rows={SECTION_INFO} content={content} className="pt-30" />
+      <Section rows={SECTION_INFO} data={data} className="pt-30" />
     </div>
   )
 }

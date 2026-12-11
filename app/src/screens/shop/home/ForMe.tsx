@@ -18,9 +18,10 @@ import { ChevronRightIcon } from "@/screens/shop/icons";
  *     노란 "구매하기" 단추(카드 + 30 · 아래 29, 404.5x60, #fee600, 23u 굵기 600).
  *   뒤 구분 띠 8(카드 아래 + 51.5, f2373).
  * 칩·더보기·카드를 누른 장면은 기준에 없다 → 눌림 표시만. 셋째 칩·둘째 카드는 화면 끝에서 잘려 보이는 글자까지만.
- * 카드 그림은 영상에서만 봤다 → 같은 크기·모서리의 회색 자리 #f4f4f4(편집으로 그림 넣기, COMMON 1.3).
+ * 카드 그림은 영상에서만 봤다 → 같은 크기·모서리의 빈 자리(편집으로 그림 넣기, COMMON 1.3).
  *   기본 모습은 f2370(다 불러온 뒤)에서 사진만 빈 자리로 바꾼 것: 꼬리표·제목·"구매하기" 단추는 그림이 비어도 그린다
  *   (DealCard 의 LIVE 혜택·재생 단추, 더보기 게임 배너의 흰 글자처럼 빈 자리 위에 그대로).
+ *   빈 자리 색은 흰 제목이 읽히게 #767676(총괄 결정 2026-12-11, ShopImage underWhite). 불러오는 중(skeleton)의 회색 카드는 영상 색 #f4f4f4.
  * 불러오는 중 모습(영상3 f2366 · f2368: 회색 카드 + 꼬리표만, 제목·단추 없음 — f2370 에서 사진과 함께 나타남)은
  *   shopPhase=skeleton 플래그일 때만(COMMON 4.4 — 기본 동작으로 재현하지 않는다).
  * f2370 사진 아래쪽 제목 뒤에 색이 바뀌는 띠(카드 1 y 547 · 카드 2 y 597 부터 아래로 짙어짐)가 보이지만 사진과 섞여 있어
@@ -128,6 +129,7 @@ function ForMeCard({
           skeleton={skeleton}
           className="h-559 w-465"
           placeholder="bg-[#f4f4f4]"
+          underWhite
         />
         {label && (
           <span className="absolute top-31 left-30 flex h-42.5 items-center r-10 bg-white/85 px-12.5 fs-21.5 font-medium whitespace-nowrap text-ink">

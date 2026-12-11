@@ -72,7 +72,7 @@
       "route": "profile/friend-feed-author",
       "steps": [
         {
-          "eval": "(async () => { const e = window.__talkEdit; for (let i = 0; i < 3; i++) await e.addPost({ authorId: 'friend-feed-author', kind: 'post', createdAt: 1700000000000 + i, photos: [{ width: 1080, height: 1440 }], likeCount: 0, commentCount: 0 }); await e.updateFriend('friend-feed-author', { background: 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271080%27 height=%271440%27%3E%3Crect width=%271080%27 height=%271440%27 fill=%27%23808080%27/%3E%3C/svg%3E', statusMessage: '상태 메시지' }); await e.setContent('profile.themes', { 'friend-feed-author': '#5f6aab' }) })()"
+          "eval": "(async () => { const e = window.__talkEdit; await e.updateFriend('friend-feed-author', { background: 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271080%27 height=%271440%27%3E%3Crect width=%271080%27 height=%271440%27 fill=%27%23808080%27/%3E%3C/svg%3E', statusMessage: '상태 메시지' }); await e.setContent('profile.themes', { 'friend-feed-author': '#5f6aab' }) })()"
         },
         {
           "wait": 900
@@ -146,12 +146,61 @@
       ]
     },
     {
+      "name": "profile-friend-scrolled",
+      "ref": "reference/video3/all/f3740.jpg",
+      "route": "profile/friend-feed-author",
+      "steps": [
+        {
+          "eval": "(async () => { const e = window.__talkEdit; await e.updateFriend('friend-feed-author', { background: 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271080%27 height=%271440%27%3E%3Crect width=%271080%27 height=%271440%27 fill=%27%23808080%27/%3E%3C/svg%3E', statusMessage: '상태 메시지' }); await e.setContent('profile.themes', { 'friend-feed-author': '#616dac' }) })()"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "scrollY": 782.5
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "tol": 34,
+      "masks": [
+        {
+          "rect": [
+            0,
+            0,
+            720,
+            108
+          ],
+          "why": "배경 그림(앱은 890 에서 바탕 색으로 다 옅어진다 → 782.5 올린 자리 107.5)·이름·상태 메시지와 그 위에 겹친 머리줄 동그라미 윗부분: 사람의 것이라 옮기지 않음(앱은 데이터의 그림·더미 글)"
+        },
+        {
+          "rect": [
+            0,
+            200,
+            14,
+            65
+          ],
+          "why": "시스템 엣지 패널 손잡이(앱이 그리지 않음 — 방 명세 8절과 같은 것, 방 프레임 f3589 에도 같은 자리 y 204..422). 265 아래는 격자 가림과 겹친다"
+        },
+        {
+          "rect": [
+            0,
+            265,
+            720,
+            1335
+          ],
+          "why": "게시물 격자(칸 사진과 칸 사이 2u 틈) 265..: 사진은 사람의 것이라 옮기지 않음(앱은 빈 자리). 영상(폭 480)에서는 2u 틈이 1.3 화소라 양옆 사진 색과 섞여 틈 색이 남지 않는다(x 239..240 · 480..481 · y 584..585 모두 사진 색) — 틈 자리는 profile-posts(스크린샷 3 #21)가 보고, 여기서는 격자 윗변(264 까지 바탕 색)만 본다"
+        }
+      ]
+    },
+    {
       "name": "profile-posts",
       "ref": "reference/screenshots3/Screenshot_20261210_231717_KakaoTalk.jpg",
       "route": "profile/friend-feed-author/posts",
       "steps": [
         {
-          "eval": "(async () => { const e = window.__talkEdit; for (let i = 0; i < 13; i++) await e.addPost({ authorId: 'friend-feed-author', kind: 'post', createdAt: 1700000000000 + i, photos: [{ width: 1080, height: 1440 }], likeCount: 0, commentCount: 0 }); await e.setContent('profile.themes', { 'friend-feed-author': '#616cac' }); await e.updateFriend('friend-feed-author', { name: '하늘', background: 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271080%27 height=%271440%27%3E%3Crect width=%271080%27 height=%271440%27 fill=%27%23808080%27/%3E%3C/svg%3E' }); setTimeout(() => location.reload(), 50) })()"
+          "eval": "(async () => { const e = window.__talkEdit; await e.setContent('profile.themes', { 'friend-feed-author': '#616cac' }); await e.updateFriend('friend-feed-author', { name: '하늘', background: 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271080%27 height=%271440%27%3E%3Crect width=%271080%27 height=%271440%27 fill=%27%23808080%27/%3E%3C/svg%3E' }); setTimeout(() => location.reload(), 50) })()"
         },
         {
           "wait": 1200

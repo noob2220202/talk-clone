@@ -52,6 +52,16 @@ import { Pressable } from '@/components/ui/Pressable'
 | Pressable · SubAppBar | `circleFrom="pointer"` 는 처음 원이 다 커진 원 밖으로 나가지 않게 누른 자리를 당김. ← 처음 지름 56 | verify-shared(아래 SubAppBar·Pressable 절) |
 | 갤러리 | 아바타·배지·머리줄·누름 장면을 `dev/galleryUiScenes.tsx` 로 나눔(장면 이름·testId 그대로) | verify-shared(300줄) |
 
+## 후속(2026-12-11) — shared-chats
+
+| 무엇 | 바뀐 것 | 근거 |
+|---|---|---|
+| toast | 바탕 불투명 #707070 → 반투명 `rgba(66,66,66,0.74)` + `backdrop-filter: blur(33u)`. 안쪽 여백 위 23·아래 29 → 위 24·아래 28(상자 크기 그대로, 글 1 아래). 글자는 흰색 그대로 | video3 쇼핑 토스트 f2090~f2250(docs/spec/ui.md 2.6) |
+| PopoverMenu | 그림자 `3u 4u 16u .12, 0 0 4u .05` → `2.5u 5u 19.5u rgba(0,0,0,.16), 0 0.5u 7.5u rgba(0,0,0,.08)`. 쓰는 법 그대로 | 스크린샷 3 #02 단면(docs/spec/ui.md 2.4) |
+| Pressable | `rectFrom?: 'fill' \| 'pointer'` 추가(기본 'fill' = 지금과 같음). `motion.ts` 에 `RECT_RIPPLE` | video3 k015 내 프로필 줄(docs/spec/ui.md 3.6) |
+| 갤러리 | `press` 장면에 `g-press-rect-pointer`(내 프로필 줄과 같은 칸·색으로 rectFrom="pointer") | 확인용 |
+| 검사 ui.json | `dialog`·`dialog-plain`·`topsheet-newchat` 을 갤러리 대신 같은 부품이 뜨는 실제 화면(`open/open-1`·`open/open-2`·`chats/new`)에서 찍음. 마스크는 그대로 | 상자 둘레 띠가 기준 화면과 같아지게(docs/spec/ui.md 6) |
+
 ## 편집 모드
 
 공용 부품에는 편집 모드에서만 그리는 것이 없다(편집 알약·"+"·시트는 `@/components/edit`). 편집 부품이 기대는 공용 동작은 위 표의 것들이다:
@@ -222,6 +232,7 @@ OverlayHost(AppFrame 이 이미 그림)가 화면 아래(제스처 바 위 135)�
 토스트 줄에 `style={{ pointerEvents: 'none' }}` 을 주어 고쳤다. 확인: 채팅 탭에서 토스트를 띄운 채 토스트 가운데를 누르면 그 아래 채팅방이 열림, 편집 장면(`edit-editable`)에서 토스트 높이의 목록 줄과 편집 "+" 의 아래쪽(토스트 줄과 26 겹침)이 눌림.
 `toast(text, Infinity)` 는 돌려받은 id 로 `useToastStore.getState().hide(id)` 할 때까지 떠 있다(갤러리 `toast-keep`).
 기준 장면(쇼핑 탭, video1 @144)은 빠진 화면이지만 부품은 남는다(다음 단계 편집 모드).
+바탕(2026-12-11): 반투명 `rgba(66,66,66,0.74)` + `backdrop-filter: blur(33u)` — 아래 화면이 비쳐 색이 바탕에 따라 바뀐다(흰 바탕 위 #727272, video3 쇼핑 토스트에서 잼, docs/spec/ui.md 2.6).
 
 ## CoachMark — 어둠막 위 기능 안내
 
@@ -386,10 +397,12 @@ import { SquircleFill } from '@/components/ui/Avatar'
 | circleFrom | `'center' \| 'pointer'` | `'center'` | `'pointer'` = 누른 자리에서 시작해 버튼 가운데로 옮겨 가며 커짐(누를 때마다 새 원). 누른 자리가 가운데에서 (circleSize − 처음 지름)/2 보다 멀면 그 둘레에서 시작한다(처음 원이 다 커진 원 밖으로 나가지 않음 — 기준·안드로이드 리플과 같음, 2026-12-10) |
 | circleStartSize | number(u) | circleSize × 24/38 | 누른 순간 원의 지름 |
 | circleGrowDuration | number | pressInDuration | 다 커지기(가운데로 옮겨 가기)까지 |
-| circleGrowEase | motion `Easing` | `'linear'` | 커지는(옮겨 가는) 곡선 |
+| circleGrowEase | motion `Easing` | `'linear'`(rect 물결은 `RECT_RIPPLE.growEase`) | 커지는(옮겨 가는) 곡선 |
+| rectFrom | `'fill' \| 'pointer'` | `'fill'` | rect 만. `'pointer'` = 칸 전체가 한꺼번에 옅게 나타나는 대신 누른 자리에서 원이 커지며 칸을 채운다(칸 밖은 잘림, 누를 때마다 새 원). 원은 칸 반대각선 × `RECT_RIPPLE.startScale`(0.45)로 누른 자리에서 시작해 가운데로 옮겨 가며 반대각선까지 커진다(`RECT_RIPPLE.growDuration` 0.18초, `growEase` cubic-bezier(0.4, 0, 0.2, 1)). 진해짐·색·옅어짐은 rect 와 같다. 커지는 시간·곡선은 `circleGrowDuration`·`circleGrowEase` 로 바꿀 수 있다 |
 
 - 짧게 눌러도 원이 다 커진 뒤에 옅어지게 하려면 `pressMinDuration ≥ circleGrowDuration` 으로 준다.
-- `pressMinDuration`·`pressOut*` 은 rect 에도 쓰인다. `circle*` 은 circle 만.
+- `pressMinDuration`·`pressOut*` 은 rect 에도 쓰인다. `circle*` 은 circle 만(단 `circleGrowDuration`·`circleGrowEase` 는 rect 의 `rectFrom="pointer"` 에도 쓰인다).
+- 칸 물결 예(친구 탭 내 프로필 줄과 같은 값 — 근거 video3 k015, docs/spec/ui.md 3.6): `<Pressable shape="rect" rectFrom="pointer" pressColor="rgba(0,0,0,0.035)" pressInDuration={0.1}>`. 채팅 목록 줄(k025)은 퍼짐이 보이지 않아 기본(fill)이 맞다.
 - `Easing` 형: `import type { Easing } from 'motion/react'`.
 
 아이콘 버튼(상단바 아이콘·머리줄 ←)은 원래 프레임으로 잰 값을 `ICON_PRESS`(`components/overlay/motion.ts`)에 모아 두었다(근거: docs/spec/chrome.md 2절 "누를 때 회색 원", chrome 의 `MainAppBar` 주석).

@@ -58,6 +58,9 @@ video1 원본 프레임(채팅·안읽음·친구·소식)에서 잰 안드로�
 - 화면별(2026-12-10 잰 값, `seedState=video`): 친구 내용 185,633 → 16.5(기준과 같음). 채팅 전체 5,093 → 422.5(기준 약 127, 원본 목록이 약 17,000 으로 훨씬 길다),
   안읽음 4,080 → 527.5(기준 약 318), 소식 6,203 → 347(기준 369 → 내용이 더 붙으며 214). 길이 차이는 더미 목록 길이 때문이라 막대 쪽에서 맞출 수 없다.
   그래서 `chats-scrolled`(t077)·소식 캡처에는 플래그를 켜지 않는 것이 낫다 — 켜 보면 `chats-scrolled` 6.13% → 6.51%(막대가 520..943 에 생겨 기준 168..292.5 와 안 겹침).
+  → 2026-12-11 후속: 막대를 함께 견주려고 `chats-scrolled`·`chats-unread-scrolled` 에 플래그를 켰다(5.71 → 6.11%, 5.78 → 5.89% — 막대만 숨기면 5.71 · 5.78). 폭·자리·색은 같고,
+  길이·위치 차이는 위의 더미 목록 길이 때문임을 거꾸로 센 스크롤 양으로 확인했다(안읽음 기준 847 / 우리 825). 막대 계산은 그대로(명세 4.1절 끝).
+  검수 뒤 다시 잰 지금 값(그 사이 예시 데이터 파일이 바뀌어 전체 목록이 124 길어짐): 채팅 전체 5,217 → 412.5(막대 508..921), 안읽음 4,080 → 527.5(그대로).
 
 #### 본문 위에 떠 있는 것 (`overlay` prop / `useTabOverlayRoot()`)
 
@@ -202,6 +205,9 @@ function FloatingThing() {
   탭 안의 칩·시트·채팅방·검색이 기록을 쌓는 방법은 그대로다. 판단은 순수 함수 `planTabMove`(테스트 `tabNavigation.test.ts`).
 - 하단 탭 버튼 `data-testid`: `tab-friends` `tab-chats` `tab-now` `tab-shop` `tab-more`. 다섯 칸 모두 `NavLink` 로 그 탭(`/friends` `/chats` `/now` `/shop` `/more`)에 간다
   (`TabDef.tab` 이 없는 칸만 아무 일 없는 `<button>` 으로 그리는데, 지금은 그런 칸이 없다).
+- 앱을 연 직후 불러오는 중(video1 t001): `TabLayout` 이 플래그 `moreLoading`(더보기 탭이 그 순간을 그리는 검수용 플래그)을 읽어
+  `<BottomTabBar loading />`(채팅·지금 배지와 더보기 점을 그리지 않음)·`<PromoTooltip iconPending />`(왼쪽 그림 자리는 남기고 그림만 숨김)으로 넘긴다(2026-12-11, docs/requests/more.md 1).
+  두 prop 모두 기본 false — 평소 앱은 기다림을 재현하지 않으므로 이 플래그 밖에서는 켜지 않는다.
 - 안내 말풍선(`PromoTooltip`): 기본으로 떠 있고 × 를 누르거나 **쇼핑 탭을 열면 닫힌다**(video1 t127 — `ShopTab` 이 `usePromoTooltip` 의 `dismiss` 를 부른다). 닫힌 상태는 메모리에만 있다(새로 고치면 다시 뜸).
   영상 3 과 스크린샷 3(2026-12-10)에는 말풍선이 한 번도 없다 — 쇼핑 탭을 이미 열었던 것인지, 행사가 끝난 것인지는 미확인이라 기본값은 그대로 둔다.
 
@@ -220,6 +226,7 @@ ARCHITECTURE 10.1절대로 탭 틀이 그리는 광고·배지 값은 JSX 가 �
 |---|---|---|
 | `promoTooltip` | `true` | 하단 탭 위 안내 말풍선("겨울맞이 더블 할인!"). 스크린샷과 비교할 때는 `"flags": { "promoTooltip": false }` |
 | `tabScrollBar` | `"auto"` | 탭 본문 스크롤 막대. `"show"` = 스크롤하지 않아도 늘 보임(스크롤 중인 기준 프레임과 겹쳐 볼 때), `"hide"` = 그리지 않음 |
+| `moreLoading` | `false` | (더보기 담당 플래그, docs/api/more.md) 탭 틀도 읽는다: 켜면 하단 탭 배지·더보기 점과 말풍선 왼쪽 그림을 그리지 않는다(video1 t001) |
 
 말풍선은 × 를 누르거나 쇼핑 탭을 열면 닫힌다(그 뒤로 안 나옴, 새로 고치면 다시 뜸 — 2절 "BottomTabBar, PromoTooltip, TabLayout"). `data-testid="promo-tooltip"`.
 영상 프레임과 겹칠 때는 데이터 플래그 `"seedState": "video"` 를 함께 주면 하단·칩의 채팅 배지가 영상과 같은 128 이 된다(배지를 가릴 필요가 없다).
@@ -337,7 +344,7 @@ export function ChatsTab() {
 | `friends-press-add` · `chats-press-search` · `chats-press-new` | video1@28.2 · @87.2 · @103 | 아이콘을 누른 채의 회색 원(아이콘 가운데에서 `pointerdown` 만 보냄) |
 | `friends-scrollbar-top` | video1@8.3 | 맨 위 상태의 스크롤 막대(250.5..267, 친구 1496명이라 가장 짧은 16.5). 막대 둘레 15x50 만 비교, 플래그 `tabScrollBar: "show"` |
 | `friends-scrollbar-header` | video1@9.605 | 머리 영역이 92 숨은 순간 트랙이 함께 올라가 막대가 159 에 있는지. 막대 둘레 15x60 만 비교 |
-| `friends-top-s3` · `now-top-s3` · `shop-top-s3` · `more-top-s3` | 스크린샷 3 #01 · #22 · #23 · #27 | 다섯 탭의 상단바(스캔·오픈채팅 만들기·MY 가방·설정 점)와 하단 탭. 캡처 단계에서 `window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 })` 로 배지를 기준 값으로 맞춰 배지 알약·숫자까지 견준다(2026-12-11 — 전에는 배지 칸 190×38 을 가렸다). `friends-top-s3` 은 상단바 셋째 그림도 #01 과 같은 파랑 쿠폰(`friends.topbarGift` ← `/assets/friends/topbar-coupon.png`)으로 바꾸고 내 이름 칸(104,82,130,46 — 개인정보, 홍길동)만 가린다. 본문 가림, `tol` 28 |
+| `friends-top-s3` · `now-top-s3` · `shop-top-s3` · `more-top-s3` | 스크린샷 3 #01 · #22 · #23 · #27 | 다섯 탭의 상단바(스캔·오픈채팅 만들기·MY 가방·설정 점)와 하단 탭. 넷 모두 플래그 `promoTooltip: false`(스크린샷 3 에는 말풍선이 없다 — `shop-top-s3`·`more-top-s3` 은 2026-12-11 에 더함). 캡처 단계에서 `window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 })` 로 배지를 기준 값으로 맞춰 배지 알약·숫자까지 견준다(2026-12-11 — 전에는 배지 칸 190×38 을 가렸다). `friends-top-s3` 은 상단바 셋째 그림도 #01 과 같은 파랑 쿠폰(`friends.topbarGift` ← `/assets/friends/topbar-coupon.png`)으로 바꾸고 내 이름 칸(104,82,130,46 — 개인정보, 홍길동)만 가린다. 본문 가림, `tol` 28 |
 
 ## 편집 모드
 

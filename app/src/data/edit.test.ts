@@ -65,7 +65,7 @@ describe('데이터 종류', () => {
     await clearAllData()
     expect(await readDataset()).toBe('empty')
     expect(getClockState()).toEqual({ mode: 'real' })
-    expect(await db.me.toArray()).toEqual([{ id: ME_ID, name: '나', talkId: '', avatar: MINT }])
+    expect(await db.me.toArray()).toEqual([{ id: ME_ID, name: '나', talkId: '', avatar: MINT, phone: '', email: '' }])
     for (const table of [db.friends, db.rooms, db.messages, db.posts, db.recentSearches, db.content, db.images]) {
       expect(await table.count()).toBe(0)
     }
@@ -83,6 +83,13 @@ describe('나·친구', () => {
     expect(await db.me.get(ME_ID)).toMatchObject({ name: '나나', statusMessage: '바쁨', talkId: 'gildong' })
     await updateMe({ statusMessage: undefined })
     expect(await db.me.get(ME_ID)).not.toHaveProperty('statusMessage')
+  })
+  it('updateMe: 설정 화면의 전화번호·이메일(예시 계정은 가짜 값, 빈 글로 비운 것은 칸으로 남는다)', async () => {
+    expect(await db.me.get(ME_ID)).toMatchObject({ phone: '+82 10-0000-0000', email: 'gildong.hong@example.com' })
+    await updateMe({ phone: '010-0000-0001', email: 'me@example.com' })
+    expect(await db.me.get(ME_ID)).toMatchObject({ name: '홍길동', phone: '010-0000-0001', email: 'me@example.com' })
+    await updateMe({ phone: '', email: '' })
+    expect(await db.me.get(ME_ID)).toMatchObject({ phone: '', email: '' })
   })
   it('addFriend: 새 id, 친구가 된 시각은 지금(시계)', async () => {
     const id = await addFriend({ name: '새친구', avatar: BLUE, statusMessage: '안녕' })

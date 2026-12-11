@@ -40,7 +40,13 @@ function VideoAd({ ad }: { ad: MoreAd }) {
     <Pressable shape="rect" aria-label={`${ad.title} 광고 ${ad.button}`} className="block h-455 w-full overflow-hidden r-22 bg-white text-left">
       <span className="flex h-full flex-col">
         <span className="relative block h-367 w-full">
-          <ImageSlot src={ad.state === 'playing' ? ad.playingImage : ad.poster} className="h-367 w-full" testId="more-ad-image" />
+          {/* 멈춤이면 흰 재생 삼각형(#ededed)이 얹힌다 → 그림을 지웠을 때 빈 자리를 #767676 으로(총괄 결정, ImageSlot) */}
+          <ImageSlot
+            src={ad.state === 'playing' ? ad.playingImage : ad.poster}
+            className="h-367 w-full"
+            testId="more-ad-image"
+            underWhite={ad.state === 'paused'}
+          />
           {ad.state === 'paused' && (
             <span className="absolute top-150 left-300">
               <PlayTriangleIcon />

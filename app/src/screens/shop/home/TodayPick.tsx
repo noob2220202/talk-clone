@@ -112,10 +112,12 @@ function PickNextCard({ pick }: { pick: ShopPick }) {
       className="flex h-648 w-465 shrink-0 flex-col overflow-hidden r-29 text-left"
     >
       <span className="relative block h-648 w-465">
+        {/* 사진 위에 흰 이름·값이 얹힌다 → 사진을 지우면 빈 자리 #767676(총괄 결정, ShopImage underWhite) */}
         <ShopImage
           src={pick.nextImage}
           className="h-648 w-210"
           placeholder="bg-[#f7f7f7]"
+          underWhite
         />
         {pick.nextBadge && (
           <span className="absolute top-29.5 left-29.5 flex h-45.5 items-center rounded-full bg-[#fbf8f3] pr-20 pl-5.5 whitespace-nowrap">

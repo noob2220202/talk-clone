@@ -31,6 +31,18 @@ describe('ForMe', () => {
     expect(card(container, 2)?.textContent).toBe(SHOP_FORME.label)
   })
 
+  it('흰 제목이 얹히는 빈 자리는 #767676(총괄 결정), 불러오는 중의 회색 카드는 영상 색 #f4f4f4', () => {
+    const ready = render(<ForMe forMe={SHOP_FORME} skeleton={false} />)
+    const slot = card(ready.container, 1)?.querySelector('[data-testid=shop-image-placeholder]')
+    expect(slot?.className).toContain('bg-[#767676]')
+    expect(slot?.className).not.toContain('bg-[#f4f4f4]')
+    ready.unmount()
+    const loading = render(<ForMe forMe={SHOP_FORME} skeleton />)
+    const grey = card(loading.container, 1)?.querySelector('[data-testid=shop-image-placeholder]')
+    expect(grey?.className).toContain('bg-[#f4f4f4]')
+    expect(grey?.className).not.toContain('bg-[#767676]')
+  })
+
   it('제목을 비우면 제목만 없어지고 구매하기는 남는다', () => {
     const { container } = render(<ForMe forMe={{ ...SHOP_FORME, title1: '' }} skeleton={false} />)
     expect(card(container, 1)?.textContent).toBe(`${SHOP_FORME.label}구매하기`)

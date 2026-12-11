@@ -23,14 +23,16 @@ describe('읽기 훅', () => {
   })
   it('소식 게시물: 최근 것부터, 쓴 사람의 이름·그림이 붙는다', async () => {
     const posts = renderHook(() => useFeedPosts())
-    await waitFor(() => expect(posts.result.current).toHaveLength(5))
-    expect(posts.result.current.map((p) => p.authorName)).toEqual([
+    // 소식 5개 뒤에 친구 프로필 길 게시물 13개(소식 글보다 오래됨, seed/profile.ts)가 붙는다
+    await waitFor(() => expect(posts.result.current).toHaveLength(18))
+    expect(posts.result.current.slice(0, 5).map((p) => p.authorName)).toEqual([
       '민지',
       '민지',
       '햇살가득한오후',
       '햇살가득한오후',
       '햇살가득한오후',
     ])
+    expect(posts.result.current.slice(5).every((p) => p.authorName === '햇살가득한오후' && p.id.startsWith('post-profile-'))).toBe(true)
     expect(posts.result.current[0]).toMatchObject({ id: 'post-1', kind: 'profileUpdate', likeCount: 2 })
     expect(posts.result.current[0].authorAvatar).toEqual({ kind: 'placeholder', hue: 340 })
   })

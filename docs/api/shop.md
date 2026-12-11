@@ -19,7 +19,7 @@
 | 파일 | 내보내는 것 · 하는 일 |
 |---|---|
 | `ShopTab.tsx` | `ShopTab()` — 탭 화면(상단바 · 칩 줄 · 본문). `shopPhase` 플래그로 불러오는 단계를 고른다. 칩 글자는 `shop.chips`(칩 줄을 `<Editable mode="badge">` + `<div>` 로 감쌈) |
-| `shopFlags.ts` | `readShopPhase(): ShopPhase` · `readShopToastMode(): ShopToastMode` · `readGroceryMode(): GroceryMode` (4절) |
+| `shopFlags.ts` | `readShopPhase(): ShopPhase` · `readShopToastMode(): ShopToastMode` · `readGroceryMode(): GroceryMode` · `readShopNextDeals(): ShopNextDeals` (4절) |
 | `LoadingSpinner.tsx` | `LoadingSpinner()` — 도는 원(지름 74.7, 선 7.5, #141414, 465°/초) |
 | `PomiWeekPanel.tsx` | `PomiWeekPanel()`, `SHOP_POMI_KEY` — 포미위크 본문(그림 두 장 자리, 편집으로 넣기) |
 | `format.ts` | `formatCount(n)` "1,234" · `formatWon(n)` "25,500원" |
@@ -30,19 +30,20 @@
 | `home/ShortcutIcons.tsx` | `ShortcutIcons({ skeleton? })` — 아이콘 다섯 칸 + 톡딜 칸 위 말풍선 + 장보기 그림 교대. 이름·그림·말풍선 글자는 `shop.icons`(빈 그림 = 빈칸, 빈 말풍선 = 없음) |
 | `home/TodayDeals.tsx` | `TodayDeals({ skeleton })` — 오늘특가 |
 | `home/TodayBrand.tsx` | `TodayBrand({ skeleton })` — Today's Brand(쿠폰 띠의 남은 시간이 1초마다 준다), 끝 구분 띠 |
-| `home/RecommendedDeals.tsx` | `RecommendedDeals({ skeleton })` — 나를 위한 추천 딜 목록, 중간에 For me, 첫 재생 카드로 토스트 |
-| `home/DealCard.tsx` | `DealCard({ deal, badgeImage?, mediaRef?, skeleton? })` — 추천 딜 카드 하나(값 모양 세 가지, 꼬리표 · 짙은 꼬리표(번개 + 첫 낱말 굵은 기울임), LIVE 혜택, 흰 꼬리표, 재생 단추, 톡딜위크 원 표, 사회적 증거, 공유·찜, 공유 동전 → 말풍선). `shareReward > 0` 인 카드는 줄이 화면에 다 들어오고 0.7초 뒤 한 번: 공유 단추 → 도는 동전 → 0.43초 뒤 말풍선(남음) → 1.64초 뒤 공유 단추로 돌아옴 |
-| `home/ForMe.tsx` | `ForMe({ forMe, skeleton })` — "매일 새로운 발견, For me". 카드 그림이 비면 사진 자리만 회색 빈 자리이고 꼬리표·제목·구매하기는 그린다. `skeleton`(`shopPhase=skeleton`)일 때만 영상의 불러오는 중 모습(회색 카드 + 꼬리표, 제목·구매하기 없음) |
+| `home/RecommendedDeals.tsx` | `RecommendedDeals({ skeleton })` — 나를 위한 추천 딜 목록, 중간에 For me, 첫 재생 카드로 토스트. For me 뒤 카드 묶음(`shop-next-deals`, `data-state` = `ready`·`blank`·`skeleton`)은 `shopNextDeals` 플래그일 때만 불러오는 모습 |
+| `home/DealCard.tsx` | `DealCard({ deal, badgeImage?, mediaRef?, skeleton? })` — 추천 딜 카드 하나. `skeleton` 이면 사진 자리만 회색이고 톡딜위크 원 표를 그리지 않는다(영상3 f2388~f2426)(값 모양 세 가지, 꼬리표 · 짙은 꼬리표(번개 + 첫 낱말 굵은 기울임), LIVE 혜택, 흰 꼬리표, 재생 단추, 톡딜위크 원 표, 사회적 증거, 공유·찜, 공유 동전 → 말풍선). `shareReward > 0` 인 카드는 줄이 화면에 다 들어오고 0.7초 뒤 한 번: 공유 단추 → 도는 동전 → 0.43초 뒤 말풍선(남음) → 1.64초 뒤 공유 단추로 돌아옴 |
+| `home/ForMe.tsx` | `ForMe({ forMe, skeleton })` — "매일 새로운 발견, For me". 카드 그림이 비면 사진 자리만 빈 자리(#767676 — 흰 제목이 얹힘, 총괄 결정)이고 꼬리표·제목·구매하기는 그린다. `skeleton`(`shopPhase=skeleton`)일 때만 영상의 불러오는 중 모습(회색 카드 + 꼬리표, 제목·구매하기 없음) |
 | `home/ShopFooter.tsx` | `ShopFooter()` — 바닥글(회사 정보, 고정 문구) |
 | `home/SectionTitle.tsx` | `SectionTitle({ title, info?, testId? })` — 구역 제목 32u + ⓘ |
-| `home/ShopImage.tsx` | `ShopImage({ src, className, placeholder, alt?, skeleton?, style? })` — 사진 한 장. 비었거나 `skeleton` 이면 회색 자리 |
+| `home/ShopImage.tsx` | `ShopImage({ src, className, placeholder, alt?, skeleton?, underWhite?, style? })` — 사진 한 장. 비었거나 `skeleton` 이면 회색 자리(`placeholder` 색, `data-testid="shop-image-placeholder"`). `underWhite`(흰 글자가 위에 얹히는 사진 — For me 카드 · PICK 둘째 카드)면 사진이 없을 때 #767676(총괄 결정). `skeleton` 일 때는 `underWhite` 여도 `placeholder` 색(불러오는 중에는 흰 글자가 없다) |
 | `home/useVideoDataToast.ts` | `useVideoDataToast(media)` — 재생 카드 그림이 다 보이고 0.6초 뒤 토스트(3.04초) 한 번 |
 | `home/content.ts` | 내용 키 · 타입 · 맞추기 함수(3절) |
 | `home/defaults.ts` | 기본 내용(`SHOP_RECENT` `SHOP_WISH` `SHOP_PICK` `SHOP_TODAY` `SHOP_BRAND` `SHOP_DEALS` `SHOP_FORME` `SHOP_ICONS` `SHOP_CHIPS`) |
 | `home/shopSheets.ts` | 편집 시트 `openRecentSheet` `openWishSheet` `openPickSheet` `openTodaySheet` `openBrandSheet` `openDealsSheet` `openForMeSheet` `openSectionsSheet` `openIconsSheet` `openChipsSheet`, 읽기 `readIcons(): ShopIcons` `readChips(): ShopChips`(null 이면 기본값) |
 | `home/colors.ts` | 글자색 클래스(`DISCOUNT_TEXT` `TALKDEAL_TEXT` `GRAY_TEXT` `SOCIAL_TEXT` …, 값은 스크린샷3·영상3 에서 잼) |
 | `home/content.test.ts` | 맞추기 함수 · 기본 목록 · 숫자 표기 테스트 |
-| `home/ForMe.test.tsx` | For me 카드: 그림이 비어도 꼬리표·제목·구매하기, `skeleton` 이면 꼬리표만 |
+| `home/ForMe.test.tsx` | For me 카드: 그림이 비어도 꼬리표·제목·구매하기, `skeleton` 이면 꼬리표만, 빈 자리 색(#767676 · 불러오는 중 #f4f4f4) |
+| `home/RecommendedDeals.test.tsx` | 다음 묶음: 기본은 다 보임, `shopNextDeals=blank` 면 자리만(`invisible`), `skeleton` 이면 사진 회색 · 원 표 없음(For me 앞 카드는 그대로). `@/app/flags` 를 `vi.mock` 으로 바꿔 끼운다 |
 
 ## 3. 내용 키(편집 모드로 바꾸는 것)
 
@@ -78,11 +79,12 @@
 | `shopPhase` | `ready`(기본) · `spinner` · `blank` · `skeleton` | 불러오는 단계: 도는 원(f1417) / 칩까지 있고 본문 빈칸(f1451) / 사진 자리만 회색(f1460, PICK 사진은 보임) |
 | `shopToast` | 없음(기본: 영상의 때) · `true`(계속 떠 있음) · `false`(띄우지 않음) | "와이파이 환경이 아닌 경우…" 토스트 |
 | `shopGrocery` | `auto`(기본: 1.43초마다 교대) · `basket` · `z` | 장보기 아이콘 그림(#23 바구니 · #24 Z) |
+| `shopNextDeals` | `ready`(기본) · `blank` · `skeleton` | 추천 딜 목록 끝 For me 뒤 카드 묶음을 불러오는 모습: 자리만 있고 안 그림 — 맨 아래까지 내리면 바닥글 위가 흰 빈칸(f2384~f2387) / 사진 자리만 회색 · 원 표 없음(f2388~f2426, f2458~f2467) |
 
 ## 5. testId
 
 - 구역: `shop-home` `shop-home-recent` `shop-home-wish` `shop-home-pick` `shop-pick-next`(PICK 둘째 카드) `shop-home-icons` `shop-home-today` `shop-home-brand` `shop-home-deals` `shop-home-forme` `shop-home-footer` `shop-pomi` `shop-spinner`
-- 항목: `shop-icon-<gift|talkdeal|live|grocery|forme>` `shop-grocery-<basket|z>` `shop-today-<id>` `shop-brand-<id>` `shop-brand-coupon` `shop-brand-countdown` `shop-deal-<id>` `shop-forme-card-<1|2>` `shop-image-placeholder`
+- 항목: `shop-icon-<gift|talkdeal|live|grocery|forme>` `shop-grocery-<basket|z>` `shop-today-<id>` `shop-brand-<id>` `shop-brand-coupon` `shop-brand-countdown` `shop-deal-<id>` `shop-next-deals`(For me 뒤 카드 묶음, `data-state`) `shop-forme-card-<1|2>` `shop-image-placeholder`
 - 칩·상단바: `shop-chip-<home|ranking|pomi|talkdeal|gift>` `shop-search` `shop-my` `shop-settings`
 
 ## 6. 확인하는 법
@@ -111,4 +113,9 @@ node tools/shot.mjs shop out.png --eval "window.__editMode.set(true)" --wait 400
 # PICK 둘째 카드 글자
 node tools/shot.mjs shop out.png --eval "window.__editMode.set(true)" --wait 400 --click "[data-testid=shop-pick-next]" --wait 900 \
   --type "[data-testid=edit-text-nextName]=>새 이름" --click "[data-testid=edit-sheet-shop-pick-save]" --wait 900
+# PICK 둘째 카드 사진을 지웠을 때(흰 글자 아래 빈 자리 #767676)
+node tools/shot.mjs shop out.png --wait 500 --eval "window.__talkEdit.setContent('shop.pick', { nextImage: '' })" --wait 600
+# 다음 묶음 불러오는 모습(검사 캡처 v3-next-blank · v3-next-skeleton)
+node tools/shot.mjs shop out.png --flags "shopNextDeals=blank" --wait 500 --scrollY 99999 --wait 800 --scrollY 99999 --wait 600
+node tools/shot.mjs shop out.png --flags "shopNextDeals=skeleton" --wait 500 --eval "document.querySelector('[data-testid=shop-deal-ribs]').scrollIntoView()" --wait 600
 ```

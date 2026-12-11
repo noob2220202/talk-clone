@@ -40,7 +40,7 @@ type DealCardProps = {
   badgeImage?: string;
   /** 재생 단추가 있는 카드면 그림 상자를 넘겨받아 "화면에 다 들어왔는지" 본다(토스트) */
   mediaRef?: Ref<HTMLSpanElement>;
-  /** 사진 자리만 회색(shopPhase=skeleton) */
+  /** 사진 자리만 회색, 톡딜위크 원 표 없음(shopPhase=skeleton · shopNextDeals=skeleton) */
   skeleton?: boolean;
 };
 
@@ -77,10 +77,12 @@ export function DealCard({
             <CornerLabel text={deal.cornerLabel} />
           )}
           {deal.play && <PlayBadge />}
-          {deal.badge && (
+          {/* 사진을 불러오는 동안에는 원 표도 없다: 쪽갈비 f2388~f2426 은 원 표 자리까지 #f7f7f7(f2400 에서 잼), f2427 에 사진과 함께 나타남.
+              (셋째 LIVE 카드는 f2427 에 사진이 아직 회색인데 원 표만 먼저 나타났다 — 원 표는 사진과 따로 들어온다. skeleton 은
+              f2388~f2426 의 모습이라 원 표를 감춘다.) LIVE 혜택 표는 그동안에도 보인다(f2404~f2426 셋째 카드) */}
+          {deal.badge && !skeleton && (
             <ShopImage
               src={badgeImage}
-              skeleton={skeleton}
               className="absolute right-28 bottom-29.25 size-102 rounded-full"
               placeholder="bg-[#e7e7e7]"
             />

@@ -28,9 +28,9 @@
 | `NowSection.tsx` | `NowSection({ loading?: boolean, afterProductsAd?: boolean })` — "카카오 나우" 카드 2열. `afterProductsAd` = 광고가 상품 추천 모양일 때 위 여백 51(평소 54). 카드가 없으면 편집 모드에서만 제목을 그린다(눌러 채움) |
 | `WeatherCard.tsx` | `WeatherCard()`, `WeatherCardPlaceholder()`(불러오는 중의 빈 날씨 카드) |
 | `ChannelAdCard.tsx` | `ChannelAdCard()` — 채널 추가 광고 |
-| `WalletView.tsx` · `walletCards.ts` · `walletIcons.tsx` | `WalletView()` — 지갑 칩. `WALLET_CARDS`·`WALLET_NOTICE`(고정값), `WalletCardIcon({ kind })` 외 아이콘 |
+| `WalletView.tsx` · `walletCards.ts` · `walletIcons.tsx` | `WalletView()` — 지갑 칩. `WALLET_CARDS`·`WALLET_NOTICE`(고정값), `WalletCardIcon({ kind })` 외 아이콘. `kind` 다섯(`cert` 인증서 방패 · `gov` 정부 상징 · `bubble` 예약하기 말풍선 · `channel` 채널 "Ch" · `envelope` 전자문서 봉투) 모두 그림 없이 같은 크기의 빈 자리 #e9e9e9(서비스 로고·아이콘이라 따라 그리지 않음, 편집 불가 — 스크린샷 필요. 말풍선·"Ch"·봉투는 통합 2026-12-11 후속에서 코드 SVG → 빈 자리, docs/spec/more.md 3절) |
 | `GameView.tsx` · `gameIcons.tsx` | `GameView({ stage?: GameStage })`, `type GameStage = 'blank' \| 'partial'` — 게임 칩과 그려지는 차례 |
-| `ImageSlot.tsx` | `ImageSlot({ src?, className, testId? })` — 그림 자리. `src` 가 없으면 빈 자리 색 `SLOT_COLOR`(#e9e9e9). `'img:<id>'` 도 받는다(`useImageSrc`) |
+| `ImageSlot.tsx` | `ImageSlot({ src?, className, testId?, underWhite? })` — 그림 자리. `src` 가 없으면 빈 자리 색 `SLOT_COLOR`(#e9e9e9). `underWhite`(흰 글자·흰 그림이 위에 얹히는 자리 — 게임 배너, 멈춘 동영상 광고)면 `SLOT_COLOR_UNDER_WHITE`(#767676, 총괄 결정). 그림이 있으면 어느 쪽이든 그림을 그린다. `'img:<id>'` 도 받는다(`useImageSrc`) |
 | `content.ts` | 내용 기본값·형(`MORE_AD`, `WEATHER`, `CHANNEL_AD`, `GAME`, 형 `MoreAd`·`Weather`·`ChannelAd`·`GameContent`·`GameBanner`·`VideoAdState`·`ProductItem`), `MORE_CONTENT_KEY`, `PAY_BALANCE`, `formatWon(amount)` |
 | `services.ts` · `nowCards.ts` | `SERVICE_PAGES`·`SERVICES_PER_PAGE`(12)·`serviceIcon(key)`·`LOADING_HIDDEN_ICONS`, `NOW_CARDS`(형 `ServiceItem`·`NowCard`) |
 | `sanitize.ts` | `sanitizeServicePages`·`sanitizeAd`·`sanitizeNowCards`·`sanitizeWeather`·`sanitizeChannelAd`·`sanitizeGame` — 저장값을 화면이 믿고 쓸 꼴로(없거나 형이 다른 칸만 기본값). `storeServicePages`·`storeAd`·`storeNowCards`·`storeWeather`·`storeChannelAd`·`storeGame` — 저장할 꼴(지운 그림 = `''`). `LIST_MAX` — 목록마다 넣을 수 있는 수 |
@@ -39,6 +39,7 @@
 | `moreTabs.ts` | `parseMoreTab`, 형 `MoreTabKey` |
 | `icons.tsx` | 홈 아이콘(바코드·조준·재생 삼각형 등) |
 | `more.test.ts` | 칩 주소·돈 고정·다듬기(key 로 찾는 기본값·겹친 key·JSON 을 거친 지운 그림·최대 수)·기본값 시험 |
+| `slots.test.tsx` | 빈 자리 색(기본 #e9e9e9 · 흰 글자 자리 #767676 · 그림이 있으면 그림)과 지갑 방패·정부 상징이 그림 없는 빈 자리인지 시험 |
 
 ## 3. 화면 내용(편집 모드) — `useContent` 키
 
@@ -121,6 +122,10 @@ node tools/shot.mjs more out.png --eval "window.__talkEdit.setContent('more.ad',
 node tools/shot.mjs more out.png --scrollY 1597 --eval "window.__editMode.set(true)" --wait 400 --click "[data-testid=more-weather]" --wait 900
 # 게임 칩 그리는 중
 node tools/shot.mjs "more?tab=game" out.png --flags "moreGameStage=partial"
+# 게임 배너에 그림 넣기(빈 자리 #767676 대신 그림이 보이는지)
+node tools/shot.mjs "more?tab=game" out.png --eval "(async () => { const e = window.__talkEdit; const k = document.createElement('canvas'); k.width = 8; k.height = 8; k.getContext('2d').fillRect(0, 0, 8, 8); const blob = await new Promise((r) => k.toBlob(r)); await e.setContent('more.game', { banners: [{ title: 'STRIKERS 1945-3', description: '전설의 아케이드 슈팅 3번째\\n시리즈', best: true, image: await e.putImage(blob) }, { title: '프렌', description: '프렌즈를\\n해요', best: false }] }) })()" --wait 600
+# 멈춘 광고의 그림을 지웠을 때(흰 재생 삼각형 아래 빈 자리 #767676)
+node tools/shot.mjs more out.png --eval "window.__talkEdit.setContent('more.ad', { state: 'paused', poster: '' })" --wait 400 --scrollY 823 --wait 250 --scrollY 572 --wait 250
 # 서비스 1쪽: 첫 칸 빼고 새 칸 더해 저장 → 새 칸은 빈 그림 자리
 node tools/shot.mjs more out.png --eval "window.__editMode.set(true)" --wait 300 --click "[data-testid=more-grid] ul" --wait 900 \
   --click "[data-testid=edit-list-remove]" --click "[data-testid=edit-list-add]" --click "[data-testid=more-services-sheet-save]" --wait 900

@@ -110,8 +110,12 @@ export const BUBBLE = {
  */
 export const TAIL = { inset: 7, rise: 2, rx: 9, ry: 6 } as const
 
-/** 시각(1.2): 19 / 400, 줄중심 = 내용 아래 − 10.5. 잉크가 상대는 내용 오른쪽 + 10, 내 것은 내용 왼쪽 − 12 */
-export const TIME = { fs: 19, lineH: 21, gapOther: 9.5, gapMine: 11 } as const
+/**
+ * 시각(1.2): 19 / 400, 줄중심 = 내용 아래 − 10.5. 잉크가 상대는 내용 오른쪽 + 10, 내 것은 내용 왼쪽 − 12.
+ * 내 사진 옆은 더 가깝다: 잉크 오른쪽 끝 = 사진 왼쪽 − 9.5(1.5 · video2@9.62 잉크 256..331, video3 f3589 257..331 — 둘 다 사진 왼쪽 340.5).
+ * 말풍선과 같은 11 을 쓰면 잉크가 327~328 에서 끝나 3~4 왼쪽이었다(2026-12-11 k091 캡처에서 찾음). 글자 상자 끝에서 잉크까지 약 1.5~2.5(끝 글자마다 다름) → 7.5
+ */
+export const TIME = { fs: 19, lineH: 21, gapOther: 9.5, gapMine: 11, gapMinePhoto: 7.5 } as const
 
 /** 긴 메시지 접기(1.3) */
 export const FOLD = {

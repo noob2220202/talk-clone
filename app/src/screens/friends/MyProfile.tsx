@@ -18,7 +18,9 @@ import { useMe } from '@/data/hooks'
  * 누르면 내 프로필(/profile/me). 기준 video3 k015 → k017(f0667~f0686):
  *   - 눌림 칸은 그림·이름 폭과 상관없이 고정: x 30..370, y 53..158(f0677·f0679, 영상이라 ±2). 모서리 각짐(0~5 구분 못 함).
  *   - 눌림 색 #f6~#f7(흰 바탕) → 검정 3.5%. 기준은 누른 자리(이름 근처, x 약 132)에서 원이 퍼져 f0668(24.649) → f0673(24.737)에
- *     칸을 다 덮는다. 공용 Pressable 의 rect 는 퍼지는 원이 없어 칸 전체가 0.1초 동안 진해지는 것으로 둔다(명세 7절 차이).
+ *     칸을 다 덮는다(y 152 에서 눌림 색의 오른쪽 끝 191 → 225 → 265 → 301 → 331 → 352 → 366 → 370). 공용 Pressable 의 rectFrom="pointer"
+ *     (overlay/motion.ts 의 RECT_RIPPLE — 바로 이 장면 k015 에 맞춘 값: 칸 반대각선 × 0.45 로 누른 자리에서 시작해 0.18초 동안 칸을 채움)를 쓴다.
+ *     겉층이 진해지는 시간은 0.1초(PRESS_IN) 그대로.
  *   - 화면이 바뀌기 시작하는 때 f0680(24.861) = 누름 시작(약 24.63)에서 0.23초. 전환 움직임은 앱 틀(routeTransitions)과 profile 담당.
  *
  * 편집(docs/EDITING.md 1절·4절):
@@ -66,6 +68,7 @@ export function MyProfile({ avatarOnly = false }: { avatarOnly?: boolean }) {
   return (
     <Pressable
       shape="rect"
+      rectFrom="pointer"
       pressColor={PRESS_COLOR}
       pressInDuration={PRESS_IN}
       onClick={onTap}

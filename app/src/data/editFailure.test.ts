@@ -139,6 +139,9 @@ describe('꼭 있어야 하는 칸은 비우거나 망가뜨릴 수 없다(거�
     const friendId = (await db.friends.toCollection().first())?.id ?? ''
     await expect(updateFriend(friendId, { name: undefined })).rejects.toThrow('name')
     await expect(updateMe({ name: undefined })).rejects.toThrow('name')
+    // 전화번호·이메일은 선택 칸이지만 있으면 글이어야 한다(설정 화면이 그대로 글자로 그린다)
+    await expect(updateMe({ phone: 3 as unknown as string })).rejects.toThrow('phone')
+    await expect(updateMe({ email: null as unknown as string })).rejects.toThrow('email')
     const post = await db.posts.toCollection().first()
     await expect(updatePost(post?.id ?? '', { createdAt: undefined })).rejects.toThrow('createdAt')
     await expect(addPost({ authorId: ME_ID, kind: 'post', photos: [], likeCount: Number.NaN, commentCount: 0 })).rejects.toThrow('likeCount')

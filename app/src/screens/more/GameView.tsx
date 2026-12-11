@@ -10,6 +10,8 @@ import { useGame } from '@/screens/more/useMoreContent'
 /*
  * 게임 칩(/more?tab=game). 기준: 영상3 f3013(k073, 스크린샷 없음 → ±2). 명세: docs/spec/more.md 4절.
  * 배너·게임 그림은 영상에만 있어 같은 크기·모서리의 빈 자리(편집 모드에서 그림을 넣는다). 글·장르는 content.ts.
+ * 배너 빈 자리는 그 위 흰 이름·소개가 읽히게 #767676(총괄 결정 2026-12-11). 게임 아이콘·게임 카드 빈 자리는 #e9e9e9 그대로
+ *   (아이콘 위에는 글자가 없고, 카드의 사람 수 표는 제 바탕 #6f6c64 위에 글자가 있다).
  * 배너를 옆으로 넘기는 모습은 자료에 없어 넘기지 않는다(쪽 표시만). 누른 결과도 자료에 없어 눌림 표시만 한다.
  *
  * 세로(본문 시작 251): 배너 251..952(높이 701, 폭 525, 모서리 22, 둘째 배너 x 571 부터 화면 끝에 걸침)
@@ -95,7 +97,8 @@ export function GameView({ stage }: { stage?: GameStage }) {
 function BannerCard({ banner, hideIcon }: { banner: GameBanner; hideIcon: boolean }) {
   return (
     <div className="relative h-701 w-525 shrink-0 overflow-hidden r-22 text-white">
-      <ImageSlot src={banner.image} className="absolute inset-0 size-full" />
+      {/* 그림 위에 흰 이름·소개가 얹힌다 → 그림이 없으면 빈 자리 #767676(총괄 결정, ImageSlot) */}
+      <ImageSlot src={banner.image} className="absolute inset-0 size-full" underWhite />
       {banner.best && (
         <span className="absolute top-17 left-16 flex h-37 w-65 items-center justify-center rounded-full bg-[#f3551b] fs-19.5 leading-none font-semibold">
           BEST

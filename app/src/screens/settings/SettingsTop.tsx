@@ -3,8 +3,8 @@ import { openMyProfileSheet } from '@/components/edit/editMenuActions'
 import { Avatar } from '@/components/ui/Avatar'
 import type { Me } from '@/data/types'
 import { BandChevron, PencilBadge } from './SettingsParts'
-import type { SettingsContent } from './content'
-import { openSettingsSheet } from './settingsSheet'
+import type { SettingsAccount } from './account'
+import { openAccountSheet } from './settingsSheet'
 
 /*
  * 설정 목록 위의 두 덩이(스크린샷 3 #32). 좌표 주석의 y 는 기준 화면 값이고, 코드의 top 은 목록 맨 위(화면 y 160 = 상단바 아래)에서 잰 값이다.
@@ -13,6 +13,7 @@ import { openSettingsSheet } from './settingsSheet'
  *   - 사진: 잉크 x 30.3..138.6, y 171.5..279.9 → 크기 108.5, 왼쪽 30, 위 11.5.
  *   - 연필 표: 흰 원 x 93..143, y 233.5..283(SettingsParts.PencilBadge).
  *   - 이름: 29, 보통 굵기, #191919, 잉크 x 164, 줄 가운데 y 214.5. 전화번호: 20, #767676, 잉크 x 164, 줄 가운데 y 250.
+ *     전화번호는 데이터의 나(account.ts). 빈 글이면 글자만 비우고 줄 높이(28)는 둔다 — 편집 모드에서 그 자리를 눌러 채울 수 있게.
  *   - "관리": 테 x 602..689 × 201..256(88 x 56), 테 굵기 2 #dbdbdb, 끝이 둥긂. 글자 21.75 가운데(잉크 627..663, 줄 가운데 229.3).
  * 카카오멤버십 띠(화면 311..416): x 30..689, 높이 105, #f7f7f7, 모서리 22.
  *   - "카멤" 표는 그림(노란 바탕 + 테 + 글자 모양이 글꼴이 아님) → #32 의 (58,338, 72x50)을 잘라 온 자산.
@@ -20,7 +21,7 @@ import { openSettingsSheet } from './settingsSheet'
  *   - "최대 6% 적립 받기": 23, "6% 적립"만 굵게, 잉크 오른쪽 끝 623, 줄 가운데 364. ">" 는 #888888(SettingsParts.BandChevron).
  */
 
-export function MyInfoRow({ me, content }: { me: Me; content: SettingsContent }) {
+export function MyInfoRow({ me, account }: { me: Me; account: SettingsAccount }) {
   return (
     <div className="relative h-151" data-testid="settings-my-info">
       <Editable onEdit={() => openMyProfileSheet(me)} label="내 프로필">
@@ -38,12 +39,12 @@ export function MyInfoRow({ me, content }: { me: Me; content: SettingsContent })
           {me.name}
         </p>
       </Editable>
-      <Editable onEdit={() => openSettingsSheet(content)} label="설정 화면">
+      <Editable onEdit={() => openAccountSheet(account)} label="내 계정">
         <p
-          className="absolute top-76 right-130 left-162.5 truncate fs-20 leading-28 text-[#767676]"
+          className="absolute top-76 right-130 left-162.5 h-28 truncate fs-20 leading-28 text-[#767676]"
           data-testid="settings-my-phone"
         >
-          {content.phone}
+          {account.phone}
         </p>
       </Editable>
       <button

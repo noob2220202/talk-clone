@@ -138,7 +138,7 @@ export function ShopTab() {
         </Editable>
       }
     >
-      {/* blank: 아이콘·칩은 보이고 본문만 흰 빈칸인 순간(영상3 f1447). skeleton: 사진 자리만 회색(f1457). 검수용 플래그로만 */}
+      {/* blank: 아이콘·칩은 보이고 본문만 흰 빈칸인 순간(영상3 f1448~f1455). skeleton: 사진 자리만 회색(f1457). 검수용 플래그로만 */}
       {phase !== "blank" &&
         (chip === "home" ? (
           <ShopHomePanel skeleton={phase === "skeleton"} />

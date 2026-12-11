@@ -16,10 +16,20 @@ import type { ViewPhase } from '@/screens/friends/ViewSlider'
  *   - 친구 줄 목록(가상화)은 숨긴 동안 그리지 않는다. 같은 스크롤을 쓰므로, 그려 두면 소식을 스크롤할 때마다 안 보이는 줄을 다시 그린다.
  *     다시 보일 때는 맨 위부터라 목록이 화면 밖(첫 친구 줄 y 1891)에 있어 새로 그리는 일이 적다.
  */
-export function FriendsPanel({ data, phase, topLoading = false }: { data: FriendsPanelData; phase: ViewPhase; topLoading?: boolean }) {
+export function FriendsPanel({
+  data,
+  phase,
+  topLoading = false,
+  bannerReveal = false,
+}: {
+  data: FriendsPanelData
+  phase: ViewPhase
+  topLoading?: boolean
+  bannerReveal?: boolean
+}) {
   return (
     <div className="bg-surface">
-      <TopSections updated={data.updated} birthdays={data.birthdays} loading={topLoading} />
+      <TopSections updated={data.updated} birthdays={data.birthdays} loading={topLoading} bannerReveal={bannerReveal} />
       <FriendListSection
         friends={data.friends}
         count={data.count}
@@ -34,11 +44,22 @@ export function FriendsPanel({ data, phase, topLoading = false }: { data: Friend
  * 배너 · 업데이트 프로필 · 생일인 친구. 보기만 바뀔 때(phase)는 다시 그리지 않는다(memo) —
  * 소식 → 친구로 밀려 들어오기 시작하는 첫 프레임을 늦추지 않으려고. 데이터가 바뀌면 배열이 바뀌어 다시 그린다.
  * loading: 검사용 불러오는 중 화면(friendsLoading 'banner', video1 t007) — 배너 그림이 아직 없고 업데이트 프로필 구역도 아직 없다.
+ * bannerReveal: 검사용 다시 들어올 때 모습(friendsLoading 'banner-v3', video3 k113) — 배너만 늦게 나타나고 아래 구역은 처음부터 그대로(AdBanner reveal).
  */
-const TopSections = memo(function TopSections({ updated, birthdays, loading }: { updated: Friend[]; birthdays: BirthdayEntry[]; loading: boolean }) {
+const TopSections = memo(function TopSections({
+  updated,
+  birthdays,
+  loading,
+  bannerReveal,
+}: {
+  updated: Friend[]
+  birthdays: BirthdayEntry[]
+  loading: boolean
+  bannerReveal: boolean
+}) {
   return (
     <>
-      <AdBanner imageHidden={loading} />
+      <AdBanner imageHidden={loading} reveal={bannerReveal} />
       {!loading && <UpdatedProfiles friends={updated} />}
       <BirthdaySection entries={birthdays} />
     </>

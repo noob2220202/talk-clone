@@ -369,7 +369,8 @@ export const SHOP_DEALS: ShopDeals = {
     deal({
       id: "ribs",
       badge: true,
-      name: "국내 왕 쪽갈비 600g 3팩. 두툼하게 꽉 찬 살코기",
+      // 이름은 영상3 f2400 · f2428 에서 읽음("국대 왕 …" — 상품 문구 그대로)
+      name: "국대 왕 쪽갈비 600g 3팩. 두툼하게 꽉 찬 살코기",
       kind: "talkdeal",
       price: 22900,
       from: true,

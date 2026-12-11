@@ -10,10 +10,11 @@ import { ME_ID, type Me } from '@/data/types'
 import { setClockState, type ClockState } from '@/lib/clock'
 
 /**
- * 빈 계정의 나: 이름 "나", 기본 그림, 상태 메시지 없음, 카톡 아이디 빈칸(EDITING 1절).
+ * 빈 계정의 나: 이름 "나", 기본 그림, 상태 메시지 없음, 카톡 아이디·전화번호·이메일 빈칸(EDITING 1절).
  * 기본 그림의 색은 예시 데이터의 나와 같은 민트(friends.jpg 상단바의 기본 프로필).
+ * 전화번호·이메일은 칸을 빈 글로 둔다: 칸이 없는 나는 설정 화면이 옛 화면 내용 값을 쓰므로(Me.phone), "비어 있음"을 칸으로 적어 둔다.
  */
-export const EMPTY_ME: Me = { id: ME_ID, name: '나', talkId: '', avatar: { kind: 'default', tone: 'mint' } }
+export const EMPTY_ME: Me = { id: ME_ID, name: '나', talkId: '', avatar: { kind: 'default', tone: 'mint' }, phone: '', email: '' }
 
 const REAL_CLOCK: ClockState = { mode: 'real' }
 

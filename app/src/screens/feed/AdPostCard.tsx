@@ -23,7 +23,8 @@ import { PostHeader } from '@/screens/feed/PostHeader'
  *
  * 편집: 광고는 화면 내용(content 표 'feed.ads', 기본값 content.ts FEED_ADS)이다. 편집 모드에서 누르면 광고 게시물 시트(adSheets.ts).
  *   그림은 자산 경로 또는 고른 사진('img:<id>')이라 useImageSrc 로 푼다(자산 경로는 그대로 — 평소 모습 그대로).
- *   그림이 없으면(시트에서 지움·읽는 중) 광고 그림 자리는 사진 자리와 같은 회색, 로고 자리는 비워 둔다(기준에 없는 모습이라 정한 것).
+ *   그림이 없으면(기본값 — 로고·그림이 영상에만 있어 비워 둠, 시트에서 지움, 고른 사진을 읽는 중) 로고 69x69 · 광고 그림 660x660 자리를
+ *   사진 자리와 같은 회색(#f4f4f4)으로 칠한 빈 자리로 둔다(COMMON 1.3 "같은 크기·모서리의 빈 자리"). 회색은 정한 색이다(사진을 불러오기 전 색, 2.4).
  */
 
 /** 광고 게시물 부제의 고정 문구(21.87초) */
@@ -45,8 +46,14 @@ export function AdPostCard({ ad, n }: { ad: FeedAd; n: number }) {
     <Editable onEdit={openAdsSheet}>
       <article data-testid={`feed-post-${n}`} style={{ paddingBottom: u(ACTIONS.gapBelow) }}>
         <PostHeader
-          // 로고 그림에 흰 바탕이 들어 있어 둥근 모서리가 보이지 않는다(1.B). 자른 그대로 69x69 에 놓는다(바꾼 그림은 꽉 채워 자름)
-          picture={logoSrc && <img src={logoSrc} alt="" draggable={false} className="block size-69 max-w-none object-cover" />}
+          // 기준의 로고는 흰 바탕이라 둥근 모서리가 보이지 않는다(1.B) → 모서리 없는 69x69. 고른 그림은 꽉 채워 자르고, 없으면 같은 칸의 회색 빈 자리
+          picture={
+            logoSrc ? (
+              <img src={logoSrc} alt="" draggable={false} className="block size-69 max-w-none object-cover" />
+            ) : (
+              <div data-testid="feed-ad-logo-slot" className="size-69" style={{ backgroundColor: PHOTO.placeholder }} />
+            )
+          }
           name={ad.advertiser}
           sub={AD_LABEL}
           moreTestId={`feed-more-${n}`}
@@ -65,7 +72,7 @@ export function AdPostCard({ ad, n }: { ad: FeedAd; n: number }) {
               style={{ width: u(CONTENT_W), height: u(AD.imageHeight) }}
             />
           ) : (
-            <div style={{ width: u(CONTENT_W), height: u(AD.imageHeight), backgroundColor: PHOTO.placeholder }} />
+            <div data-testid="feed-ad-image-slot" style={{ width: u(CONTENT_W), height: u(AD.imageHeight), backgroundColor: PHOTO.placeholder }} />
           )}
           <Pressable
             shape="rect"

@@ -26,7 +26,7 @@
 | `usePanelLift.ts` | `usePanelLift(rootRef, open)` | 이모티콘 패널 높이(0 ↔ 672.5)를 뿌리의 CSS 변수 `--room-panel-u` 로 움직이고(0.3초), 닫히는 동안도 true 를 돌려줌 |
 | `art.ts` | `useRoomArt(slot)`, `openRoomArtSheet()`, `EMPTY_ART_SLOT` | 자리표시 그림 바꿔 넣기(6절). 자리 = `'empty'`·이모티콘 이름·공감 종류 |
 | `theme.ts` | 형 `RoomTheme`, `GENERAL_THEME` | 방 색(배경·말풍선·글자·알약·입력줄 판 등). 방마다 색을 바꾸려면 `RoomTheme` 값 하나를 더 만든다 |
-| `metrics.ts` | `APPBAR_H`, `PILL`, `INPUT_AREA_H`, `GAP`, `DIVIDER`(날짜 구분 줄), `BUBBLE`, `FOLD`, `REACTION`, `PHOTO`(`defaultRatio` 포함), `REPLY`(`lineH` 포함), `SCROLL_DOWN`, `SCROLL_DOWN_MOTION`, `INDICATOR`(나타나고 숨는 시간 포함), `EMPTY_CARD` … | 잰 치수(u)와 시간(초·ms). 근거는 각 상수의 주석 |
+| `metrics.ts` | `APPBAR_H`, `PILL`, `INPUT_AREA_H`, `GAP`, `DIVIDER`(날짜 구분 줄), `BUBBLE`, `FOLD`, `REACTION`, `PHOTO`(`defaultRatio` 포함), `REPLY`(`lineH` 포함), `SCROLL_DOWN`, `SCROLL_DOWN_MOTION`, `INDICATOR`(나타나고 숨는 시간 포함), `EMPTY_CARD`, `TIME`(시각 글자와 말풍선 사이: 상대 9.5 · 내 글 11 · 내 사진 7.5 = 잉크 오른쪽 끝이 사진 왼쪽 − 9.5, 후속 2026-12-11) … | 잰 치수(u)와 시간(초·ms). 근거는 각 상수의 주석 |
 | `content.ts` | `ROOM_TEXT`, `ROOM_LABEL`, `ROOM_LONG_PRESS`, `ROOM_ART_KEY`·`ROOM_ART` | 화면의 고정 문구("메시지 입력", "전체보기", "[이름]에게 답장" …), 버튼 이름(aria-label), 길게 누름 메뉴 10줄, 자리표시 그림 값(내용 키 `room.art`, 기본 `{}`) |
 | `emoticons.ts` | `EMOTICONS`, `REACTIONS`, `UNKNOWN_EMOTICON_BOX`, `EMOTICON_LABEL` | 메시지의 `emoticon` 이름 → 그림 상자(`sticker-1`·`big-emoji-1` — 선명한 그림이 영상에만 있어 둘 다 `src: null` = 회색 자리표시), 공감 `kind` → 그림(`heart` = SVG, `laugh` = 회색 원 자리표시) |
 | `icons.tsx` | `BackIcon` … `ShareIcon`, `DividerChevronIcon` | 화면 아이콘(SVG). 보내기 종이비행기(`SendIcon`)는 #15 의 줄별 잉크 가장자리에 맞춘 둥근 다각형, 통화(`CallIcon`)는 #11~#15 잉크 무게 중심에 맞춘 자리(명세 9.1절) |

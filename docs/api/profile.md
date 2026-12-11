@@ -46,7 +46,10 @@ isMeParam(personId) · personFromMe(me) · personFromFriend(friend) · sortPosts
 callLabel(person)   // 단추 상자 왼쪽 글자: 전화번호가 있으면 '통화', 없으면 '보이스톡'(갈리는 조건은 미확인)
 ```
 
-`useAuthorPosts` 는 공용 `data/hooks.ts` 에 "쓴 사람별 게시물" 이 없어 이 묶음에서 `db.posts` 를 직접 읽는다(요청서 2절).
+`useAuthorPosts` 는 공용 훅 `usePostsByAuthor`(`data/hooks.ts`, 요청서 2절 처리)를 그대로 쓴다(전에는 이 묶음에서 `db.posts` 를 직접 읽었다 — 후속 2026-12-11 에 문서를 코드에 맞춤).
+
+예시 데이터로 배경·게시물 있는 친구 프로필을 보려면: 채팅 목록 맨 아래 `햇살가득한오후` 방(`/chat/direct-profile`) → 상대 프사 → `/profile/friend-feed-author`(배경 자리 #767676, 게시물 16개 = 손으로 밀어 접힘) →
+게시물 모아 보기 · 프로필 사진 크게(`data/seed/profile.ts`, docs/spec/profile.md 4절).
 
 ## 3. 바탕 색 — `screens/profile/themeColor.ts`
 

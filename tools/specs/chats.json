@@ -26,7 +26,7 @@
         { "eval": "(() => { const s = document.querySelector('[data-scroll-root]'); const row = document.querySelector('[data-testid=chats-row-kakaopay]'); if (!row) return; s.scrollTop += row.getBoundingClientRect().top + 16 - 121 })()" },
         { "wait": 300 }
       ],
-      "flags": { "seedState": "video" },
+      "flags": { "seedState": "video", "tabScrollBar": "show" },
       "masks": [
         { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
         { "rect": [350, 1392, 305, 80], "why": "하단 탭 위 쇼핑 말풍선(chrome 담당)" },
@@ -75,7 +75,7 @@
         { "eval": "(() => { const s = document.querySelector('[data-scroll-root]'); const row = document.querySelector('[data-testid=chats-row-kakaopay]'); if (!row) return; s.scrollTop += row.getBoundingClientRect().top + 16 - 483 })()" },
         { "wait": 300 }
       ],
-      "flags": { "seedState": "video", "chatsAd": "c" },
+      "flags": { "seedState": "video", "chatsAd": "c", "tabScrollBar": "show" },
       "masks": [
         { "rect": [0, 198, 14, 230], "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)" },
         { "rect": [350, 1392, 305, 80], "why": "하단 탭 위 쇼핑 말풍선(chrome 담당)" },

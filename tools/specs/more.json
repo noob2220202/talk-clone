@@ -278,33 +278,6 @@
             230
           ],
           "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
-        },
-        {
-          "rect": [
-            374,
-            1408,
-            37,
-            36
-          ],
-          "why": "안내 말풍선 왼쪽 그림: 영상의 이 순간에는 아직 안 떠 있다(chrome 담당 말풍선)"
-        },
-        {
-          "rect": [
-            170,
-            1458,
-            410,
-            34
-          ],
-          "why": "하단 탭의 숫자 배지: 불러오는 중에는 없다(chrome 상태, docs/requests/more.md)"
-        },
-        {
-          "rect": [
-            666,
-            1485,
-            17,
-            17
-          ],
-          "why": "하단 더보기 탭의 빨간 점: 불러오는 중에는 없다(chrome 상태, docs/requests/more.md)"
         }
       ],
       "tol": 28
@@ -314,6 +287,12 @@
       "ref": "reference/video3/all/f2639.jpg",
       "route": "more",
       "steps": [
+        {
+          "eval": "(async () => { await window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
         {
           "scrollY": 0
         }
@@ -340,15 +319,6 @@
             38
           ],
           "why": "상품 추천 광고의 광고주 로고(영상에만 있는 그림 → 빈 자리)"
-        },
-        {
-          "rect": [
-            0,
-            1467,
-            720,
-            133
-          ],
-          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
         }
       ],
       "tol": 28
@@ -358,6 +328,12 @@
       "ref": "reference/video3/all/f2667.jpg",
       "route": "more",
       "steps": [
+        {
+          "eval": "(async () => { await window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
         {
           "eval": "window.__talkEdit.setContent('more.ad', { kind: 'products' })"
         },
@@ -398,15 +374,6 @@
             35
           ],
           "why": "광고주 로고(영상에만 있어 빈 자리)"
-        },
-        {
-          "rect": [
-            0,
-            1467,
-            720,
-            133
-          ],
-          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
         }
       ],
       "tol": 28
@@ -416,6 +383,12 @@
       "ref": "reference/video3/all/f2966.jpg",
       "route": "more?tab=wallet",
       "steps": [
+        {
+          "eval": "(async () => { await window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
         {
           "scrollY": 0
         }
@@ -432,6 +405,60 @@
             230
           ],
           "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
+        },
+        {
+          "rect": [
+            62,
+            491,
+            44,
+            50
+          ],
+          "why": "인증서 카드 머리의 방패 그림(로고라 따라 그리지 않고, 영상에만 있어 같은 크기 빈 자리)"
+        },
+        {
+          "rect": [
+            62,
+            642,
+            44,
+            46
+          ],
+          "why": "운전경력증명서 카드 머리의 정부 상징(로고라 따라 그리지 않고, 영상에만 있어 같은 크기 둥근 빈 자리)"
+        },
+        {
+          "rect": [
+            62,
+            792,
+            44,
+            46
+          ],
+          "why": "학교생활기록부 카드 머리의 정부 상징(로고라 따라 그리지 않고, 영상에만 있어 같은 크기 둥근 빈 자리)"
+        },
+        {
+          "rect": [
+            63,
+            945,
+            41,
+            40
+          ],
+          "why": "예약하기 카드 머리의 말풍선 그림(서비스 아이콘이라 따라 그리지 않고, 영상에만 있어 같은 크기 빈 자리)"
+        },
+        {
+          "rect": [
+            62,
+            1092,
+            43,
+            45
+          ],
+          "why": "채널 쿠폰 카드 머리의 \"Ch\" 말풍선(카카오톡 채널 표지 — 로고라 따라 그리지 않고, 영상에만 있어 같은 크기 빈 자리)"
+        },
+        {
+          "rect": [
+            60,
+            1242,
+            47,
+            46
+          ],
+          "why": "전자문서 카드 머리의 봉투 그림(서비스 아이콘이라 따라 그리지 않고, 영상에만 있어 같은 크기 빈 자리)"
         },
         {
           "rect": [
@@ -486,15 +513,6 @@
             187
           ],
           "why": "전자문서 카드의 봉투·정부 상징 그림(영상에만 있음 → 빈 자리, 옅은 봉투 선은 그리지 않음)"
-        },
-        {
-          "rect": [
-            0,
-            1467,
-            720,
-            133
-          ],
-          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
         }
       ],
       "tol": 28
@@ -504,6 +522,12 @@
       "ref": "reference/video3/all/f2945.jpg",
       "route": "more?tab=wallet",
       "steps": [
+        {
+          "eval": "(async () => { await window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
         {
           "scrollY": 0
         }
@@ -530,15 +554,6 @@
             84
           ],
           "why": "도는 원: 도는 각도·호 길이가 순간마다 다름"
-        },
-        {
-          "rect": [
-            0,
-            1467,
-            720,
-            133
-          ],
-          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
         }
       ],
       "tol": 28
@@ -548,6 +563,12 @@
       "ref": "reference/video3/all/f2952.jpg",
       "route": "more?tab=wallet",
       "steps": [
+        {
+          "eval": "(async () => { await window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
         {
           "scrollY": 0
         }
@@ -565,15 +586,6 @@
             230
           ],
           "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
-        },
-        {
-          "rect": [
-            0,
-            1467,
-            720,
-            133
-          ],
-          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
         }
       ],
       "tol": 28
@@ -583,6 +595,12 @@
       "ref": "reference/video3/all/f3013.jpg",
       "route": "more?tab=game",
       "steps": [
+        {
+          "eval": "(async () => { await window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
         {
           "scrollY": 0
         }
@@ -680,15 +698,6 @@
             243
           ],
           "why": "게임 카드 그림과 그 위 표(그림이 영상에만 있어 빈 자리)"
-        },
-        {
-          "rect": [
-            0,
-            1467,
-            720,
-            133
-          ],
-          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
         }
       ],
       "tol": 28
@@ -698,6 +707,12 @@
       "ref": "reference/video3/all/f2980.jpg",
       "route": "more?tab=game",
       "steps": [
+        {
+          "eval": "(async () => { await window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
         {
           "scrollY": 0
         }
@@ -724,15 +739,6 @@
             84
           ],
           "why": "도는 원: 도는 각도·호 길이가 순간마다 다름"
-        },
-        {
-          "rect": [
-            0,
-            1467,
-            720,
-            133
-          ],
-          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
         }
       ],
       "tol": 28
@@ -742,6 +748,12 @@
       "ref": "reference/video3/all/f2994.jpg",
       "route": "more?tab=game",
       "steps": [
+        {
+          "eval": "(async () => { await window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
         {
           "scrollY": 0
         }
@@ -759,15 +771,6 @@
             230
           ],
           "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
-        },
-        {
-          "rect": [
-            0,
-            1467,
-            720,
-            133
-          ],
-          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
         }
       ],
       "tol": 28
@@ -777,6 +780,12 @@
       "ref": "reference/video3/all/f2998.jpg",
       "route": "more?tab=game",
       "steps": [
+        {
+          "eval": "(async () => { await window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
         {
           "scrollY": 0
         }
@@ -794,15 +803,6 @@
             230
           ],
           "why": "영상에만 있는 시스템 가장자리 표시(앱이 아님)"
-        },
-        {
-          "rect": [
-            0,
-            1467,
-            720,
-            133
-          ],
-          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
         }
       ],
       "tol": 28
@@ -812,6 +812,12 @@
       "ref": "reference/video3/all/f3002.jpg",
       "route": "more?tab=game",
       "steps": [
+        {
+          "eval": "(async () => { await window.__talkEdit.setContent('chrome.tabBadges', { now: 24, moreDot: true, chats: 126 }); })()"
+        },
+        {
+          "wait": 800
+        },
         {
           "scrollY": 0
         }
@@ -910,15 +916,6 @@
             60
           ],
           "why": "게임 카드 그림의 먼저 들어온 윗부분(1224..1279, 그림이 영상에만 있음)"
-        },
-        {
-          "rect": [
-            0,
-            1467,
-            720,
-            133
-          ],
-          "why": "하단 탭의 숫자 배지·점은 chrome 의 데이터(영상3 의 계정과 다름)"
         }
       ],
       "tol": 28
