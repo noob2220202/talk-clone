@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { DEVICE_LABEL, NETWORK_LABEL, getActiveDevice, setDevicePrefs, useDevicePrefs, type DevicePrefs, type Network } from '@/app/device/devicePrefs'
 import { DEVICE_SPECS } from '@/app/device/deviceSpecs'
+import { formatHHMM, parseHHMM } from '@/app/device/statusTime'
 import { cropImage, startCrop, type CropJob } from '@/app/device/cropVideo'
 import { openEditSheet } from '@/components/edit/editSheets'
 import { downloadBlob } from '@/components/edit/pickFile'
@@ -10,13 +11,13 @@ import { toast } from '@/components/overlay/toast'
  * 기기 모양·녹화의 동작(편집 메뉴와 틀 밖 도구 상자가 함께 쓴다). docs/DEVICE.md.
  */
 
-/** 기기 모양 시트: 기기 · 배터리 · 충전 · 네트워크 · 신호 */
+/** 기기 모양 시트: 기기 · 배터리 · 충전 · 네트워크 · 신호 · 휴대폰 시각 */
 export function openDeviceSheet(): void {
   const p = useDevicePrefs.getState()
-  type View = Pick<DevicePrefs, 'device' | 'battery' | 'charging' | 'network' | 'signal'>
+  type View = Pick<DevicePrefs, 'device' | 'battery' | 'charging' | 'network' | 'signal' | 'timeMode' | 'timeValue' | 'timeRunning'>
   openEditSheet<View>({
     title: '기기 모양',
-    value: { device: p.device, battery: p.battery, charging: p.charging, network: p.network, signal: p.signal },
+    value: { device: p.device, battery: p.battery, charging: p.charging, network: p.network, signal: p.signal, timeMode: p.timeMode, timeValue: p.timeValue, timeRunning: p.timeRunning },
     fields: [
       {
         kind: 'select',
@@ -34,8 +35,24 @@ export function openDeviceSheet(): void {
         options: (['wifi', 'lte', '5g'] as const).map((value) => ({ value, label: NETWORK_LABEL[value] })),
       },
       { kind: 'number', key: 'signal', label: '신호 막대', min: 0, max: 4 },
+      {
+        kind: 'select',
+        key: 'timeMode',
+        label: '휴대폰 시각(상태바)',
+        options: [
+          { value: 'app', label: '앱 시계 따라가기' },
+          { value: 'custom', label: '직접 정하기' },
+        ],
+        help: '앱 시계: 편집 메뉴 "시계"와 같은 시각. 직접: 대화 시각과 상관없이 상태바 시각만 바꿉니다.',
+      },
+      { kind: 'text', key: 'timeValue', label: '직접 정할 시각', placeholder: '16:41', help: '24시간제 시:분 (예: 16:41 → 상태바에 4:41). "직접 정하기"일 때만 쓰입니다.' },
+      { kind: 'toggle', key: 'timeRunning', label: '직접 정한 시각이 실제처럼 흐르게' },
     ],
-    onSave: (v) => setDevicePrefs({ ...v, network: v.network as Network }),
+    onSave: (v) => {
+      const minutes = parseHHMM(v.timeValue)
+      if (minutes === null) throw new Error('시각은 16:41 처럼 시:분으로 적어 주세요')
+      setDevicePrefs({ ...v, timeValue: formatHHMM(minutes), timeMode: v.timeMode === 'custom' ? 'custom' : 'app', network: v.network as Network })
+    },
     testId: 'edit-sheet-device',
   })
 }

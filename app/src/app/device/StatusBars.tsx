@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { useBaselineRatio } from '@/app/device/baseline'
 import type { DevicePrefs } from '@/app/device/devicePrefs'
-import { statusTime } from '@/app/device/statusTime'
+import { customNowMs, statusTime } from '@/app/device/statusTime'
 import { useNowPick } from '@/lib/clock'
 import { u } from '@/lib/u'
 
@@ -15,9 +15,18 @@ import { u } from '@/lib/u'
 
 export type Tone = 'dark' | 'light'
 
-function useStatusTime(): string {
+/** 1초마다 깨우는 구독(직접 정한 시각이 흐를 때 분이 넘어가는 것을 잡는다) */
+function subscribeSecond(onChange: () => void): () => void {
+  const id = window.setInterval(onChange, 1000)
+  return () => window.clearInterval(id)
+}
+
+/** 상태바에 보일 시각. 앱 시계를 따르거나(기본), 기기 모양 설정에서 직접 정한 휴대폰 시각(statusTime.ts) */
+function useStatusTime(p: DevicePrefs): string {
   // 1초마다 다시 계산하되 글자가 바뀔 때(분이 넘어갈 때)만 다시 그린다
-  return useNowPick(statusTime, 1000)
+  const appTime = useNowPick(statusTime, 1000)
+  const customTime = useSyncExternalStore(subscribeSecond, () => statusTime(customNowMs(p, Date.now())))
+  return p.timeMode === 'custom' ? customTime : appTime
 }
 
 /** 기준선 y(u)에 글자를 놓는 줄 상자. 가로 위치는 부모(flex)나 style 로 정한다 */
@@ -178,7 +187,7 @@ function GalaxyBattery({ level, charging, color }: { level: number; charging: bo
 }
 
 export function GalaxyStatusBar({ tone, prefs }: { tone: Tone; prefs: DevicePrefs }) {
-  const time = useStatusTime()
+  const time = useStatusTime(prefs)
   const ink = galaxyInk(tone)
   return (
     <div className="absolute inset-x-0 top-0" style={{ height: u(48) }} data-testid="device-statusbar" data-device="galaxy">
@@ -309,7 +318,7 @@ function IosChargingBolt({ color }: { color: string }) {
 }
 
 export function IosStatusBar({ tone, prefs }: { tone: Tone; prefs: DevicePrefs }) {
-  const time = useStatusTime()
+  const time = useStatusTime(prefs)
   const ink = iosInk(tone)
   return (
     <div className="absolute inset-x-0 top-0" style={{ height: 'var(--inset-top)' }} data-testid="device-statusbar" data-device="iphone">

@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { create } from 'zustand'
+import { customNowMs, formatHHMM, parseHHMM } from '@/app/device/statusTime'
 
 /*
  * 웹에서 보일 "기기 모양"(상태바·제스처 바를 앱이 직접 그리는 모드)의 설정. docs/DEVICE.md.
@@ -26,6 +27,14 @@ export type DevicePrefs = {
   network: Network
   /** 신호 막대 수 (0~4) */
   signal: number
+  /** 상태바 시각: app = 앱의 가상 시계(편집 메뉴 "시계")를 따름, custom = 아래에서 직접 정한 휴대폰 시각 */
+  timeMode: 'app' | 'custom'
+  /** 직접 정한 시각 "HH:MM"(24시간제). 상태바에는 12시간제로 보인다 */
+  timeValue: string
+  /** 직접 정한 시각이 실제처럼 흐름(아니면 멈춤) */
+  timeRunning: boolean
+  /** timeValue 를 정한 순간(실제 시각 ms). 흐를 때 여기서부터 지난 만큼 더한다 */
+  timeSetAt: number
   /** 화면 옆 도구 상자(넓은 화면에서 틀 밖에 뜨는 것)를 접어 둠 */
   panelCollapsed: boolean
 }
@@ -36,6 +45,10 @@ export const DEVICE_PREFS_DEFAULT: DevicePrefs = {
   charging: false,
   network: 'lte',
   signal: 4,
+  timeMode: 'app',
+  timeValue: '09:41',
+  timeRunning: true,
+  timeSetAt: 0,
   panelCollapsed: false,
 }
 
@@ -56,6 +69,10 @@ export function normalizePrefs(raw: unknown): DevicePrefs {
     charging: typeof r.charging === 'boolean' ? r.charging : d.charging,
     network: r.network === 'wifi' || r.network === 'lte' || r.network === '5g' ? r.network : d.network,
     signal: clampInt(r.signal, 0, 4, d.signal),
+    timeMode: r.timeMode === 'custom' ? 'custom' : 'app',
+    timeValue: typeof r.timeValue === 'string' && parseHHMM(r.timeValue) !== null ? formatHHMM(parseHHMM(r.timeValue) ?? 0) : d.timeValue,
+    timeRunning: typeof r.timeRunning === 'boolean' ? r.timeRunning : d.timeRunning,
+    timeSetAt: typeof r.timeSetAt === 'number' && Number.isFinite(r.timeSetAt) ? r.timeSetAt : d.timeSetAt,
     panelCollapsed: typeof r.panelCollapsed === 'boolean' ? r.panelCollapsed : d.panelCollapsed,
   }
 }
@@ -102,7 +119,7 @@ export const useDevicePrefs = create<DevicePrefs>(() => {
 
 /** 설정을 바꾸고 저장한다(주소의 ?device= 로 연 동안에는 기기 종류만 저장하지 않는다) */
 export function setDevicePrefs(patch: Partial<DevicePrefs>): void {
-  const next = normalizePrefs({ ...useDevicePrefs.getState(), ...patch })
+  const next = normalizePrefs({ ...useDevicePrefs.getState(), ...timePatch(useDevicePrefs.getState(), patch, Date.now()) })
   useDevicePrefs.setState(next)
   try {
     const toStore = queryDevice && patch.device === undefined ? { ...next, device: readStored().device } : next
@@ -110,6 +127,24 @@ export function setDevicePrefs(patch: Partial<DevicePrefs>): void {
   } catch {
     // 저장이 막힌 브라우저(사생활 보호 모드 등): 이번에 연 동안만 유지된다
   }
+}
+
+/**
+ * 시각 설정을 바꿀 때 흐름의 기준점을 맞춘다.
+ *  - 시각을 새로 정하거나, 직접 시각으로 바꾸거나, 흐르게 켜면 → 그 순간부터 흐른다(timeSetAt = 지금)
+ *  - 흐르던 것을 멈추면 → 그때 보이던 시각에서 멈춘다(timeValue = 지금 보이는 시각)
+ */
+export function timePatch(prev: DevicePrefs, patch: Partial<DevicePrefs>, realNow: number): Partial<DevicePrefs> {
+  const out = { ...patch }
+  const valueChanged = patch.timeValue !== undefined && patch.timeValue !== prev.timeValue
+  const startsCustom = patch.timeMode === 'custom' && prev.timeMode !== 'custom'
+  const nextRunning = patch.timeRunning ?? prev.timeRunning
+  if (prev.timeRunning && !nextRunning && !valueChanged) {
+    const shown = new Date(customNowMs(prev, realNow))
+    out.timeValue = formatHHMM(shown.getHours() * 60 + shown.getMinutes())
+  }
+  if (valueChanged || startsCustom || (!prev.timeRunning && nextRunning)) out.timeSetAt = realNow
+  return out
 }
 
 /** 지금 그릴 기기. 그리지 않으면 null */
@@ -129,5 +164,6 @@ export const NETWORK_LABEL: Record<Network, string> = { wifi: '와이파이', lt
 /** 편집 메뉴에 보일 한 줄 요약. 예) "갤럭시 · 배터리 92% · LTE" */
 export function describeDevicePrefs(p: DevicePrefs): string {
   if (p.device === 'off') return '끔 (상태바를 그리지 않음)'
-  return `${DEVICE_LABEL[p.device]} · 배터리 ${p.battery}%${p.charging ? '(충전)' : ''} · ${NETWORK_LABEL[p.network]}`
+  const time = p.timeMode === 'custom' ? ` · 시각 ${p.timeValue}${p.timeRunning ? '' : '(멈춤)'}` : ''
+  return `${DEVICE_LABEL[p.device]} · 배터리 ${p.battery}%${p.charging ? '(충전)' : ''} · ${NETWORK_LABEL[p.network]}${time}`
 }

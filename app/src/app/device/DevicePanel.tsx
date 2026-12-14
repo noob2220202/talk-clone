@@ -239,6 +239,29 @@ function Panel() {
           <Row label="신호">
             <Seg value={String(prefs.signal) as '0' | '1' | '2' | '3' | '4'} onChange={(v) => set({ signal: Number(v) })} testId="device-panel-signal" options={(['0', '1', '2', '3', '4'] as const).map((value) => ({ value, label: value }))} />
           </Row>
+          <Row label="휴대폰 시각(상태바)">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <Seg value={prefs.timeMode} onChange={(timeMode) => set({ timeMode })} testId="device-panel-time" options={[{ value: 'app', label: '앱 시계' }, { value: 'custom', label: '직접' }]} />
+              {prefs.timeMode === 'custom' && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <input
+                    type="time"
+                    value={prefs.timeValue}
+                    onChange={(e) => {
+                      if (e.target.value) set({ timeValue: e.target.value })
+                    }}
+                    aria-label="휴대폰 시각"
+                    data-testid="device-panel-time-value"
+                    style={{ ...font, flex: 1, minWidth: 0, height: 28, border: '1px solid #ddd', borderRadius: 6, padding: '0 6px' }}
+                  />
+                  <label style={{ ...font, display: 'flex', alignItems: 'center', gap: 3, whiteSpace: 'nowrap' }}>
+                    <input type="checkbox" checked={prefs.timeRunning} onChange={(e) => set({ timeRunning: e.target.checked })} data-testid="device-panel-time-running" />
+                    흐르게
+                  </label>
+                </div>
+              )}
+            </div>
+          </Row>
         </>
       )}
       <div style={{ height: 1, background: '#eee' }} />

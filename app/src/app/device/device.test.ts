@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { chooseCrop, containRect, detectContent } from '@/app/device/cropVideo'
-import { DEVICE_PREFS_DEFAULT, normalizePrefs } from '@/app/device/devicePrefs'
+import { DEVICE_PREFS_DEFAULT, normalizePrefs, timePatch } from '@/app/device/devicePrefs'
 import { captureFileName, recordingFileName } from '@/app/device/recorder'
-import { statusTime } from '@/app/device/statusTime'
+import { customNowMs, formatHHMM, parseHHMM, statusTime } from '@/app/device/statusTime'
 
 describe('statusTime', () => {
   it('12시간제, 오전·오후 없이', () => {
@@ -13,11 +13,40 @@ describe('statusTime', () => {
   })
 })
 
+describe('직접 정한 휴대폰 시각', () => {
+  const at = (h: number, m: number, s = 0) => new Date(2026, 11, 14, h, m, s).getTime()
+
+  it('parseHHMM·formatHHMM', () => {
+    expect(parseHHMM('16:41')).toBe(16 * 60 + 41)
+    expect(parseHHMM(' 4:05 ')).toBe(4 * 60 + 5)
+    expect(parseHHMM('24:00')).toBeNull()
+    expect(parseHHMM('4시')).toBeNull()
+    expect(formatHHMM(4 * 60 + 5)).toBe('04:05')
+  })
+
+  it('멈춤이면 그 시각 그대로, 흐르면 정한 뒤 지난 만큼', () => {
+    const t = { timeValue: '16:41', timeRunning: false, timeSetAt: at(9, 0) }
+    expect(statusTime(customNowMs(t, at(10, 30)))).toBe('4:41')
+    expect(statusTime(customNowMs({ ...t, timeRunning: true }, at(9, 3, 30)))).toBe('4:44')
+  })
+
+  it('timePatch: 새로 정하면 그때부터 흐르고, 멈추면 보이던 시각에서 멈춘다', () => {
+    const prev = { ...DEVICE_PREFS_DEFAULT, timeMode: 'custom' as const, timeValue: '16:41', timeRunning: true, timeSetAt: at(9, 0) }
+    expect(timePatch(prev, { timeValue: '08:00' }, at(9, 10))).toMatchObject({ timeValue: '08:00', timeSetAt: at(9, 10) })
+    expect(timePatch(prev, { timeRunning: false }, at(9, 10))).toMatchObject({ timeRunning: false, timeValue: '16:51' })
+    const paused = { ...prev, timeRunning: false, timeValue: '16:51' }
+    expect(timePatch(paused, { timeRunning: true }, at(11, 0))).toMatchObject({ timeSetAt: at(11, 0) })
+    expect(timePatch({ ...prev, timeMode: 'app' }, { timeMode: 'custom' }, at(12, 0))).toMatchObject({ timeSetAt: at(12, 0) })
+  })
+})
+
 describe('normalizePrefs', () => {
   it('모양이 틀린 값은 기본값으로, 범위 밖 숫자는 끝으로', () => {
     expect(normalizePrefs(undefined)).toEqual(DEVICE_PREFS_DEFAULT)
     expect(normalizePrefs({ device: 'nokia', battery: 300, signal: -2, network: '3g' })).toMatchObject({ device: 'galaxy', battery: 100, signal: 0, network: 'lte' })
     expect(normalizePrefs({ device: 'iphone', battery: 19.6, charging: true })).toMatchObject({ device: 'iphone', battery: 20, charging: true })
+    expect(normalizePrefs({ timeMode: 'custom', timeValue: '4:41' })).toMatchObject({ timeMode: 'custom', timeValue: '04:41' })
+    expect(normalizePrefs({ timeMode: 'x', timeValue: 'abc' })).toMatchObject({ timeMode: 'app', timeValue: '09:41' })
   })
 })
 
