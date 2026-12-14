@@ -1,13 +1,18 @@
 import { useLayoutEffect } from 'react'
 import { useLocation } from 'react-router'
+import { DeviceChrome } from '@/app/device/DeviceChrome'
+import { DevicePanel } from '@/app/device/DevicePanel'
+import { useActiveDevice } from '@/app/device/devicePrefs'
 import { RouteStage } from '@/app/RouteStage'
 import { EditHost } from '@/components/edit/EditHost'
 import { OverlayHost } from '@/components/overlay/OverlayHost'
 
 /** 앱 전체를 감싸는 틀. 모든 화면과 오버레이는 이 안에서만 그려진다. */
 export function AppFrame() {
+  // 웹에서 그리는 기기 모양(갤럭시·아이폰). 화면 틀의 비율·시스템 영역 높이가 data-device 로 바뀐다(index.css, docs/DEVICE.md)
+  const device = useActiveDevice()
   return (
-    <div className="app-frame">
+    <div className="app-frame" data-device={device ?? undefined}>
       <BootBackgroundReset />
       {/* 지금 주소의 화면. 빠지는 화면을 잠깐 붙잡아 움직이는 자리(RouteStage.tsx) */}
       <RouteStage />
@@ -16,6 +21,10 @@ export function AppFrame() {
       <OverlayHost />
       {/* 편집 모드(숨은 편집 기능). 꺼져 있으면 아무것도 그리지 않는다(docs/EDITING.md 3절) */}
       <EditHost />
+      {/* 기기 모양의 상태바·제스처 바(맨 위 층). 꺼져 있으면 아무것도 그리지 않는다 */}
+      <DeviceChrome />
+      {/* 넓은 화면에서 틀 밖에 뜨는 도구 상자(기기 바꾸기·녹화). 틀 밖(document.body)에 그려 녹화에 찍히지 않는다 */}
+      <DevicePanel />
     </div>
   )
 }

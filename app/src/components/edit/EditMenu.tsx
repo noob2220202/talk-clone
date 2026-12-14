@@ -1,3 +1,7 @@
+import { toggleFullscreen } from '@/app/device/cropVideo'
+import { openDeviceSheet, runCropVideo } from '@/app/device/deviceActions'
+import { describeDevicePrefs, useDevicePrefs } from '@/app/device/devicePrefs'
+import { startRecording } from '@/app/device/recorder'
 import { setEditMode } from '@/components/edit/editMode'
 import {
   BACKUP_ACCEPT,
@@ -11,7 +15,7 @@ import {
 import { SheetHeader } from '@/components/edit/editParts'
 import { openClockSheet } from '@/components/edit/editSheets'
 import { EDIT_DANGER, EDIT_INK, EDIT_LINE, EDIT_SUB } from '@/components/edit/editTheme'
-import { MENU_ITEMS, MENU_PAD_BOTTOM, MENU_ROW_H, type MenuItemId } from '@/components/edit/menuLayout'
+import { MENU_PAD_BOTTOM, MENU_ROW_H, menuItems, type MenuItemId } from '@/components/edit/menuLayout'
 import { pickFile } from '@/components/edit/pickFile'
 import { describeClock } from '@/components/edit/timeText'
 import { BottomSheet } from '@/components/overlay/BottomSheet'
@@ -45,6 +49,7 @@ export function EditMenu({ open, halfHeight, onClose, onExited, closeThen }: Edi
   const me = useMe()
   const clock = useClockState()
   const dataset = useDataset()
+  const devicePrefs = useDevicePrefs()
 
   const items: Record<MenuItemId, MenuItem> = {
     exit: {
@@ -64,6 +69,37 @@ export function EditMenu({ open, halfHeight, onClose, onExited, closeThen }: Edi
       },
     },
     clock: { label: '시계', sub: describeClock(clock), onPress: () => closeThen(openClockSheet) },
+    device: { label: '기기 모양', sub: describeDevicePrefs(devicePrefs), onPress: () => closeThen(openDeviceSheet) },
+    record: {
+      label: '화면 녹화',
+      sub: '카톡 화면만 동영상으로 저장 · 공유 창에서 "이 탭"',
+      onPress: () => {
+        // 공유 창은 누름 안에서 바로 열어야 한다. 편집 모드를 끄면 메뉴와 "편집 중" 알약이 사라져 녹화에 찍히지 않는다.
+        // 멈추기: 화면 옆 도구 상자의 "정지", 또는 브라우저의 "공유 중지"
+        setEditMode(false)
+        void startRecording()
+      },
+    },
+    fullscreen: {
+      label: '녹화용 전체 화면',
+      sub: '주소창을 숨김 → 폰의 화면 녹화로 찍은 뒤 "녹화 파일 자르기"',
+      onPress: () => {
+        setEditMode(false)
+        toggleFullscreen().catch(() => toast('전체 화면을 열 수 없습니다'))
+      },
+    },
+    cropVideo: {
+      label: '녹화 파일 자르기',
+      sub: '녹화 영상에서 카톡 화면만 남기기',
+      onPress: () => {
+        // 파일 고르는 창도 누름 안에서 바로 연다(백업 가져오기와 같은 까닭)
+        const picked = pickFile('video/*')
+        onClose()
+        void picked.then((file) => {
+          if (file) void runCropVideo(file)
+        })
+      },
+    },
     badges: { label: '탭 배지', sub: '채팅·지금 숫자, 더보기 빨간 점', onPress: () => closeThen(openTabBadgeSheet) },
     sample: {
       label: '예시 데이터 불러오기',
@@ -89,7 +125,7 @@ export function EditMenu({ open, halfHeight, onClose, onExited, closeThen }: Edi
     <BottomSheet open={open} onClose={onClose} onExited={onExited} halfHeight={halfHeight} dismissOnDim testId="edit-menu">
       <SheetHeader title="편집" onClose={onClose} closeTestId="edit-menu-close" />
       <div style={{ paddingBottom: `calc(${u(MENU_PAD_BOTTOM)} + var(--inset-bottom))` }}>
-        {MENU_ITEMS.map((id, i) => {
+        {menuItems().map((id, i) => {
           const item = items[id]
           return (
             <button

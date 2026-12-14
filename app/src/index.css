@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/roboto';
 @import '@fontsource-variable/noto-sans-kr';
+/* 아이폰 모양 상태바의 시계·배터리 숫자(애플 기기가 아니면 SF 대신 가장 비슷한 Inter). 쓰일 때만 내려받는다 */
+@import '@fontsource-variable/inter';
 
 /*
  * ───────────── 단위 약속 ─────────────
@@ -89,6 +91,39 @@ body {
   background: #fff;
   color: #191919;
   font-family: var(--font-sans);
+}
+
+/*
+ * 웹의 기기 모양(app/device, docs/DEVICE.md). 화면 틀을 그 폰의 비율로 맞춰 창 가운데에 꽉 차게 두고,
+ * 상태바·아래 시스템 영역 높이를 그 폰 값(u)으로 준다. 상태바와 제스처 바는 DeviceChrome 이 틀 맨 위 층에 그린다.
+ * 틀이 클수록 녹화(recorder.ts) 해상도가 높으므로 폭 제한(480px)은 두지 않는다.
+ * --inset-* 의 calc(var(--spacing)…) 는 쓰는 자리(틀 안)에서 풀리므로 1u = 틀 폭 ÷ 720 이 그대로 맞는다.
+ */
+.app-frame[data-device] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: none;
+}
+.app-frame[data-device='galaxy'] {
+  /* 720 x 1600 (기준 스크린샷) */
+  width: min(100vw, calc(100dvh * 720 / 1600));
+  height: min(100dvh, calc(100vw * 1600 / 720));
+  --inset-top: calc(var(--spacing) * 48);
+  --inset-bottom: calc(var(--spacing) * 28);
+}
+.app-frame[data-device='iphone'] {
+  /* 390 x 844pt (노치 아이폰). 상태바 47pt, 홈 막대 영역 34pt, 1pt = 720/390 u */
+  width: min(100vw, calc(100dvh * 390 / 844));
+  height: min(100dvh, calc(100vw * 844 / 390));
+  --inset-top: calc(var(--spacing) * 86.7692);
+  --inset-bottom: calc(var(--spacing) * 62.7692);
+}
+
+/* 녹화용 전체 화면(폰·태블릿처럼 화면 녹화를 기기 기능으로 할 때): 틀 밖은 검정 → 녹화 파일 자르기가 검은 띠를 찾아 잘라 낸다 */
+:root:fullscreen,
+:root:fullscreen body {
+  background: #000;
 }
 
 /* 시트·대화상자 등 화면 위에 뜨는 것들이 들어가는 자리(포털 대상). */

@@ -1,3 +1,6 @@
+import { canFullscreen } from '@/app/device/cropVideo'
+import { deviceChromeAvailable } from '@/app/device/devicePrefs'
+import { canRecordFrame } from '@/app/device/recorder'
 import { getUnitPx } from '@/app/unit'
 import { TOUCH_MIN } from '@/components/edit/editTheme'
 import { BOTTOM_SHEET_GRIP_H } from '@/components/overlay/BottomSheet'
@@ -9,9 +12,31 @@ import { BOTTOM_SHEET_GRIP_H } from '@/components/overlay/BottomSheet'
  * 화면이 이보다 낮으면 BottomSheet 가 끝까지 펼치고 본문이 스크롤된다.
  */
 
-/** 메뉴 줄(이 순서로 그린다). EditMenu 가 id 마다 글과 동작을 붙인다 */
-export const MENU_ITEMS = ['exit', 'me', 'clock', 'badges', 'sample', 'clear', 'export', 'import'] as const
+/** 메뉴 줄(이 순서로 그린다). EditMenu 가 id 마다 글과 동작을 붙인다. 실제로 보이는 줄은 menuItems() */
+export const MENU_ITEMS = ['exit', 'me', 'clock', 'device', 'badges', 'record', 'fullscreen', 'cropVideo', 'sample', 'clear', 'export', 'import'] as const
 export type MenuItemId = (typeof MENU_ITEMS)[number]
+
+/**
+ * 이 실행 환경에서 보일 줄. 기기 모양·녹화 줄은 웹에서만(docs/DEVICE.md — 안드로이드 앱은 폰이 상태바를 그리고 녹화도 폰 기능으로 한다).
+ *  - record: 카톡 화면만 녹화할 수 있는 브라우저(PC 크롬·엣지)
+ *  - fullscreen: 그렇지 않은 브라우저(폰·태블릿) — 기기의 화면 녹화 전에 주소창·상태바를 숨긴다
+ */
+export function menuItems(): MenuItemId[] {
+  const recordable = canRecordFrame()
+  return MENU_ITEMS.filter((id) => {
+    switch (id) {
+      case 'device':
+      case 'cropVideo':
+        return deviceChromeAvailable
+      case 'record':
+        return deviceChromeAvailable && recordable
+      case 'fullscreen':
+        return deviceChromeAvailable && !recordable && canFullscreen()
+      default:
+        return true
+    }
+  })
+}
 
 /** 메뉴 한 줄 높이(u). 이름(40) + 설명(30) 두 줄이 들어가고 누르는 자리 96 보다 크다 */
 export const MENU_ROW_H = 100
@@ -36,5 +61,5 @@ function insetBottomU(): number {
 
 /** 메뉴를 열 때 넘길 반쯤 높이(u) */
 export function menuHalfHeight(): number {
-  return SHEET_GRIP_H + TOUCH_MIN + MENU_ITEMS.length * MENU_ROW_H + MENU_PAD_BOTTOM + insetBottomU()
+  return SHEET_GRIP_H + TOUCH_MIN + menuItems().length * MENU_ROW_H + MENU_PAD_BOTTOM + insetBottomU()
 }
