@@ -1,7 +1,7 @@
 import { toggleFullscreen } from '@/app/device/cropVideo'
-import { openDeviceSheet, runCropVideo } from '@/app/device/deviceActions'
+import { CROP_ACCEPT, openDeviceSheet, runCropFile } from '@/app/device/deviceActions'
 import { describeDevicePrefs, useDevicePrefs } from '@/app/device/devicePrefs'
-import { startRecording } from '@/app/device/recorder'
+import { captureFrame, startRecording } from '@/app/device/recorder'
 import { setEditMode } from '@/components/edit/editMode'
 import {
   BACKUP_ACCEPT,
@@ -80,23 +80,32 @@ export function EditMenu({ open, halfHeight, onClose, onExited, closeThen }: Edi
         void startRecording()
       },
     },
+    capture: {
+      label: '화면 캡처',
+      sub: '카톡 화면만 PNG 로 저장 · 공유 창에서 "이 탭"',
+      onPress: () => {
+        // 녹화와 같은 까닭으로 편집 모드를 끄고, 메뉴가 닫히는 움직임이 끝난 뒤(0.5초) 찍는다
+        setEditMode(false)
+        void captureFrame({ delayMs: 500 })
+      },
+    },
     fullscreen: {
       label: '녹화용 전체 화면',
-      sub: '주소창을 숨김 → 폰의 화면 녹화로 찍은 뒤 "녹화 파일 자르기"',
+      sub: '주소창을 숨김 → 폰으로 녹화·스크린샷 후 "녹화·캡처 파일 자르기"',
       onPress: () => {
         setEditMode(false)
         toggleFullscreen().catch(() => toast('전체 화면을 열 수 없습니다'))
       },
     },
     cropVideo: {
-      label: '녹화 파일 자르기',
-      sub: '녹화 영상에서 카톡 화면만 남기기',
+      label: '녹화·캡처 파일 자르기',
+      sub: '영상·스크린샷에서 카톡 화면만 남기기',
       onPress: () => {
         // 파일 고르는 창도 누름 안에서 바로 연다(백업 가져오기와 같은 까닭)
-        const picked = pickFile('video/*')
+        const picked = pickFile(CROP_ACCEPT)
         onClose()
         void picked.then((file) => {
-          if (file) void runCropVideo(file)
+          if (file) void runCropFile(file)
         })
       },
     },

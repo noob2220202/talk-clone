@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { chooseCrop, containRect, detectContent } from '@/app/device/cropVideo'
 import { DEVICE_PREFS_DEFAULT, normalizePrefs } from '@/app/device/devicePrefs'
-import { recordingFileName } from '@/app/device/recorder'
+import { captureFileName, recordingFileName } from '@/app/device/recorder'
 import { statusTime } from '@/app/device/statusTime'
 
 describe('statusTime', () => {
@@ -26,6 +26,7 @@ describe('recordingFileName', () => {
     const d = new Date(2026, 11, 14, 9, 5, 7)
     expect(recordingFileName('video/mp4;codecs=avc1', d)).toBe('talk-clone_20261214_090507.mp4')
     expect(recordingFileName('video/webm', d)).toBe('talk-clone_20261214_090507.webm')
+    expect(captureFileName(d)).toBe('talk-clone_20261214_090507.png')
   })
 })
 
@@ -57,6 +58,10 @@ describe('녹화 파일 자르기', () => {
   it('chooseCrop: 찾은 사각형이 기기 비율과 맞으면 그것, 아니면 가운데', () => {
     const aspect = 720 / 1600
     expect(chooseCrop(2560, 1600, aspect, { x: 920, y: 0, w: 720, h: 1600 })).toEqual({ x: 920, y: 0, w: 720, h: 1600 })
+    // 다른 기기 비율이어도 4% 안이면 찾은 화면 그대로(위아래를 깎지 않는다)
+    expect(chooseCrop(2560, 1600, 390 / 844, { x: 920, y: 0, w: 720, h: 1600 })).toEqual({ x: 920, y: 0, w: 720, h: 1600 })
+    // 1% 안의 어긋남(찾기 배율 때문)은 가운데를 지킨 채 기기 비율로
+    expect(chooseCrop(2560, 1600, aspect, { x: 921, y: 0, w: 718, h: 1600 })).toEqual({ x: 920, y: 0, w: 720, h: 1600 })
     // 비율이 크게 다르면(전체 화면이 아니었던 녹화) 가운데를 기기 비율로
     expect(chooseCrop(2560, 1600, aspect, { x: 0, y: 0, w: 2560, h: 1600 })).toEqual({ x: 920, y: 0, w: 720, h: 1600 })
     // 자른 폭·높이는 짝수(영상 인코더가 받는 크기)

@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { cancelCropVideo, runCropVideo, useCropJob } from '@/app/device/deviceActions'
+import { CROP_ACCEPT, cancelCropVideo, runCropFile, useCropJob } from '@/app/device/deviceActions'
 import { DEVICE_LABEL, NETWORK_LABEL, deviceChromeAvailable, setDevicePrefs, useDevicePrefs, type DevicePrefs, type Network } from '@/app/device/devicePrefs'
-import { canRecordFrame, clearRecorderError, startRecording, stopRecording, useRecorder } from '@/app/device/recorder'
+import { canRecordFrame, captureFrame, clearRecorderError, endSharing, startRecording, stopRecording, useRecorder } from '@/app/device/recorder'
 import { pickFile } from '@/components/edit/pickFile'
 import { toast } from '@/components/overlay/toast'
 
 /*
  * 틀 밖 도구 상자(웹 전용). docs/DEVICE.md 4절.
- *  - 넓은 화면(틀 옆에 자리가 있을 때)에만 왼쪽 위에 뜬다: 기기 바꾸기, 배터리·네트워크, 녹화 시작/정지, 녹화 파일 자르기.
+ *  - 넓은 화면(틀 옆에 자리가 있을 때)에만 왼쪽 위에 뜬다: 기기 바꾸기, 배터리·네트워크, 녹화 시작/정지, 캡처, 녹화·캡처 파일 자르기.
  *  - document.body 에 그려 화면 틀(.app-frame) 밖에 있으므로 녹화(틀만 찍음)에 들어가지 않는다.
  *  - 자리가 없어도 녹화 중에는 작은 "정지" 단추를 띄운다(브라우저의 "공유 중지"로도 멈출 수 있다).
  *  - 틀 안의 단위(u)는 틀 폭 기준이라 여기서는 쓰지 않고 px 로 그린다.
- * 같은 기능은 편집 메뉴(기기 모양·화면 녹화·녹화용 전체 화면·녹화 파일 자르기)에도 있다.
+ * 같은 기능은 편집 메뉴(기기 모양·화면 녹화·화면 캡처·녹화용 전체 화면·녹화·캡처 파일 자르기)에도 있다.
  */
 
 const PANEL_W = 208
@@ -132,8 +132,8 @@ function Button({ children, onClick, tone = 'plain', disabled, testId }: { child
 }
 
 function pickAndCrop(): void {
-  void pickFile('video/*').then((file) => {
-    if (file) void runCropVideo(file)
+  void pickFile(CROP_ACCEPT).then((file) => {
+    if (file) void runCropFile(file)
   })
 }
 
@@ -153,6 +153,43 @@ function RecordButton() {
       <span style={{ width: 10, height: 10, borderRadius: 5, background: '#fff' }} />
       {label}
     </Button>
+  )
+}
+
+function CaptureButton() {
+  const capturing = useRecorder((s) => s.capturing)
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    if (!done) return
+    const id = window.setTimeout(() => setDone(false), 1500)
+    return () => window.clearTimeout(id)
+  }, [done])
+  return (
+    <Button
+      onClick={() =>
+        void captureFrame().then((ok) => {
+          if (ok) setDone(true)
+        })
+      }
+      disabled={capturing}
+      testId="device-panel-capture"
+    >
+      {capturing ? '캡처하는 중…' : done ? '저장했어요 ✓' : '캡처 (PNG)'}
+    </Button>
+  )
+}
+
+/** 공유가 열려 있는 동안(캡처를 바로 찍을 수 있는 동안): 공유 끝내기 */
+function SharingNote() {
+  const { sharing, status } = useRecorder()
+  if (!sharing || status !== 'idle') return null
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+      <span style={{ ...font, fontSize: 11, lineHeight: '15px', color: '#2a8a3e' }}>● 공유 중 — 캡처가 바로 찍혀요</span>
+      <button type="button" onClick={endSharing} data-testid="device-panel-end-share" style={{ ...font, fontSize: 11, border: 0, background: 'none', color: '#888', cursor: 'pointer', textDecoration: 'underline', whiteSpace: 'nowrap' }}>
+        공유 끝내기
+      </button>
+    </div>
   )
 }
 
@@ -208,13 +245,15 @@ function Panel() {
       {recordable ? (
         <>
           <RecordButton />
-          <span style={{ ...font, fontSize: 11, lineHeight: '15px', color: '#888' }}>공유 창에서 "이 탭"을 고르면 카톡 화면만 찍힙니다. 정지하면 파일로 저장돼요.</span>
+          <CaptureButton />
+          <SharingNote />
+          <span style={{ ...font, fontSize: 11, lineHeight: '15px', color: '#888' }}>공유 창에서 "이 탭"을 고르면 카톡 화면만 찍힙니다. 녹화는 정지하면, 캡처는 바로 파일로 저장돼요.</span>
         </>
       ) : (
-        <span style={{ ...font, fontSize: 11, lineHeight: '15px', color: '#888' }}>이 브라우저는 카톡 화면만 녹화할 수 없습니다(PC 크롬·엣지에서 됩니다).</span>
+        <span style={{ ...font, fontSize: 11, lineHeight: '15px', color: '#888' }}>이 브라우저는 카톡 화면만 녹화·캡처할 수 없습니다(PC 크롬·엣지에서 됩니다).</span>
       )}
       <Button onClick={pickAndCrop} testId="device-panel-crop">
-        녹화 파일 자르기
+        녹화·캡처 파일 자르기
       </Button>
     </div>
   )

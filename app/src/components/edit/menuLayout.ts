@@ -13,13 +13,13 @@ import { BOTTOM_SHEET_GRIP_H } from '@/components/overlay/BottomSheet'
  */
 
 /** 메뉴 줄(이 순서로 그린다). EditMenu 가 id 마다 글과 동작을 붙인다. 실제로 보이는 줄은 menuItems() */
-export const MENU_ITEMS = ['exit', 'me', 'clock', 'device', 'badges', 'record', 'fullscreen', 'cropVideo', 'sample', 'clear', 'export', 'import'] as const
+export const MENU_ITEMS = ['exit', 'me', 'clock', 'device', 'badges', 'record', 'capture', 'fullscreen', 'cropVideo', 'sample', 'clear', 'export', 'import'] as const
 export type MenuItemId = (typeof MENU_ITEMS)[number]
 
 /**
  * 이 실행 환경에서 보일 줄. 기기 모양·녹화 줄은 웹에서만(docs/DEVICE.md — 안드로이드 앱은 폰이 상태바를 그리고 녹화도 폰 기능으로 한다).
- *  - record: 카톡 화면만 녹화할 수 있는 브라우저(PC 크롬·엣지)
- *  - fullscreen: 그렇지 않은 브라우저(폰·태블릿) — 기기의 화면 녹화 전에 주소창·상태바를 숨긴다
+ *  - record·capture: 카톡 화면만 녹화·캡처할 수 있는 브라우저(PC 크롬·엣지)
+ *  - fullscreen: 그렇지 않은 브라우저(폰·태블릿) — 기기의 화면 녹화·스크린샷 전에 주소창·상태바를 숨긴다
  */
 export function menuItems(): MenuItemId[] {
   const recordable = canRecordFrame()
@@ -29,6 +29,7 @@ export function menuItems(): MenuItemId[] {
       case 'cropVideo':
         return deviceChromeAvailable
       case 'record':
+      case 'capture':
         return deviceChromeAvailable && recordable
       case 'fullscreen':
         return deviceChromeAvailable && !recordable && canFullscreen()

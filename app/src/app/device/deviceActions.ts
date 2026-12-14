@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { DEVICE_LABEL, NETWORK_LABEL, getActiveDevice, setDevicePrefs, useDevicePrefs, type DevicePrefs, type Network } from '@/app/device/devicePrefs'
 import { DEVICE_SPECS } from '@/app/device/deviceSpecs'
-import { startCrop, type CropJob } from '@/app/device/cropVideo'
+import { cropImage, startCrop, type CropJob } from '@/app/device/cropVideo'
 import { openEditSheet } from '@/components/edit/editSheets'
 import { downloadBlob } from '@/components/edit/pickFile'
 import { toast } from '@/components/overlay/toast'
@@ -53,7 +53,26 @@ function currentAspect(): number {
 
 function cropFileName(original: string, mime: string): string {
   const base = original.replace(/\.[^.]+$/, '') || 'recording'
-  return `${base}_crop.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`
+  const ext = mime === 'image/png' ? 'png' : mime.startsWith('video/mp4') ? 'mp4' : 'webm'
+  return `${base}_crop.${ext}`
+}
+
+/** "녹화·캡처 파일 자르기"가 받는 파일 */
+export const CROP_ACCEPT = 'video/*,image/*'
+
+/** 고른 파일이 사진이면 바로 잘라 PNG 로, 영상이면 진행 화면을 띄우고 다시 찍는다 */
+export async function runCropFile(file: File): Promise<void> {
+  if (file.type.startsWith('image/')) {
+    try {
+      const blob = await cropImage(file, currentAspect())
+      downloadBlob(blob, cropFileName(file.name, 'image/png'))
+      toast('잘라 낸 사진을 내려받았습니다')
+    } catch (e) {
+      toast(e instanceof Error ? e.message : '사진을 자르지 못했습니다')
+    }
+    return
+  }
+  await runCropVideo(file)
 }
 
 export async function runCropVideo(file: File): Promise<void> {
