@@ -18,7 +18,7 @@ import { PHONE } from '@/screens/profile/icons'
  *   - 카드 둘: x 30..690, 흰색, 반지름 약 24.
  *       보이스톡 카드: 윗변 + 132, 높이 139.5. 이름 "보이스톡" 줄 가운데 카드 위 + 49.5, 아래 글 "중요한 순간을 기록해주는 통화녹음" + 91.5(#767676).
  *       번호 카드: 윗변 + 291, 높이 133.5. 번호 한 줄(가운데).
- *     그림 원: 가운데 x 97.5, 지름 75. 보이스톡 = 옅은 초록 원(227,249,237) 안 초록 전화기, 번호 = 옅은 회청 원 안 회청(131,166,198) 연락처 카드.
+ *     그림 틀: 가운데 x 97.5, 75 x 75 둥근 네모(모서리 약 24, 옅은 테 — 2026-12-15 사용자 지적 뒤 다시 봄). 보이스톡 = 옅은 초록 틀(227,249,237) 안 초록 전화기, 번호 = 옅은 회청 틀 안 회청(131,166,198) 연락처 카드.
  *     글 시작 x 154.5.
  *   - 번호 카드 아래 끝 → 화면 아래 61(제스처 바 포함).
  *   - 어둠막: 시트가 올라오며 뒤 프로필이 조금 어두워진다(배경 화소 80,88,97 → 60,65,73 → 덮는 검정 약 0.26).
@@ -83,7 +83,7 @@ function CallSheetBody({ onClose, phone }: Omit<CallSheetProps, 'open'>) {
         </div>
         <Card height={139.5} testId="call-sheet-voice">
           <IconCircle bg="#e3f9ed">
-            <svg viewBox="0 0 40 40" className="size-36" aria-hidden="true">
+            <svg viewBox="0 0 40 40" className="size-40" aria-hidden="true">
               <path d={PHONE} fill="#22c35e" />
             </svg>
           </IconCircle>
@@ -123,10 +123,13 @@ function Card({ height, testId, children }: { height: number; testId: string; ch
   )
 }
 
-/** 지름 75 원, 가운데 x 97.5(카드 왼쪽 30 → 원 왼쪽 30), 글은 원 오른쪽 끝 + 19.5 = 154.5 에서 시작 */
+/** 75 x 75 둥근 네모(모서리 약 24, 옅은 테), 가운데 x 97.5(카드 왼쪽 30 → 틀 왼쪽 30), 글은 틀 오른쪽 끝 + 19.5 = 154.5 에서 시작 */
 function IconCircle({ bg, children }: { bg: string; children: React.ReactNode }) {
   return (
-    <span className="mr-19.5 ml-30 flex size-75 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: bg }}>
+    <span
+      className="mr-19.5 ml-30 flex size-75 shrink-0 items-center justify-center r-24"
+      style={{ backgroundColor: bg, boxShadow: `inset 0 0 0 ${u(1.5)} rgba(0,0,0,0.06)` }}
+    >
       {children}
     </span>
   )
@@ -135,7 +138,7 @@ function IconCircle({ bg, children }: { bg: string; children: React.ReactNode })
 /** 연락처 카드 그림(영상: 회청색 둥근 네모 안 흰 사람). 지름 75 원 안에 36 크기 */
 function ContactIcon() {
   return (
-    <svg viewBox="0 0 36 36" className="size-36" aria-hidden="true">
+    <svg viewBox="0 0 36 36" className="size-44" aria-hidden="true">
       <rect x="5" y="4" width="26" height="28" rx="4" fill="#83a6c6" />
       <rect x="2.5" y="10" width="4" height="3" rx="1.5" fill="#83a6c6" />
       <rect x="2.5" y="17" width="4" height="3" rx="1.5" fill="#83a6c6" />
