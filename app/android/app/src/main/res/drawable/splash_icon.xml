@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- branding/icon.png 가 없을 때의 시작 화면 아이콘(앱 아이콘 앞 층). 있으면 npm run brand 가 drawable-*dpi/splash_icon.png 를 만든다 -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@mipmap/ic_launcher_foreground"
-    android:inset="0dp" />

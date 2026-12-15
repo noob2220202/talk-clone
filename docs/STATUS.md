@@ -26,7 +26,9 @@
   숨긴 친구 관리(검색 · "관리" → 게시물 숨김으로 변경 · 친구 숨김 해제 · 차단 · 삭제), 차단 친구 관리(검색 · "관리" → 차단 관리 고르기 창).
   `screens/settings/sub/`. 주소는 `/settings/friends`, `/settings/friends/hidden`, `/settings/friends/blocked`, `/settings/chat`, `/settings/privacy`.
 - **앱 안 시작 화면 로고**: 회색 빈 상자였던 자리에 흰 말풍선 "TALK" 로고(branding/icon.png 에서 뽑은 선명한 그림, 1배·4배).
-- **APK 시작 화면**: 켤 때 Capacitor 기본 그림(파란 X)이 늘어나 보이던 것을 고쳤다. `npm run brand` 가 branding/icon.png 로 시작 화면 그림(splash.png · splash_icon)과 바탕색을 만든다.
+- **APK 시작 화면**: 켤 때 Capacitor 기본 그림(파란 X)이 늘어나 보이던 것, 그다음 "노란 거 까만 거 두 번 뜨는"(시스템 시작 화면 → 빈 검은 창 → 앱 안 시작 화면) 것을 고쳤다.
+  시스템 시작 화면을 앱 안 시작 화면과 같은 그림(#111111 + 흰 TALK, 같은 크기)으로 만들고(`npm run brand` 3절, 결과 리소스도 저장소에 넣음),
+  `@capacitor/splash-screen` 으로 웹이 로고를 그릴 때까지 붙잡아 두었다가 걷는다(`src/app/native.ts` hideNativeSplash). 실제 폰에서는 아직 확인 못 함.
 - 미확인(기준에 없어 가장 가까운 동작만 넣은 것): 즐겨찾기에 추가 · 정보 변경(메뉴만 닫힘), 게시물 숨기기의 확인 창·토스트(없음), 삭제 확인 창 글,
   게시물 숨김 친구의 관리 메뉴, 친구 차단의 "차단 관리" 고르기(기준은 알림톡 채널), 통화하기 카드를 누른 뒤(아무 일 없음), 하위 설정 화면 사이 전환 움직임(바로 바뀜),
   채팅 설정의 "말풍선" 묶음 아래, 겹쳐 비교용 검사 묶음(tools/specs)은 아직 없다.

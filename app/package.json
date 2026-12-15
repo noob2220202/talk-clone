@@ -17,6 +17,7 @@
     "@capacitor/android": "^8.6.3",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/splash-screen": "^8.0.2",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "motion": "^15.0.2",

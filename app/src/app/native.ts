@@ -8,10 +8,30 @@ import { Capacitor } from '@capacitor/core'
  */
 export function setupNative() {
   if (!Capacitor.isNativePlatform()) return
+  // 시작 화면 주소(/)가 아니면 앱 안 시작 화면이 없으므로 첫 그림이 그려지면 바로 걷는다. 혹시 못 걷어도 3초 뒤에는 걷는다
+  if (window.location.pathname !== '/') hideNativeSplash()
+  window.setTimeout(hideNativeSplash, 3000)
   void import('@capacitor/app').then(({ App }) => {
     void App.addListener('backButton', ({ canGoBack }) => {
       if (canGoBack) window.history.back()
       else void App.exitApp()
     })
   })
+}
+
+let splashHidden = false
+
+/**
+ * 시스템 시작 화면(@capacitor/splash-screen, capacitor.config.ts)을 걷는다. 앱 안 시작 화면(SplashPage)이 로고를 그린 뒤 부른다.
+ * 두 장은 같은 그림이라(#111111 + 흰 TALK, 같은 자리) 걷혀도 바뀌는 것이 보이지 않는다. 브라우저에서는 아무것도 하지 않는다.
+ */
+export function hideNativeSplash(): void {
+  if (splashHidden || !Capacitor.isNativePlatform()) return
+  splashHidden = true
+  // 화면에 실제로 그려진 다음(두 번째 프레임)에 걷는다
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      void import('@capacitor/splash-screen').then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 0 }))
+    }),
+  )
 }

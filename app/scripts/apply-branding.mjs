@@ -56,41 +56,46 @@ if (!existsSync(iconPath)) {
   )
   console.log(`아이콘: branding/icon.png 적용 (뒤 층 ${hex})`)
 
-  // 3) 앱을 켤 때의 시작 화면(splash). 2026-12-15 "apk 들어갈 때 로고 깨지더라" 고침.
-  //  - 예전: 시작 화면 바탕이 Capacitor 기본 그림(파란 X, drawable*/splash.png)이라 화면 비율대로 늘어나 보였고,
-  //    Android 12+ 의 시스템 시작 화면은 적응형 아이콘을 원으로 잘라 그렸다.
-  //  - 이제: 바탕은 아이콘 왼쪽 위 색, 가운데에 아이콘을 늘리지 않고 놓은 splash.png 를 화면 크기마다 새로 만든다.
-  //    Android 12+ 는 styles.xml 의 windowSplashScreenAnimatedIcon(@drawable/splash_icon)을 쓴다: 288dp 칸 안 지름 192dp 원이 보이는 곳이라
-  //    그 원에 꼭 들어가는 네모(136dp)로 아이콘을 놓아 모서리가 잘리지 않게 한다.
-  const bg = { r: data[0], g: data[1], b: data[2], alpha: 1 }
-  const iconDensities = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }
-  for (const [d, k] of Object.entries(iconDensities)) {
+}
+
+// 3) 앱을 켤 때의 시작 화면(splash). branding 과 상관없이 늘 만든다.
+//  2026-12-15: 처음엔 Capacitor 기본 그림(파란 X)이 늘어나 보였고, 그다음엔 아이콘(노란 바탕)으로 만들었더니
+//  "노란 거 까만 거 두 번 뜬다" — 시스템 시작 화면(노랑) 뒤에 앱 안 시작 화면(#111111 + 흰 TALK, screens/splash)이 또 떴다.
+//  → 시스템 시작 화면을 앱 안 시작 화면과 같은 그림으로 만든다: 바탕 #111111, 가운데 흰 TALK 로고(assets-hd/feed/splash-logo.png).
+//  로고 크기는 앱 안과 같게 화면 폭의 164/720(폭 360dp 폰에서 82dp). 웹 쪽이 같은 그림을 그린 뒤 걷으므로(src/app/native.ts) 한 장으로 보인다.
+//  - Android 12+: styles.xml 의 windowSplashScreenAnimatedIcon(@drawable/splash_icon) — 288dp 칸 가운데에 82dp 로고.
+//  - 11 이하·창 바탕: drawable*/splash.png(지금 있는 파일과 같은 크기)를 #111111 + 가운데 로고(폭의 164/720)로 다시 그린다.
+const SPLASH_BG = '#111111'
+const logoPath = join(root, 'assets-hd/feed/splash-logo.png')
+if (!existsSync(logoPath)) {
+  console.log('assets-hd/feed/splash-logo.png 없음 → 시작 화면은 그대로')
+} else {
+  const logo = readFileSync(logoPath)
+  const logoMeta = await sharp(logo).metadata()
+  const logoAt = (w) => sharp(logo).resize(w, Math.round((w * logoMeta.height) / logoMeta.width)).png().toBuffer()
+  const bgRgb = { r: 0x11, g: 0x11, b: 0x11, alpha: 1 }
+  for (const [d, k] of Object.entries({ mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 })) {
     const dir = join(res, `drawable-${d}`)
     mkdirSync(dir, { recursive: true })
     const canvas = Math.round(288 * k)
-    const side = Math.round(136 * k)
-    const pad = Math.round((canvas - side) / 2)
-    await square(side)
-      .extend({ top: pad, bottom: canvas - side - pad, left: pad, right: canvas - side - pad, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    await sharp({ create: { width: canvas, height: canvas, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: await logoAt(Math.round(82 * k)), gravity: 'centre' }])
       .png()
       .toFile(join(dir, 'splash_icon.png'))
   }
-  // 옛 안드로이드(11 이하)·창 바탕용 splash.png: 지금 있는 파일과 같은 크기로 다시 그린다
   for (const dir of readdirSync(res).filter((n) => n.startsWith('drawable'))) {
     const file = join(res, dir, 'splash.png')
     if (!existsSync(file)) continue
     const { width, height } = await sharp(file).metadata()
-    const side = Math.round(Math.min(width, height) * 0.3)
-    const icon = await square(side).png().toBuffer()
-    await sharp({ create: { width, height, channels: 4, background: bg } })
-      .composite([{ input: icon, gravity: 'centre' }])
+    await sharp({ create: { width, height, channels: 4, background: bgRgb } })
+      .composite([{ input: await logoAt(Math.round((Math.min(width, height) * 164) / 720)), gravity: 'centre' }])
       .png()
       .toFile(file + '.tmp')
     renameSync(file + '.tmp', file)
   }
   writeFileSync(
     join(res, 'values/splash_background.xml'),
-    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="splash_background">${hex}</color>\n</resources>\n`,
+    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="splash_background">${SPLASH_BG}</color>\n</resources>\n`,
   )
-  console.log(`시작 화면: 바탕 ${hex}, 가운데 아이콘(늘리지 않음)`)
+  console.log(`시작 화면: 바탕 ${SPLASH_BG}, 가운데 흰 로고(앱 안 시작 화면과 같은 그림)`)
 }

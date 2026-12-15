@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { getFlag } from '@/app/flags'
+import { hideNativeSplash } from '@/app/native'
 
 /*
  * 시작 화면(주소 /). docs/spec/feed.md 1.S, 기준 video1 t000.
@@ -14,6 +15,8 @@ import { getFlag } from '@/app/flags'
  *   말풍선이 같은 꼴(가로세로 비 1.080 = 상자 164/152 1.079)이라, 거기서 말풍선 모양만 뽑아 흰색으로 만들었다
  *   (노란 바탕·노란 글자 = 투명, 갈색 말풍선 = 흰색. JPEG 얼룩은 부드러운 문턱으로 걷음).
  *   1배 public/assets/feed/splash-logo.png(164x152), 폰용 4배 assets-hd/feed/splash-logo.png(656x608).
+ *
+ * 안드로이드 앱: 시스템 시작 화면이 같은 그림으로 이 화면 위에 덮여 있다가, 로고 그림을 불러오면 걷힌다(hideNativeSplash — 한 장으로 보이게).
  *
  * 머무는 시간: 1.13초 뒤 친구 탭의 소식 보기로 바로 넘어간다(움직임 없음, replace 라 뒤로 가기로 돌아오지 않는다).
  *   잰 값(video1 을 초당 30장으로 뽑아 화면 평균색을 비교. 아래 표가 근거이고, 명세의 같은 내용은 docs/spec/feed.md 3절 첫 두 줄):
@@ -45,7 +48,7 @@ export function SplashPage() {
   return (
     <div className="flex h-full items-center justify-center" style={{ backgroundColor: BACKGROUND }} data-testid="splash">
       {/* 로고: 잉크 상자 277,724,164,152 와 같은 크기·자리. 위 머리 주석 */}
-      <img src="/assets/feed/splash-logo.png" alt="" aria-hidden="true" draggable={false} className="relative -left-1 h-152 w-164" data-testid="splash-logo" />
+      <img src="/assets/feed/splash-logo.png" alt="" aria-hidden="true" draggable={false} onLoad={hideNativeSplash} onError={hideNativeSplash} className="relative -left-1 h-152 w-164" data-testid="splash-logo" />
     </div>
   )
 }
