@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { Editable } from '@/components/edit/Editable'
 import { Avatar } from '@/components/ui/Avatar'
 import { u } from '@/lib/u'
 import { ActionBox } from '@/screens/profile/ActionBox'
+import { CallSheet } from '@/screens/profile/CallSheet'
 import { boxTop, cy, GRID_TOP, heroPlaces } from '@/screens/profile/layout'
 import { callLabel, hasStatus, type ProfilePerson } from '@/screens/profile/profileData'
 
@@ -22,6 +24,8 @@ type ProfileHeroProps = {
 }
 
 export function ProfileHero({ person, backgroundUrl, themeColor, onAvatar, onEditPerson, onEditBackground }: ProfileHeroProps) {
+  // 통화하기 시트(영상 5, CallSheet.tsx)
+  const [callOpen, setCallOpen] = useState(false)
   const rows = person.kind === 'me' ? 2 : 1
   const status = hasStatus(person)
   const place = heroPlaces(rows, status)
@@ -79,7 +83,8 @@ export function ProfileHero({ person, backgroundUrl, themeColor, onAvatar, onEdi
           </p>
         </Editable>
       )}
-      <ActionBox kind={person.kind} call={callLabel(person)} top={cy(top)} />
+      <ActionBox kind={person.kind} call={callLabel(person)} top={cy(top)} onCall={() => setCallOpen(true)} />
+      {person.kind === 'friend' && <CallSheet open={callOpen} onClose={() => setCallOpen(false)} phone={person.phone} />}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { FriendActionHost } from '@/screens/friends/FriendActions'
 import { useSearchParams } from 'react-router'
 import { getFlag } from '@/app/flags'
 import { useNavigateOnce } from '@/app/navigation'
@@ -135,6 +136,7 @@ export function FriendsTab() {
       </TabScreen>
       {view !== 'feed' && <EditAddButton label="친구 추가" onPress={openNewFriendSheet} />}
       <OverlayOutlet />
+      <FriendActionHost />
       <PopoverMenu
         open={menuOpen && friendsView}
         onClose={() => setMenuOpen(false)}

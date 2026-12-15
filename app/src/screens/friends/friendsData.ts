@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useFriendCount, useFriends, useUpdatedFriends } from '@/data/hooks'
+import { useListedFriendCount, useListedFriends, useUpdatedFriends } from '@/data/hooks'
 import type { Friend } from '@/data/types'
 import { useNowPick } from '@/lib/clock'
 import { monthDayKey } from '@/lib/time'
@@ -31,7 +31,7 @@ export type FriendsPanelData = {
  * 저장소가 바뀌면 훅이 다시 읽으므로 내용을 고치면 그대로 따라온다.
  */
 export function useFriendsPanelData(): FriendsPanelData {
-  const friends = useFriends()
+  const friends = useListedFriends()
   const today = useNowPick(monthDayKey)
   const yesterday = useNowPick(yesterdayKey)
   // 오늘·어제 생일을 모두 이미 읽어 둔 친구 전체(이름 순)에서 고른다. 1496명을 한 번 더 읽지 않고, 두 줄 목록이 늘 같은 때의 데이터다 —
@@ -47,7 +47,7 @@ export function useFriendsPanelData(): FriendsPanelData {
     updated: useUpdatedFriends(),
     birthdays,
     friends,
-    count: useFriendCount(),
+    count: useListedFriendCount(),
   }
 }
 

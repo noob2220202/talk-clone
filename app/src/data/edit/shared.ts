@@ -59,7 +59,7 @@ interface RowRule {
  */
 export const ROW_RULES = {
   me: { what: '내 프로필', required: ['name', 'talkId', 'avatar'], numbers: [], texts: ['phone', 'email'] },
-  friend: { what: '친구', required: ['name', 'avatar', 'addedAt'], numbers: ['addedAt', 'profileUpdatedAt'] },
+  friend: { what: '친구', required: ['name', 'avatar', 'addedAt'], numbers: ['addedAt', 'profileUpdatedAt'], texts: ['status'] },
   room: { what: '채팅방', required: ['kind', 'title', 'avatar', 'unreadCount'], numbers: ['unreadCount', 'memberCount'] },
   message: { what: '메시지', required: ['roomId', 'senderId', 'kind', 'createdAt'], numbers: ['createdAt', 'unreadOverride'] },
   post: {
@@ -81,5 +81,9 @@ export function assertRow(row: object, rule: RowRule): void {
   }
   for (const key of rule.texts ?? []) {
     if (fields[key] !== undefined && typeof fields[key] !== 'string') throw new Error(`${rule.what}: '${key}' 칸은 글이어야 합니다`)
+  }
+  // 친구의 숨김·차단 상태는 정해진 값만(그 밖의 값이면 목록에서 빠지는지 아닌지가 흐려진다)
+  if (rule.what === '친구' && fields.status !== undefined && !['hidden', 'postsHidden', 'blocked'].includes(fields.status as string)) {
+    throw new Error(`친구: 'status' 칸은 hidden · postsHidden · blocked 중 하나여야 합니다`)
   }
 }

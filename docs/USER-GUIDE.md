@@ -154,7 +154,7 @@ cd android
 .\gradlew assembleDebug
 ```
 
-결과: `app/android/app/build/outputs/apk/debug/app-debug.apk`. (이 컴퓨터에서는 아직 만들어 보지 않았습니다 — 위 CI 파일의 순서와 같습니다.)
+결과: `app/android/app/build/outputs/apk/debug/app-debug.apk`. (2026-12-15 클라우드 세션에서 이 순서 + `npm run hd-assets` · `npm run brand` 로 만들어 보았습니다. `android/local.properties` 에 `sdk.dir=<SDK 경로>` 를 적어야 합니다.)
 
 **APK 에서 달라지는 것 (확인하지 못한 것)**
 
@@ -162,6 +162,7 @@ cd android
 - 백업 내보내기는 웹 방식 다운로드라 안드로이드 앱의 웹뷰에서 파일이 저장되지 않을 수 있습니다. 파일로 저장하려면 `@capacitor/filesystem` 같은 플러그인이 필요합니다(아직 넣지 않음). APK 로 쓰기 전에 백업이 필요하면 이 점을 먼저 확인하세요.
 - 사진 고르기(file input)도 실제 기기에서 확인하지 못했습니다.
 - 기본 그림: 웹(겹쳐 비교)은 기준에서 1배로 자른 `app/public/assets` 를 쓰고, APK 는 빌드 때 같은 이름의 선명한 그림 `app/assets-hd` 로 바꿔 넣습니다(`npm run hd-assets`). 작은 아이콘 10개는 원본에 수치로 맞춰 다시 그렸고, 사진류는 3배로 키웠습니다. 회사 로고·이모티콘·캐릭터 그림은 다시 그리지 않았습니다.
+- 시작 화면(앱을 켤 때 잠깐 보이는 화면)도 `branding/icon.png` 로 만듭니다: 바탕은 그림 왼쪽 위 색, 가운데에 아이콘을 늘리지 않고 놓습니다(2026-12-15 — 전에는 Capacitor 기본 그림이 늘어나 보였음).
 - 앱 이름은 임시로 "Talk Clone", 아이콘은 Capacitor 기본 아이콘입니다. 바꾸려면 `app/branding/` 의 `app-name.txt`(이름)와 `icon.png`(정사각형 그림)를 고치면 다음 빌드에 반영됩니다. GitHub 웹에서 고치는 법은 `app/branding/README.md`.
 
 ## 9. 문제가 생기면

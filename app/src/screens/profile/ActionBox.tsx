@@ -18,16 +18,16 @@ import { BOX_ROW_H } from '@/screens/profile/layout'
  *   통화           148        195   (#19 · #20 보이스톡 124 · 170)
  *   페이스톡       453        502   (#19 · #20)
  *   (글꼴이 달라 글자의 옆 여백이 기준과 달라서 가운데 맞춤만으로는 1~2u 씩 어긋났다)
- * 이 단추들이 하는 일(통화·AI 꾸미기·나와의 채팅·새 게시물)은 기준 영상에 없다 → 눌러도 아무 일 없음.
+ * 통화(보이스톡)를 누르면 통화하기 시트(영상 5 — CallSheet.tsx). 나머지(페이스톡·AI 꾸미기·나와의 채팅·새 게시물)는 기준 영상에 없다 → 눌러도 아무 일 없음.
  */
 
 const DIVIDER = 'rgba(255,255,255,0.35)'
 
-type CellProps = { icon: ReactNode; gap: number; shift: number; label: string; testId?: string }
+type CellProps = { icon: ReactNode; gap: number; shift: number; label: string; testId?: string; onClick?: () => void }
 
-function Cell({ icon, gap, shift, label, testId }: CellProps) {
+function Cell({ icon, gap, shift, label, testId, onClick }: CellProps) {
   return (
-    <button type="button" data-testid={testId} className="flex h-full flex-1 items-center justify-center text-white">
+    <button type="button" data-testid={testId} onClick={onClick} className="flex h-full flex-1 items-center justify-center text-white">
       <span className="relative flex items-center" style={{ left: u(shift) }}>
         {icon}
         <span className="relative top-2 fs-27 leading-40 font-[450] whitespace-nowrap" style={{ marginLeft: u(gap) }}>
@@ -42,7 +42,7 @@ function VerticalDivider() {
   return <div className="h-52 w-2 shrink-0" style={{ backgroundColor: DIVIDER }} aria-hidden="true" />
 }
 
-export function ActionBox({ kind, call, top }: { kind: 'me' | 'friend'; call: string; top: number }) {
+export function ActionBox({ kind, call, top, onCall }: { kind: 'me' | 'friend'; call: string; top: number; onCall?: () => void }) {
   const rows = kind === 'me' ? 2 : 1
   return (
     <div
@@ -72,7 +72,7 @@ export function ActionBox({ kind, call, top }: { kind: 'me' | 'friend'; call: st
         </>
       ) : (
         <div className="flex min-h-0 flex-1 items-center">
-          <Cell icon={<PhoneIcon scale={0.796} stroke={2.475} />} gap={16} shift={0.5} label={call} testId="profile-call" />
+          <Cell icon={<PhoneIcon scale={0.796} stroke={2.475} />} gap={16} shift={0.5} label={call} testId="profile-call" onClick={onCall} />
           <VerticalDivider />
           {/* 영상 그림은 잉크가 그림 칸 가운데보다 위에 있어(세모 아래 끝까지가 칸) 1.4 내려야 #19 잉크 947..969 에 온다 */}
           <Cell

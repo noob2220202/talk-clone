@@ -16,11 +16,14 @@ export const TOAST_DURATION = 2000
 /** setTimeout 이 받을 수 있는 가장 긴 시간. 이보다 길면 브라우저가 바로 실행해 버린다 */
 const MAX_TIMEOUT_MS = 2 ** 31 - 1
 
+/** 글 앞에 붙는 작은 그림. 'talk' = 노란 원 안 말풍선(영상 4 "친구가 숨김 처리되었어요." · "친구가 차단되었어요.") */
+export type ToastIcon = 'talk'
+
 type ToastState = {
   /** 지금 보이는 글. 새 글이 오면 바로 바꾼다(겹쳐 쌓지 않음 — 쌓이는 장면은 기준에 없다) */
-  current: { id: number; text: string } | null
+  current: { id: number; text: string; icon?: ToastIcon } | null
   /** 띄우고 id 를 돌려준다 */
-  show: (text: string, duration?: number) => number
+  show: (text: string, duration?: number, icon?: ToastIcon) => number
   hide: (id: number) => void
 }
 
@@ -29,9 +32,9 @@ let timer: ReturnType<typeof setTimeout> | undefined
 
 export const useToastStore = create<ToastState>((set, get) => ({
   current: null,
-  show: (text, duration = TOAST_DURATION) => {
+  show: (text, duration = TOAST_DURATION, icon) => {
     const id = ++seq
-    set({ current: { id, text } })
+    set({ current: { id, text, icon } })
     clearTimeout(timer)
     // Infinity 나 아주 긴 값은 setTimeout 이 0 처럼 다뤄 바로 사라지므로, 타이머를 걸지 않고 계속 띄운다
     if (Number.isFinite(duration) && duration <= MAX_TIMEOUT_MS) timer = setTimeout(() => get().hide(id), duration)
@@ -45,4 +48,9 @@ export const useToastStore = create<ToastState>((set, get) => ({
 /** 토스트를 띄우고 id 를 돌려준다. duration(ms)을 주지 않으면 TOAST_DURATION, Infinity 면 hide(id) 할 때까지 떠 있다 */
 export function toast(text: string, duration?: number): number {
   return useToastStore.getState().show(text, duration)
+}
+
+/** 앞에 그림이 붙은 토스트(영상 4: 친구 숨김·차단 뒤 한 줄 토스트, 왼쪽에 노란 원 그림) */
+export function toastWithIcon(text: string, icon: ToastIcon, duration?: number): number {
+  return useToastStore.getState().show(text, duration, icon)
 }

@@ -66,9 +66,31 @@ export function OverlayHost() {
             if (leaving) setLast(null)
           }}
         >
-          {toast.text}
+          {toast.icon ? (
+            // 영상 4(57.5초): 토스트 x 132..585, 노란 원 그림 지름 약 42 가 글 앞 14 에, 한 줄. 그림이 있으면 글은 왼쪽 맞춤으로 나란히
+            <span className="flex items-center gap-14 whitespace-nowrap">
+              <TalkBadge />
+              {toast.text}
+            </span>
+          ) : (
+            toast.text
+          )}
         </motion.div>
       </div>
     </OverlayPortal>
+  )
+}
+
+/** 토스트 앞의 노란 원 그림: 노란 원 안 짙은 갈색 말풍선(꼬리 왼쪽 아래)과 노란 "TALK" 글자. 영상 4 그대로 그린 벡터 */
+function TalkBadge() {
+  return (
+    <svg viewBox="0 0 42 42" className="size-42 shrink-0" aria-hidden="true">
+      <circle cx="21" cy="21" r="21" fill="#fee500" />
+      <ellipse cx="21" cy="19.5" rx="13" ry="10" fill="#3c1e1e" />
+      <path d="M13.5 25.5L12 32L18.5 28Z" fill="#3c1e1e" />
+      <text x="21" y="22.6" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="#fee500" fontFamily="Arial, sans-serif">
+        TALK
+      </text>
+    </svg>
   )
 }

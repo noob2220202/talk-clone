@@ -28,6 +28,8 @@ function screen<K extends string>(load: () => Promise<Record<K, ComponentType>>,
  *   /chat/:roomId/menu  채팅방 서랍
  *   /settings           설정
  *   /open/:openId       오픈채팅방(지금 탭에서)
+ *   /settings/friends   설정 → 친구       └ /settings/friends/hidden · /settings/friends/blocked  숨긴 · 차단 친구 관리
+ *   /settings/chat      설정 → 채팅       /settings/privacy  설정 → 개인/보안(위 다섯은 영상 4, 2026-12-15)
  *   (위 8개는 2026-12-10 영상 3 작업에서 주소를 깔고 2026-12-11 에 화면을 채웠다. 화면이 바뀔 때의 움직임은 routeTransitions.ts)
  * 시트를 주소로 둔 이유: 안드로이드 뒤로 가기 버튼으로 시트가 닫히게 하기 위해서다.
  */
@@ -144,6 +146,32 @@ const routes: RouteObject[] = [
       {
         path: 'settings',
         lazy: screen(() => import('@/screens/settings/SettingsPage'), 'SettingsPage'),
+        ErrorBoundary: RouteError,
+      },
+      // 설정의 하위 화면(영상 4 — 2026-12-15): 친구 · 숨긴/차단 친구 관리 · 채팅 · 개인/보안
+      {
+        path: 'settings/friends',
+        lazy: screen(() => import('@/screens/settings/sub/SettingsSubPages'), 'FriendsSettingsPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'settings/friends/hidden',
+        lazy: screen(() => import('@/screens/settings/sub/ManagedFriendsPage'), 'HiddenFriendsPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'settings/friends/blocked',
+        lazy: screen(() => import('@/screens/settings/sub/ManagedFriendsPage'), 'BlockedFriendsPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'settings/chat',
+        lazy: screen(() => import('@/screens/settings/sub/SettingsSubPages'), 'ChatSettingsPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
+        path: 'settings/privacy',
+        lazy: screen(() => import('@/screens/settings/sub/SettingsSubPages'), 'PrivacySettingsPage'),
         ErrorBoundary: RouteError,
       },
       {

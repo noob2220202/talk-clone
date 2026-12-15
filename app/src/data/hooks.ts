@@ -8,7 +8,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/data/db'
 import { SEED_META_KEY } from '@/data/seeding'
 import { sumUnread } from '@/data/unreadTotal'
-import { ME_ID, type ChatRoom, type FeedPost, type Friend, type Me, type Message, type Post, type RecentSearch } from '@/data/types'
+import { ME_ID, isListedFriend, type ChatRoom, type FeedPost, type Friend, type Me, type Message, type Post, type RecentSearch } from '@/data/types'
 import { useNowPick } from '@/lib/clock'
 import { sortByName } from '@/lib/hangul'
 import { monthDayKey } from '@/lib/time'
@@ -24,9 +24,33 @@ export function useFriends(): Friend[] {
   return useLiveQuery(async () => sortByName(await db.friends.toArray(), (f) => f.name), [], EMPTY)
 }
 
-/** 친구 수("친구 1496" 머리줄). 목록 전체를 읽지 않는다 */
+/** 친구 수. 목록 전체를 읽지 않는다(숨김·차단한 친구도 센다 — 친구 탭 머리줄은 useListedFriendCount) */
 export function useFriendCount(): number | undefined {
   return useLiveQuery(() => db.friends.count(), [])
+}
+
+/** 친구 탭 목록에 나오는 친구(숨김·차단한 친구를 뺀 것), 이름 순. 영상 4: 숨기기·차단 뒤 목록에서 빠짐 */
+export function useListedFriends(): Friend[] {
+  return useLiveQuery(async () => sortByName(await db.friends.filter(isListedFriend).toArray(), (f) => f.name), [], EMPTY)
+}
+
+/** 친구 탭 머리줄 숫자("친구 1494" → 차단 뒤 "친구 1493", 영상 4). 숨김·차단한 친구는 세지 않는다 */
+export function useListedFriendCount(): number | undefined {
+  return useLiveQuery(() => db.friends.filter(isListedFriend).count(), [])
+}
+
+/** 숨긴 친구 관리: 친구 숨김·게시물 숨김인 친구, 이름 순 */
+export function useHiddenFriends(): Friend[] {
+  return useLiveQuery(
+    async () => sortByName(await db.friends.filter((f) => f.status === 'hidden' || f.status === 'postsHidden').toArray(), (f) => f.name),
+    [],
+    EMPTY,
+  )
+}
+
+/** 차단 친구 관리: 차단한 친구, 이름 순 */
+export function useBlockedFriends(): Friend[] {
+  return useLiveQuery(async () => sortByName(await db.friends.filter((f) => f.status === 'blocked').toArray(), (f) => f.name), [], EMPTY)
 }
 
 export function useFriend(id: string | undefined): Friend | undefined {
@@ -35,7 +59,7 @@ export function useFriend(id: string | undefined): Friend | undefined {
 
 /** 업데이트 프로필: 바꾼 시각이 최근인 순서 */
 export function useUpdatedFriends(): Friend[] {
-  return useLiveQuery(() => db.friends.orderBy('profileUpdatedAt').reverse().toArray(), [], EMPTY)
+  return useLiveQuery(async () => (await db.friends.orderBy('profileUpdatedAt').reverse().toArray()).filter(isListedFriend), [], EMPTY)
 }
 
 /**
@@ -113,8 +137,9 @@ export function useFeedPosts(): FeedPost[] {
       const friendIds = [...new Set(posts.map((p) => p.authorId).filter((id) => id !== ME_ID))]
       const [friends, me] = await Promise.all([db.friends.bulkGet(friendIds), db.me.get(ME_ID)])
       const authors = new Map<string, Pick<Friend, 'name' | 'avatar'>>()
+      // 숨김·게시물 숨김·차단한 친구의 글은 소식에서 뺀다(영상 4 "친구 목록과 소식에서 이 친구를 숨길게요")
       friends.forEach((f) => {
-        if (f) authors.set(f.id, f)
+        if (f && f.status === undefined) authors.set(f.id, f)
       })
       if (me) authors.set(ME_ID, me)
       return posts.flatMap((post) => {

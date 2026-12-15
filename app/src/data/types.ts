@@ -47,6 +47,23 @@ export interface Friend {
   phone?: string
   /** 프로필 배경 그림('img:<id>' 또는 자산 경로). 없으면 기본 배경 — video3 k028(기본)·k092(그림) */
   background?: string
+  /**
+   * 숨김·차단(영상 4 — 2026-12-15 친구 길게 누름 메뉴, 설정 → 친구 → 숨긴/차단 친구 관리). 없으면 보통 친구.
+   *  - 'hidden'      친구 숨기기: 친구 목록·소식에서 빠진다("이제 친구 목록과 소식에서 이 친구를 숨길게요.")
+   *  - 'postsHidden' 게시물 숨기기: 친구 목록에는 남고 소식에서만 빠진다(숨긴 친구 관리에 "게시물 숨김"으로 나온다)
+   *  - 'blocked'     차단: 친구 목록에서 빠진다("친구를 차단하면 메시지를 받을 수 없으며, 친구 목록에서 삭제돼요.")
+   */
+  status?: FriendStatus
+  /** 차단할 때 "메시지 차단, 프로필 비공개" 를 골랐으면 true(status 가 'blocked' 일 때만 뜻이 있다) */
+  blockProfile?: boolean
+}
+
+/** 친구의 숨김·차단 상태(Friend.status) */
+export type FriendStatus = 'hidden' | 'postsHidden' | 'blocked'
+
+/** 친구 목록(친구 탭)에 나오는 친구인가: 숨기거나 차단한 친구는 빠진다 */
+export function isListedFriend(f: Pick<Friend, 'status'>): boolean {
+  return f.status !== 'hidden' && f.status !== 'blocked'
 }
 
 /**

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { Editable } from '@/components/edit/Editable'
+import { useEditMode } from '@/components/edit/editMode'
 import { Pressable } from '@/components/ui/Pressable'
 import { u } from '@/lib/u'
 import { ROW_H } from '@/screens/friends/metrics'
+import { useLongPress } from '@/screens/room/useLongPress'
 
 /*
  * 친구 보기의 목록 줄 한 칸(생일 줄, 생일 확인 줄, 추천친구, 채널, 친구 줄이 모두 이 모양).
@@ -47,11 +49,15 @@ type ListRowProps = {
   onEdit?: () => void
   /** 평소에 줄을 누르면 부를 것. 편집 모드에서는 Editable 이 누름을 먼저 가로채므로 불리지 않는다 */
   onPress?: () => void
+  /** 길게 누르면 부를 것(친구 줄 → 친구 메뉴, 영상 4). 편집 모드에서는 쓰지 않는다 */
+  onLongPress?: () => void
 }
 
-export function ListRow({ label, avatar, title, subtitle, textRight = 664, trailing, testId, onEdit, onPress }: ListRowProps) {
+export function ListRow({ label, avatar, title, subtitle, textRight = 664, trailing, testId, onEdit, onPress, onLongPress }: ListRowProps) {
+  const editMode = useEditMode()
+  const press = useLongPress(() => onLongPress?.(), onLongPress !== undefined && !editMode)
   const row = (
-    <div className="relative" style={{ height: u(ROW_H) }} data-testid={testId}>
+    <div className={`relative ${onLongPress ? 'select-none' : ''}`} style={{ height: u(ROW_H) }} data-testid={testId} {...(onLongPress ? press : {})}>
       <Pressable shape="rect" className="absolute inset-0" onClick={onPress}>
         <span className="sr-only">{label}</span>
       </Pressable>
