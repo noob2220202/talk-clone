@@ -10,10 +10,38 @@ import type { RoomTheme } from '@/screens/room/theme'
 import { useFontEpoch } from '@/screens/room/useFontEpoch'
 import { useTightWidth } from '@/screens/room/useTightWidth'
 
-/** 꼬리 쪽 윗변을 타원으로 도려내는 가림막(metrics 의 TAIL 설명) */
-function tailMask(mine: boolean): string {
-  const x = mine ? `calc(100% - ${u(TAIL.inset)})` : u(TAIL.inset)
-  return `radial-gradient(${u(TAIL.rx)} ${u(TAIL.ry)} at ${x} ${u(-TAIL.rise)}, transparent 96%, #000 100%)`
+/**
+ * 꼬리 모서리 그림(TAIL 설명). 좌표: 말풍선 왼쪽 변 x=0 · 윗변 y=0, 상자 x −4..TAIL.w, y 0..TAIL.h.
+ * 상대 쪽(왼쪽 위) 모양을 그리고, 내 쪽은 좌우로 뒤집는다.
+ */
+function TailCorner({ mine, color }: { mine: boolean; color: string }) {
+  const pts = TAIL.points.map(([x, y]) => `${x},${y}`).join(' ')
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={`-4 0 ${TAIL.w + 4} ${TAIL.h}`}
+      className="pointer-events-none absolute top-0"
+      style={{
+        width: u(TAIL.w + 4),
+        height: u(TAIL.h),
+        [mine ? 'right' : 'left']: u(-4),
+        transform: mine ? 'scaleX(-1)' : undefined,
+      }}
+    >
+      <polygon points={`${pts} ${TAIL.w},${TAIL.h} ${TAIL.w},0`} fill={color} />
+    </svg>
+  )
+}
+
+/** 꼬리 모서리 상자(TAIL.w x TAIL.h)만 비우고 나머지를 칠하는 바탕 두 장 */
+function tailBackground(mine: boolean, color: string): CSSProperties {
+  const fill = `linear-gradient(${color}, ${color})`
+  return {
+    backgroundImage: `${fill}, ${fill}`,
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: mine ? `0 ${u(TAIL.h)}, 0 0` : `0 ${u(TAIL.h)}, ${u(TAIL.w)} 0`,
+    backgroundSize: `100% calc(100% - ${u(TAIL.h)}), calc(100% - ${u(TAIL.w)}) ${u(TAIL.h + 0.5)}`,
+  }
 }
 
 type ShellProps = {
@@ -27,26 +55,26 @@ type ShellProps = {
   children: ReactNode
 }
 
-/** 말풍선 바탕: 색 · 반지름 20 · 꼬리(꼬리 쪽 위 모서리는 각지고 옆 윗변이 파임) */
+/** 말풍선 바탕: 색 · 반지름 22 · 꼬리(꼬리 쪽 위 모서리에 바깥으로 휜 뾰족한 끝 + 그 옆 윗변이 파임) */
 export function BubbleShell({ side, tail, theme, className = '', style, testId, children }: ShellProps) {
   const mine = side === 'me'
-  const mask = tail ? tailMask(mine) : undefined
+  const color = mine ? theme.bubbleMine : theme.bubbleOther
   const tailCorner: CSSProperties = tail ? (mine ? { borderTopRightRadius: 0 } : { borderTopLeftRadius: 0 }) : {}
   return (
     <div
       data-testid={testId}
       data-bubble={side}
+      data-tail={tail ? '' : undefined}
       className={`relative shrink-0 ${className}`}
       style={{
-        backgroundColor: mine ? theme.bubbleMine : theme.bubbleOther,
+        ...(tail ? tailBackground(mine, color) : { backgroundColor: color }),
         color: theme.bubbleInk,
         borderRadius: u(BUBBLE.radius),
         ...tailCorner,
-        maskImage: mask,
-        WebkitMaskImage: mask,
         ...style,
       }}
     >
+      {tail && <TailCorner mine={mine} color={color} />}
       {children}
     </div>
   )

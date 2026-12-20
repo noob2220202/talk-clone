@@ -47,6 +47,8 @@ export const PHOTOS = { rowCenter: 54, top: 94, left: 30, size: 120, pitch: 128,
 export const PHOTO_LOADING_FILL = '#f6f6f6'
 /** 사진이 없는 그림 메시지(예시 데이터)의 칸. 기준에 없는 경우라 불러오는 중 자리와 같은 면으로 둔다(정한 값) */
 export const PHOTO_EMPTY_FILL = '#f6f6f6'
+/** 사진을 주고받은 적 없는 방: 사진 줄 자리를 뺀 만큼(영상 c83c8643: 카드 1 높이 497 → 353, 파일 줄 736.8 → 591) */
+export const PHOTO_ROW_H = 145
 
 /** 글자 상자 왼쪽(카드 기준). 잉크 시작 110~113 − 글자 여백 약 1.5 − 카드 24 */
 export const TEXT_LEFT = 85
@@ -78,6 +80,8 @@ export const MEMBERS = {
   invite: { textLeft: 116, center: 121, fs: 29.3, color: '#1671cb', fill: '#f5f5f5', plus: '#1771c9' },
   me: { badge: { left: 115.5, top: 199, size: 30, color: '#424242', fs: 17 }, nameLeft: 154, center: 214 },
   other: { nameLeft: 118, centerOffset: 37.3, fs: 29 },
+  /** 줄을 누르는 동안의 띠: 사진 위아래로 11 씩 더(71 + 22 = 93), #f6f6f6(영상 c83c8643 @3.4) */
+  press: { pad: 11, color: '#f6f6f6' },
 }
 
 /**

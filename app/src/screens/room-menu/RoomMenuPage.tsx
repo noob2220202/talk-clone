@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { getFlag } from '@/app/flags'
-import { useGoBack } from '@/app/navigation'
+import { useGoBack, useNavigateOnce } from '@/app/navigation'
+import { useEditMode } from '@/components/edit/editMode'
 import { openMyProfileSheet } from '@/components/edit/editMenuActions'
 import { Editable } from '@/components/edit/Editable'
 import { openRoomSheet } from '@/components/edit/sheets/roomSheet'
@@ -43,6 +44,12 @@ export function RoomMenuPage() {
   const { room, me, profile, others, photos } = useRoomMenuData(roomId)
   const onBack = useGoBack(roomId ? `/chat/${roomId}` : '/chats')
   const [scrolled, setScrolled] = useState(false)
+  const navigate = useNavigateOnce()
+  const editMode = useEditMode()
+  // 대화상대 줄 → 그 친구의 프로필(채팅방에서 연 꼴: 통화 · 페이스톡). 친구가 아닌 사람은 프로필 화면이 없다 → 아무 일 없음
+  const openOther = (p: MenuPerson) => {
+    if (p.friend) navigate(`/profile/${p.friend.id}?from=room`)
+  }
   // 사진 칸이 아직 불러와지지 않은 순간(video3 f4228~f4231). 검사용 플래그로만 보인다
   const photosLoading = getFlag('roomMenuPhotosLoading', false)
   const editRoom = () => {
@@ -83,7 +90,7 @@ export function RoomMenuPage() {
               </Editable>
               <MediaCard photos={photos} loading={photosLoading} />
               <ToolCards />
-              <MembersCard me={me} others={others} onEditMe={() => me && openMyProfileSheet(me)} onEditOther={editOther} />
+              <MembersCard me={me} others={others} onEditMe={() => me && openMyProfileSheet(me)} onEditOther={editOther} onOpenOther={editMode ? undefined : openOther} />
               <LeaveCard />
             </>
           )}

@@ -25,6 +25,7 @@ import {
   MEMBERS,
   PHOTO_EMPTY_FILL,
   PHOTO_LOADING_FILL,
+  PHOTO_ROW_H,
   PHOTOS,
   ROW_CENTERS,
   ROW_TEXT,
@@ -80,23 +81,29 @@ const PHOTO_SLOTS = 6
 
 /** 카드 1: 사진/동영상(+ 사진 줄) · 파일 · 링크 · 일정(#17 457..954) */
 export function MediaCard({ photos, loading }: { photos: Message[]; loading: boolean }) {
+  // 사진을 주고받은 적이 없는 방은 사진 줄이 없다(2026-12-20 영상 c83c8643: 카드 457..810, 파일 · 링크 · 일정 줄 가운데 591 · 673.5 · 756)
+  // → 아래 세 줄과 카드 끝을 PHOTO_ROW_H 만큼 올린다(그림은 origin 을 그만큼 내려 같이 올라간다)
+  const compact = photos.length === 0 && !loading
+  const lift = compact ? PHOTO_ROW_H : 0
   const o = [CARD.left, CARD_TOP[0]] as const
+  const lo = [CARD.left, CARD_TOP[0] + lift] as const
   return (
-    <Card height={CARD_H[0]} first testId="room-menu-card-media">
+    <Card height={CARD_H[0] - lift} first testId="room-menu-card-media">
       <PhotoIcon origin={o} />
       <Label left={TEXT_LEFT} center={PHOTOS.rowCenter}>{ROOM_MENU_TEXT.photos}</Label>
-      {/* 그림 메시지가 없는 방의 모습은 기준에 없다 → 칸을 그리지 않고 자리만 둔다(미확인) */}
-      <div className="absolute right-0 h-120 overflow-hidden" style={{ left: u(PHOTOS.left), top: u(PHOTOS.top) }}>
-        {photos.slice(0, PHOTO_SLOTS).map((m, i) => (
-          <PhotoThumb key={m.id ?? i} message={m} index={i} loading={loading} />
-        ))}
-      </div>
-      <FileIcon origin={o} />
-      <Label left={TEXT_LEFT} center={ROW_CENTERS.card1[0]}>{ROOM_MENU_TEXT.files}</Label>
-      <LinkIcon origin={o} />
-      <Label left={TEXT_LEFT} center={ROW_CENTERS.card1[1]}>{ROOM_MENU_TEXT.links}</Label>
-      <CalendarIcon origin={o} />
-      <Label left={TEXT_LEFT} center={ROW_CENTERS.card1[2]}>{ROOM_MENU_TEXT.events}</Label>
+      {!compact && (
+        <div className="absolute right-0 h-120 overflow-hidden" style={{ left: u(PHOTOS.left), top: u(PHOTOS.top) }}>
+          {photos.slice(0, PHOTO_SLOTS).map((m, i) => (
+            <PhotoThumb key={m.id ?? i} message={m} index={i} loading={loading} />
+          ))}
+        </div>
+      )}
+      <FileIcon origin={lo} />
+      <Label left={TEXT_LEFT} center={ROW_CENTERS.card1[0] - lift}>{ROOM_MENU_TEXT.files}</Label>
+      <LinkIcon origin={lo} />
+      <Label left={TEXT_LEFT} center={ROW_CENTERS.card1[1] - lift}>{ROOM_MENU_TEXT.links}</Label>
+      <CalendarIcon origin={lo} />
+      <Label left={TEXT_LEFT} center={ROW_CENTERS.card1[2] - lift}>{ROOM_MENU_TEXT.events}</Label>
     </Card>
   )
 }
@@ -131,13 +138,15 @@ type MembersCardProps = {
   /** 편집 모드에서 내 줄을 누르면 / 다른 사람 줄을 누르면 */
   onEditMe: () => void
   onEditOther: (person: MenuPerson) => void
+  /** 평소 모드에서 다른 사람 줄을 누르면(친구면 그 프로필로 — 영상 c83c8643) */
+  onOpenOther?: (person: MenuPerson) => void
 }
 
 /**
  * 카드 4 대화상대(#18 915..1287): 머리 · 초대하기 · 나(검은 원 "나" + 굵은 이름) · 다른 사람들(줄 간격 94).
  * 다른 사람이 둘 이상인 방의 모습은 기준에 없다 → 같은 간격으로 아래에 더하고 카드를 그만큼 늘린다(미확인).
  */
-export function MembersCard({ me, others, onEditMe, onEditOther }: MembersCardProps) {
+export function MembersCard({ me, others, onEditMe, onEditOther, onOpenOther }: MembersCardProps) {
   const o = [CARD.left, 915] as const
   const height = CARD_H[3] + MEMBERS.pitch * Math.max(0, others.length - 1)
   const [inviteTop, meTop, firstOtherTop] = MEMBERS.rowTops
@@ -170,7 +179,17 @@ export function MembersCard({ me, others, onEditMe, onEditOther }: MembersCardPr
       )}
       {others.map((p, i) => (
         <Editable key={p.id} label="대화상대" onEdit={() => onEditOther(p)}>
-          <div data-testid="room-menu-member" className="absolute inset-x-0" style={{ top: u(firstOtherTop + MEMBERS.pitch * i), height: u(MEMBERS.avatarSize) }}>
+          <div
+            data-testid="room-menu-member"
+            role={onOpenOther ? 'button' : undefined}
+            onClick={onOpenOther ? () => onOpenOther(p) : undefined}
+            className="group absolute inset-x-0"
+            style={{ top: u(firstOtherTop + MEMBERS.pitch * i), height: u(MEMBERS.avatarSize) }}
+          >
+            {/* 누르는 동안 줄 전체(사진 가운데 ±46.5, 카드 폭)가 #f6f6f6(영상 c83c8643 @3.4) */}
+            {onOpenOther && (
+              <div aria-hidden className="absolute inset-x-0 hidden group-active:block" style={{ top: u(-MEMBERS.press.pad), bottom: u(-MEMBERS.press.pad), backgroundColor: MEMBERS.press.color }} />
+            )}
             <Avatar spec={p.avatar} size={MEMBERS.avatarSize} className="absolute top-0 left-25.5" />
             <Label left={MEMBERS.other.nameLeft} center={MEMBERS.other.centerOffset} fs={MEMBERS.other.fs}>
               {p.name}
