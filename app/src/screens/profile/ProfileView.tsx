@@ -1,12 +1,16 @@
 import { useLayoutEffect, useRef, useState, type UIEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { EditAddButton } from '@/components/edit/EditAddButton'
 import { openMyProfileSheet } from '@/components/edit/editMenuActions'
 import { useGoBack, useNavigateOnce } from '@/app/navigation'
 import { getUnitPx } from '@/app/unit'
+import { openDirectRoom } from '@/data/actions'
+import { toast } from '@/components/overlay/toast'
 import { u } from '@/lib/u'
 import { useFriendSheetOpener } from '@/screens/friends/friendSheets'
+import { FriendHero } from '@/screens/profile/FriendHero'
 import { MyNoticeBand } from '@/screens/profile/MyNoticeBand'
-import { EMPTY_AREA_H, FriendEmpty, MyEmpty, PostGrid } from '@/screens/profile/PostGrid'
+import { EMPTY_AREA_H, MyEmpty, PostGrid } from '@/screens/profile/PostGrid'
 import { ProfileHeader } from '@/screens/profile/ProfileHeader'
 import { ProfileHero } from '@/screens/profile/ProfileHero'
 import { nextFolded, PROFILE_GRAY, TILE_GAP } from '@/screens/profile/layout'
@@ -45,6 +49,9 @@ function LoadedProfile({ person, startAt, onBack }: { person: ProfilePerson; sta
   const navigate = useNavigateOnce()
   const openFriend = useFriendSheetOpener()
   const [folded, setFolded] = useState(false)
+  // 채팅방에서 연 친구 프로필(?from=room)은 단추가 [통화, 페이스톡], 그 밖은 [1:1 채팅, 통화](영상 aed49a57)
+  const [params] = useSearchParams()
+  const fromRoom = params.get('from') === 'room'
   const scrollRef = useRef<HTMLDivElement>(null)
   const placed = useRef(false)
 
@@ -86,7 +93,31 @@ function LoadedProfile({ person, startAt, onBack }: { person: ProfilePerson; sta
       data-theme={theme.color}
     >
       <div ref={scrollRef} data-scroll-root className="absolute inset-0 overflow-y-auto" onScroll={onScroll}>
-        <div style={{ paddingTop: 'var(--inset-top)' }}>
+        {person.kind === 'friend' && (
+          <>
+            <FriendHero
+              person={person}
+              backgroundUrl={theme.backgroundUrl}
+              buttons={fromRoom ? 'call-face' : 'chat-call'}
+              onAvatar={openPhoto}
+              onChat={() => {
+                openDirectRoom(person.id).then(
+                  (roomId) => navigate(`/chat/${roomId}`),
+                  () => toast('1:1 채팅을 열지 못했습니다'),
+                )
+              }}
+              onEditPerson={editPerson}
+              onEditBackground={() => openBackgroundSheet(person, theme)}
+            />
+            {/* 게시물이 있는 친구의 새 꼴은 영상에 없다(미확인) — 화면 한 장 밑에 예전 격자를 이어 둔다. 게시물이 없으면 아무것도 없음(영상) */}
+            {posts && posts.length > 0 && (
+              <div style={{ paddingBottom: `calc(${u(TILE_GAP)} + var(--inset-bottom))` }}>
+                <PostGrid posts={posts} />
+              </div>
+            )}
+          </>
+        )}
+        {person.kind === 'me' && <div style={{ paddingTop: 'var(--inset-top)' }}>
           <ProfileHero
             person={person}
             backgroundUrl={theme.backgroundUrl}
@@ -102,10 +133,10 @@ function LoadedProfile({ person, startAt, onBack }: { person: ProfilePerson; sta
           )}
           {posts && posts.length === 0 && (
             <div className="relative" style={{ height: `calc(${u(EMPTY_AREA_H)} + var(--inset-bottom))` }}>
-              {person.kind === 'me' ? <MyEmpty /> : <FriendEmpty />}
+              <MyEmpty />
             </div>
           )}
-        </div>
+        </div>}
       </div>
       <ProfileHeader
         kind={person.kind}

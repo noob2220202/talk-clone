@@ -131,7 +131,7 @@ export function GeneralRoom({ room }: { room: ChatRoom }) {
               if (m.kind === 'text') setPressed(m)
             },
             onAvatar: (m) => {
-              if (friendIds.has(m.senderId)) leaveTo(`/profile/${m.senderId}`)
+              if (friendIds.has(m.senderId)) leaveTo(`/profile/${m.senderId}?from=room`)
             },
           },
     [editMode, friendIds, leaveTo],

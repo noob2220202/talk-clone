@@ -61,19 +61,6 @@ export function PostGrid({ posts }: { posts: Post[] }) {
 /** 빈 상태 칸의 높이: 격자 윗변(1047.5)부터 제스처 바 위(1572)까지 */
 export const EMPTY_AREA_H = 1600 - 28 - GRID_TOP
 
-/** 친구 빈 상태: 25u 굵기 400(캡처 진하기 0.27 = 기준 0.26), 줄 가운데 1239.4(#19 — textfit 1238.8), 가운데 맞춤 */
-export function FriendEmpty() {
-  return (
-    <p
-      className="absolute inset-x-0 text-center fs-25 leading-36 font-normal text-white/90"
-      style={{ top: u(1239.4 - GRID_TOP - 18) }}
-      data-testid="profile-empty"
-    >
-      아직 친구가 남긴 소식이 없어요
-    </p>
-  )
-}
-
 /** 내 빈 상태(#04): 그림 1140.., 글 줄 가운데 1273.4, 단추 x 253..467 · y 1326..1396 (흰색 11%, 글 25u 줄 가운데 1362.6) */
 export function MyEmpty() {
   return (

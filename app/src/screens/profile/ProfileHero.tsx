@@ -1,14 +1,12 @@
-import { useState } from 'react'
 import { Editable } from '@/components/edit/Editable'
 import { Avatar } from '@/components/ui/Avatar'
 import { u } from '@/lib/u'
 import { ActionBox } from '@/screens/profile/ActionBox'
-import { CallSheet } from '@/screens/profile/CallSheet'
 import { boxTop, cy, GRID_TOP, heroPlaces } from '@/screens/profile/layout'
 import { callLabel, hasStatus, type ProfilePerson } from '@/screens/profile/profileData'
 
 /*
- * 프로필 윗부분(격자 윗변 1047.5 까지): 배경 그림, 사진, 이름, 상태 메시지, 단추 상자.
+ * 내 프로필 윗부분(친구 프로필은 2026-12-20 업데이트 꼴 FriendHero.tsx)(격자 윗변 1047.5 까지): 배경 그림, 사진, 이름, 상태 메시지, 단추 상자.
  * 배경 그림(#20): 화면 맨 위(상태 표시줄 밑)부터 깔리고, 상자 윗변 −174(#20 740)부터 −24(890)까지 바탕 색으로 옅어진다
  * (#20 줄마다 무늬 표준편차 ≈50 → 0). 그림이 어떤 비율로 잘리는지는 기준에서 알 수 없다 → 가운데 기준 꽉 채움(정한 것).
  * 기준의 배경·사진은 사람의 것이라 옮기지 않는다: 데이터(Me/Friend.background, avatar)에 있는 그림만 그린다.
@@ -24,8 +22,6 @@ type ProfileHeroProps = {
 }
 
 export function ProfileHero({ person, backgroundUrl, themeColor, onAvatar, onEditPerson, onEditBackground }: ProfileHeroProps) {
-  // 통화하기 시트(영상 5, CallSheet.tsx)
-  const [callOpen, setCallOpen] = useState(false)
   const rows = person.kind === 'me' ? 2 : 1
   const status = hasStatus(person)
   const place = heroPlaces(rows, status)
@@ -83,8 +79,7 @@ export function ProfileHero({ person, backgroundUrl, themeColor, onAvatar, onEdi
           </p>
         </Editable>
       )}
-      <ActionBox kind={person.kind} call={callLabel(person)} top={cy(top)} onCall={() => setCallOpen(true)} />
-      {person.kind === 'friend' && <CallSheet open={callOpen} onClose={() => setCallOpen(false)} phone={person.phone} />}
+      <ActionBox kind={person.kind} call={callLabel(person)} top={cy(top)} />
     </div>
   )
 }
