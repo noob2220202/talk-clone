@@ -13,18 +13,18 @@ import type { CapacitorConfig } from '@capacitor/cli'
  * 시작 화면(2026-12-15 "노란 거 까만 거 두 번 뜨는 건 뭐냐"): 켤 때 시스템 시작 화면(노란 아이콘) → 빈 검은 창 → 앱 안 시작 화면(#111111 + 흰 TALK)
  * 세 번 바뀌어 보였다. 이제 시스템 시작 화면을 앱 안 시작 화면과 같은 그림으로 만들고(scripts/apply-branding.mjs 3절),
  * 웹 화면이 그 그림을 그릴 때까지 붙잡아 두었다가(launchAutoHide false) 바로 걷는다(src/app/native.ts hideNativeSplash) → 한 장으로 보인다.
- * backgroundColor: 웹뷰가 그리기 전의 창 바탕도 같은 #111111(빈 검은 창이 다른 색으로 끼지 않게).
+ * backgroundColor: 웹뷰가 그리기 전의 창 바탕도 시작 화면과 같은 색(2026-12-21 부터 #fae100)(빈 검은 창이 다른 색으로 끼지 않게).
  */
 const config: CapacitorConfig = {
   appId: 'app.talkclone.demo',
   appName: 'Talk Clone',
   webDir: 'dist',
-  backgroundColor: '#111111',
+  backgroundColor: '#fae100',
   plugins: {
     SplashScreen: {
       launchAutoHide: false,
       launchFadeOutDuration: 0,
-      backgroundColor: '#111111',
+      backgroundColor: '#fae100',
       showSpinner: false,
       androidScaleType: 'CENTER',
     },
