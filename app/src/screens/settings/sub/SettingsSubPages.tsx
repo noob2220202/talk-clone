@@ -1,3 +1,7 @@
+import { useState } from 'react'
+import { setLockCode, useLockSettings } from '@/app/lock/lockState'
+import { useNavigateOnce } from '@/app/navigation'
+import { MenuDialog } from '@/components/overlay/MenuDialog'
 import { setContent, useContent } from '@/data/content'
 import { now } from '@/lib/clock'
 import { formatClock } from '@/lib/time'
@@ -133,7 +137,7 @@ const PRIVACY_SECTIONS: SubSection[] = [
     title: '보안',
     rows: [
       { key: 'devices', title: '기기 연결 관리' },
-      { key: 'lock', title: '화면 잠금', sub: '사용 안 함' },
+      { key: 'lock', title: '화면 잠금', sub: '사용 안 함' }, // PrivacySettingsPage 가 잠금 상태로 바꿔 끼움
       { key: 'password', title: 'My 비밀번호 관리' },
     ],
   },
@@ -147,6 +151,35 @@ const PRIVACY_SECTIONS: SubSection[] = [
   },
 ]
 
+/**
+ * 개인/보안. "화면 잠금" 줄만 살아 있다(2026-12-21): 꺼져 있으면 암호 정하기 화면으로, 켜져 있으면 메뉴(암호 변경 · 화면 잠금 해제).
+ * 켜진 뒤의 줄 글("사용 중")과 메뉴 모양·글은 기준에 없다(미확인 — 채팅방 폴더 줄의 "사용 중"을 따랐다).
+ */
 export function PrivacySettingsPage() {
-  return <SettingsSubPage id="privacy" title="개인/보안" sections={PRIVACY_SECTIONS} />
+  const { hash } = useLockSettings()
+  const navigate = useNavigateOnce()
+  const [menu, setMenu] = useState(false)
+  const sections = PRIVACY_SECTIONS.map((sec) => ({
+    ...sec,
+    rows: sec.rows.map((r) =>
+      r.key === 'lock'
+        ? { ...r, sub: hash ? '사용 중' : '사용 안 함', onPress: () => (hash ? setMenu(true) : navigate('/settings/privacy/lock')) }
+        : r,
+    ),
+  }))
+  return (
+    <>
+      <SettingsSubPage id="privacy" title="개인/보안" sections={sections} />
+      <MenuDialog
+        open={menu}
+        onClose={() => setMenu(false)}
+        title="화면 잠금"
+        testId="lock-menu"
+        items={[
+          { label: '암호 변경', testId: 'lock-menu-change', onPress: () => { setMenu(false); navigate('/settings/privacy/lock') } },
+          { label: '화면 잠금 해제', testId: 'lock-menu-off', onPress: () => { setMenu(false); void setLockCode(null) } },
+        ]}
+      />
+    </>
+  )
 }

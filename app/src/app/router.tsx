@@ -175,6 +175,11 @@ const routes: RouteObject[] = [
         ErrorBoundary: RouteError,
       },
       {
+        path: 'settings/privacy/lock',
+        lazy: screen(() => import('@/screens/settings/sub/LockSetupPage'), 'LockSetupPage'),
+        ErrorBoundary: RouteError,
+      },
+      {
         path: 'open/:openId',
         lazy: screen(() => import('@/screens/room-open/OpenRoomPage'), 'OpenRoomPage'),
         ErrorBoundary: RouteError,

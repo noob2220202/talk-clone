@@ -3,6 +3,7 @@ import { useLocation } from 'react-router'
 import { DeviceChrome } from '@/app/device/DeviceChrome'
 import { DevicePanel } from '@/app/device/DevicePanel'
 import { useActiveDevice } from '@/app/device/devicePrefs'
+import { LockGate } from '@/app/lock/LockGate'
 import { RouteStage } from '@/app/RouteStage'
 import { EditHost } from '@/components/edit/EditHost'
 import { OverlayHost } from '@/components/overlay/OverlayHost'
@@ -19,6 +20,8 @@ export function AppFrame() {
       {/* 시트·대화상자·토스트가 그려지는 자리. 화면보다 항상 위에 있다. */}
       <div id="overlay-root" />
       <OverlayHost />
+      {/* 화면 잠금(설정 → 개인/보안 → 화면 잠금). 켜져 있으면 켤 때·돌아올 때 암호 입력 화면이 모든 것을 덮는다 */}
+      <LockGate />
       {/* 편집 모드(숨은 편집 기능). 꺼져 있으면 아무것도 그리지 않는다(docs/EDITING.md 3절) */}
       <EditHost />
       {/* 기기 모양의 상태바·제스처 바(맨 위 층). 꺼져 있으면 아무것도 그리지 않는다 */}
