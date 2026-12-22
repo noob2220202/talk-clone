@@ -28,9 +28,11 @@ type RecorderState = {
   capturing: boolean
   /** 마지막 실패 이유(알림으로 보인다) */
   error: string | null
+  /** 공유가 Element Capture(틀과 그 자식만 찍힘)로 좁혀졌는지. 그러면 틀 밖(body)에 그린 가짜 커서는 영상에 안 찍힌다 */
+  elementCapture: boolean
 }
 
-export const useRecorder = create<RecorderState>(() => ({ status: 'idle', startedAt: 0, sharing: false, capturing: false, error: null }))
+export const useRecorder = create<RecorderState>(() => ({ status: 'idle', startedAt: 0, sharing: false, capturing: false, error: null, elementCapture: false }))
 
 type RestrictionTargetStatic = { fromElement(el: Element): Promise<unknown> }
 type CaptureTrack = MediaStreamTrack & { restrictTo?: (t: unknown) => Promise<void>; cropTo?: (t: unknown) => Promise<void> }
@@ -134,7 +136,8 @@ async function openSession(): Promise<{ session: Session; created: boolean } | n
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { displaySurface: 'browser', frameRate: { ideal: 60, max: 60 } },
+      // cursor: 'never' — 마우스 커서를 영상에 넣지 말라는 요청(브라우저가 따르지 않을 수도 있어 화면 쪽에서도 숨긴다: RecordCursor)
+      video: { displaySurface: 'browser', frameRate: { ideal: 60, max: 60 }, cursor: 'never' },
       audio: false,
       // 크롬 전용 선택지: 화면 공유 창에서 "지금 이 탭"을 맨 앞에 보이고, 다른 화면으로 바꾸기를 막는다
       preferCurrentTab: true,
@@ -166,6 +169,7 @@ async function openSession(): Promise<{ session: Session; created: boolean } | n
     }
   }
   const CT = cropTarget()
+  const byElement = narrowed
   if (!narrowed && CT && track.cropTo) {
     try {
       await track.cropTo(await CT.fromElement(frame))
@@ -189,7 +193,7 @@ async function openSession(): Promise<{ session: Session; created: boolean } | n
 
   const s: Session = { stream, track, video }
   session = s
-  useRecorder.setState({ sharing: true })
+  useRecorder.setState({ sharing: true, elementCapture: byElement })
   // 브라우저의 "공유 중지": 녹화 중이면 저장하고 끝내고, 아니면 세션만 닫는다
   track.addEventListener('ended', () => {
     if (current?.session === s) stopRecording()

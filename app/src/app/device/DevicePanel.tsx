@@ -342,12 +342,57 @@ function RecorderErrors() {
   return null
 }
 
+/**
+ * 녹화·캡처(공유) 중 마우스 커서가 영상에 찍히지 않게(2026-12-22 사용자 요청).
+ *   - 카톡 화면(.app-frame) 위에서는 진짜 커서를 숨긴다(html.rec-hide-cursor, index.css).
+ *   - 대신 틀 밖(document.body)에 가짜 커서(작은 원)를 그려 누르는 자리는 보이게 한다.
+ *     Element Capture 로 공유하면 틀과 그 자식만 찍혀 가짜 커서는 영상에 안 나온다.
+ *     Region Capture(사각형 자르기)로 공유된 때는 가짜 커서도 찍히므로 그리지 않는다(그때는 커서 없이 누른다).
+ */
+function RecordCursor() {
+  const { sharing, elementCapture } = useRecorder()
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
+  useEffect(() => {
+    if (!sharing) return
+    document.documentElement.classList.add('rec-hide-cursor')
+    const move = (e: PointerEvent) => setPos({ x: e.clientX, y: e.clientY })
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => {
+      document.documentElement.classList.remove('rec-hide-cursor')
+      window.removeEventListener('pointermove', move)
+      setPos(null)
+    }
+  }, [sharing])
+  if (!sharing || !elementCapture || !pos) return null
+  return createPortal(
+    <div
+      aria-hidden
+      data-testid="record-cursor"
+      style={{
+        position: 'fixed',
+        left: pos.x - 9,
+        top: pos.y - 9,
+        width: 18,
+        height: 18,
+        borderRadius: 9,
+        background: 'rgba(0,0,0,.25)',
+        border: '2px solid rgba(255,255,255,.9)',
+        boxShadow: '0 0 2px rgba(0,0,0,.5)',
+        pointerEvents: 'none',
+        zIndex: 2147483647,
+      }}
+    />,
+    document.body,
+  )
+}
+
 export function DevicePanel() {
   const room = useRoomBeside()
   if (!deviceChromeAvailable) return null
   return (
     <>
       <RecorderErrors />
+      <RecordCursor />
       {createPortal(
         <>
           {room ? <Panel /> : <FloatingStop />}

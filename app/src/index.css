@@ -145,3 +145,9 @@ body {
   60% { transform: translateX(-2%); }
   80% { transform: translateX(2%); }
 }
+
+/* 녹화·캡처 중 카톡 화면 위의 마우스 커서 숨기기(app/device/DevicePanel RecordCursor) */
+html.rec-hide-cursor .app-frame,
+html.rec-hide-cursor .app-frame * {
+  cursor: none !important;
+}
