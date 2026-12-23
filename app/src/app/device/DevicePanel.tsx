@@ -268,6 +268,10 @@ function Panel() {
       {recordable ? (
         <>
           <RecordButton />
+          <label style={{ ...font, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <input type="checkbox" checked={prefs.intro} onChange={(e) => set({ intro: e.target.checked })} data-testid="device-panel-intro" />
+            녹화 앞에 인트로(홈 화면에서 카톡 열기)
+          </label>
           <CaptureButton />
           <SharingNote />
           <span style={{ ...font, fontSize: 11, lineHeight: '15px', color: '#888' }}>공유 창에서 "이 탭"을 고르면 카톡 화면만 찍힙니다. 녹화는 정지하면, 캡처는 바로 파일로 저장돼요.</span>

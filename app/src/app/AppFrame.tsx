@@ -3,6 +3,7 @@ import { useLocation } from 'react-router'
 import { DeviceChrome } from '@/app/device/DeviceChrome'
 import { DevicePanel } from '@/app/device/DevicePanel'
 import { useActiveDevice } from '@/app/device/devicePrefs'
+import { IntroLayer } from '@/app/device/IntroLayer'
 import { LockGate } from '@/app/lock/LockGate'
 import { RouteStage } from '@/app/RouteStage'
 import { EditHost } from '@/components/edit/EditHost'
@@ -16,10 +17,15 @@ export function AppFrame() {
     <div className="app-frame" data-device={device ?? undefined}>
       <BootBackgroundReset />
       {/* 지금 주소의 화면. 빠지는 화면을 잠깐 붙잡아 움직이는 자리(RouteStage.tsx) */}
-      <RouteStage />
+      {/* data-app-stage: 녹화 인트로가 앱 창이 열리는 움직임을 줄 때 잡는 상자(IntroLayer). 평소에는 틀과 같은 자리·크기라 아무 영향 없음 */}
+      <div className="absolute inset-0" data-app-stage>
+        <RouteStage />
+      </div>
       {/* 시트·대화상자·토스트가 그려지는 자리. 화면보다 항상 위에 있다. */}
       <div id="overlay-root" />
       <OverlayHost />
+      {/* 녹화 인트로(웹 전용, 녹화할 때 켜 두면). 꺼져 있으면 아무것도 그리지 않는다 */}
+      <IntroLayer />
       {/* 화면 잠금(설정 → 개인/보안 → 화면 잠금). 켜져 있으면 켤 때·돌아올 때 암호 입력 화면이 모든 것을 덮는다 */}
       <LockGate />
       {/* 편집 모드(숨은 편집 기능). 꺼져 있으면 아무것도 그리지 않는다(docs/EDITING.md 3절) */}

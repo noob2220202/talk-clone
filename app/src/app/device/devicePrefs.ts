@@ -37,6 +37,8 @@ export type DevicePrefs = {
   timeSetAt: number
   /** 화면 옆 도구 상자(넓은 화면에서 틀 밖에 뜨는 것)를 접어 둠 */
   panelCollapsed: boolean
+  /** 녹화를 시작하면 홈 화면에서 카톡을 여는 인트로부터 찍음(intro.ts) */
+  intro: boolean
 }
 
 export const DEVICE_PREFS_DEFAULT: DevicePrefs = {
@@ -50,6 +52,7 @@ export const DEVICE_PREFS_DEFAULT: DevicePrefs = {
   timeRunning: true,
   timeSetAt: 0,
   panelCollapsed: false,
+  intro: false,
 }
 
 const STORAGE_KEY = 'talk-clone.device'
@@ -74,6 +77,7 @@ export function normalizePrefs(raw: unknown): DevicePrefs {
     timeRunning: typeof r.timeRunning === 'boolean' ? r.timeRunning : d.timeRunning,
     timeSetAt: typeof r.timeSetAt === 'number' && Number.isFinite(r.timeSetAt) ? r.timeSetAt : d.timeSetAt,
     panelCollapsed: typeof r.panelCollapsed === 'boolean' ? r.panelCollapsed : d.panelCollapsed,
+    intro: typeof r.intro === 'boolean' ? r.intro : d.intro,
   }
 }
 

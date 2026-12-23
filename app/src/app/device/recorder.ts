@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import { useDevicePrefs } from '@/app/device/devicePrefs'
+import { cancelIntro, playIntro, prepareIntro } from '@/app/device/intro'
 import { downloadBlob } from '@/components/edit/pickFile'
 
 /*
@@ -226,6 +228,12 @@ export async function startRecording(): Promise<void> {
     return
   }
   useRecorder.setState({ status: 'arming' })
+  // 인트로: 홈 화면 첫 장면을 깔아 둔 뒤 녹화를 시작하고, 시작하자마자 영상을 튼다(intro.ts)
+  const withIntro = useDevicePrefs.getState().intro
+  if (withIntro) {
+    await prepareIntro()
+    await nextVideoFrame(opened.session.video, 300)
+  }
 
   const mimeType = pickMimeType()
   let recorder: MediaRecorder
@@ -233,6 +241,7 @@ export async function startRecording(): Promise<void> {
     recorder = new MediaRecorder(opened.session.stream, { mimeType: mimeType || undefined, videoBitsPerSecond: 12_000_000 })
   } catch {
     if (opened.created) closeSession(opened.session)
+    if (withIntro) cancelIntro()
     fail('이 브라우저는 동영상 저장을 지원하지 않습니다.')
     return
   }
@@ -243,6 +252,7 @@ export async function startRecording(): Promise<void> {
   const c = { recorder, session: opened.session, ownsSession: opened.created }
   recorder.onstop = () => {
     current = null
+    if (withIntro) cancelIntro()
     // 녹화가 연 공유는 녹화와 함께 끝낸다(캡처하려고 열어 둔 공유는 그대로 둔다)
     if (c.ownsSession || c.session.track.readyState === 'ended') closeSession(c.session)
     const type = recorder.mimeType || mimeType || 'video/webm'
@@ -254,6 +264,7 @@ export async function startRecording(): Promise<void> {
   current = c
   recorder.start(1000)
   useRecorder.setState({ status: 'recording', startedAt: performance.now() })
+  if (withIntro) playIntro()
 }
 
 /** 녹화를 멈추고 파일로 내려받는다 */

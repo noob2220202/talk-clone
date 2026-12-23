@@ -1,5 +1,5 @@
 // branding/ 의 앱 이름·아이콘을 안드로이드 프로젝트에 적용한다. 사용법: npm run brand (branding/README.md)
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
@@ -99,4 +99,11 @@ if (!existsSync(logoPath)) {
     `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="splash_background">${SPLASH_BG}</color>\n</resources>\n`,
   )
   console.log(`시작 화면: 바탕 ${SPLASH_BG}, 가운데 TALK 로고(앱 안 시작 화면과 같은 그림)`)
+}
+
+// 4) 웹 전용 파일은 앱에서 뺀다: 녹화 인트로 영상(public/intro — 녹화 도구는 웹에서만 뜬다, src/app/device/intro.ts)
+const webOnly = join(root, 'android/app/src/main/assets/public/intro')
+if (existsSync(webOnly)) {
+  rmSync(webOnly, { recursive: true, force: true })
+  console.log('웹 전용 파일 뺌: assets/public/intro')
 }
