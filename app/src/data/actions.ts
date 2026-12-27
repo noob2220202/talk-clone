@@ -31,6 +31,27 @@ export async function sendMessage(roomId: string, text: string, options: { reply
   return id
 }
 
+/**
+ * 내가 사진을 보낸다(사진 고르기의 전송). bundle 이면 2장 이상을 한 메시지(images)로 묶고, 아니면 한 장씩 따로 보낸다
+ * ("사진 묶어보내기"를 끄면 낱장으로 간다 — 웹 검색으로 확인한 카카오 동작). 묶음은 최대 30장, 넘치면 30장씩 나눈다.
+ */
+export async function sendPhotos(roomId: string, images: { width: number; height: number; src?: string }[], bundle: boolean): Promise<void> {
+  if (images.length === 0) return
+  const base = { roomId, senderId: ME_ID, kind: 'image' as const }
+  if (bundle && images.length > 1) {
+    for (let i = 0; i < images.length; i += BUNDLE_MAX) {
+      const part = images.slice(i, i + BUNDLE_MAX)
+      await appendMessage(part.length > 1 ? { ...base, images: part, createdAt: now() } : { ...base, image: part[0], createdAt: now() }, 'reset')
+    }
+  } else {
+    for (const image of images) await appendMessage({ ...base, image, createdAt: now() }, 'reset')
+  }
+  scheduleBotReply(roomId).catch(() => undefined)
+}
+
+/** 사진 묶음 한 말풍선의 최대 장수(카카오 안내 30장) */
+export const BUNDLE_MAX = 30
+
 /** 방에 들어가면 안 읽은 수를 0으로(video2 t002→t004: 채팅 목록 맨 위 방에 들어갔다 나오자 배지 128 → 124) */
 export async function markRoomRead(roomId: string): Promise<void> {
   await db.rooms.update(roomId, { unreadCount: 0 })

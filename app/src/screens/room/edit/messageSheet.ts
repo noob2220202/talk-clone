@@ -125,6 +125,8 @@ export function toMessagePatch(v: MessageView, original: Message, size?: { width
     text: kind === 'text' ? v.text : undefined,
     emoticon: kind === 'emoticon' ? v.emoticon || DEFAULT_EMOTICON : undefined,
     image: kind === 'image' ? imageOf(v.photo, original.image, size) : undefined,
+    // 묶음 사진은 시트에서 고치지 않는다(그대로 둠). 다른 종류로 바꾸면 지운다
+    images: kind === 'image' ? original.images : undefined,
     reactions: v.reactions.length > 0 ? v.reactions.map((r) => ({ kind: r.kind, count: r.count })) : undefined,
     replyTo: v.replyText.trim() !== '' ? { senderName: v.replyName.trim(), text: v.replyText } : undefined,
     unreadOverride: v.readAuto ? undefined : v.unread,

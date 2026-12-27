@@ -15,10 +15,16 @@ const CANCEL_FALLBACK_MS = 1500
 
 /** accept 에 맞는 파일 하나를 고르게 한다. 취소하면 null */
 export function pickFile(accept: string): Promise<File | null> {
+  return pickFiles(accept, false).then((files) => files?.[0] ?? null)
+}
+
+/** 여러 개 고르기(multiple). 취소하면 null */
+export function pickFiles(accept: string, multiple = true): Promise<File[] | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = accept
+    input.multiple = multiple
     // 화면에 보이지 않게(display: none). 그래도 click() 으로 고르는 창은 열린다
     input.hidden = true
     // 검수 도구(playwright)가 찾을 수 있게
@@ -26,7 +32,7 @@ export function pickFile(accept: string): Promise<File | null> {
 
     let done = false
     let timer: ReturnType<typeof setTimeout> | undefined
-    const finish = (file: File | null) => {
+    const finish = (file: File[] | null) => {
       if (done) return
       done = true
       clearTimeout(timer)
@@ -41,7 +47,7 @@ export function pickFile(accept: string): Promise<File | null> {
       }, CANCEL_FALLBACK_MS)
     }
 
-    input.addEventListener('change', () => finish(input.files?.[0] ?? null))
+    input.addEventListener('change', () => finish(input.files?.length ? Array.from(input.files) : null))
     input.addEventListener('cancel', () => finish(null))
     window.addEventListener('focus', onFocus)
     // 문서에 붙여 둔다: 붙지 않은 input 은 브라우저에 따라 고르는 창이 열리지 않거나 검수 도구가 다루지 못한다.
@@ -54,6 +60,11 @@ export function pickFile(accept: string): Promise<File | null> {
 /** 앨범에서 사진 하나. 고르면 Blob, 취소하면 null */
 export function pickImage(): Promise<Blob | null> {
   return pickFile('image/*')
+}
+
+/** 앨범에서 사진 여러 장(사진 묶어보내기). 취소하면 null */
+export function pickImages(): Promise<File[] | null> {
+  return pickFiles('image/*')
 }
 
 /** Blob 을 파일로 내려받게 한다 */

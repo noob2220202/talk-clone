@@ -111,6 +111,11 @@ export interface Message {
    * 기준의 사진은 개인정보라 옮기지 않는다).
    */
   image?: { width: number; height: number; src?: string }
+  /**
+   * image 의 "사진 묶어보내기"(여러 장을 한 말풍선 격자로). 2장 이상일 때만 둔다. 있으면 image 대신 이것을 그린다(PhotoBundleView).
+   * 한 장씩 모양은 image 와 같다.
+   */
+  images?: { width: number; height: number; src?: string }[]
   reactions?: Reaction[]
   replyTo?: ReplyQuote
   createdAt: number
@@ -126,6 +131,8 @@ export interface LastMessage {
   kind: MessageKind
   text?: string
   emoticon?: string
+  /** 묶어 보낸 사진 수(2 이상일 때만) — 미리보기 "사진 N장을 보냈습니다." */
+  count?: number
   senderId: string
   createdAt: number
 }

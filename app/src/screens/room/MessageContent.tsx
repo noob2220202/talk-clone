@@ -8,7 +8,8 @@ import { useRoomArt } from '@/screens/room/art'
 import { ROOM_LABEL } from '@/screens/room/content'
 import { EMOTICONS, UNKNOWN_EMOTICON_BOX } from '@/screens/room/emoticons'
 import { ReplyArrowIcon, ShareIcon } from '@/screens/room/icons'
-import { GAP, PHOTO, REPLY } from '@/screens/room/metrics'
+import { bundleRows } from '@/screens/room/bundleLayout'
+import { BUNDLE, GAP, PHOTO, REPLY } from '@/screens/room/metrics'
 import type { Side } from '@/screens/room/rows'
 import type { RoomTheme } from '@/screens/room/theme'
 
@@ -88,6 +89,64 @@ export function PhotoView({ image, side, theme }: { image?: { width: number; hei
   )
 }
 
+type PhotoInfo = { width: number; height: number; src?: string }
+
+/** 묶음의 한 칸: 고른 사진이면 꽉 채워 자르고, 없으면 회색 자리 */
+function BundleTile({ image, size }: { image: PhotoInfo; size: number }) {
+  const src = useImageSrc(image.src)
+  return src ? (
+    <img src={src} alt="" draggable={false} className="block shrink-0 object-cover" style={{ width: u(size), height: u(size) }} />
+  ) : (
+    <div className="shrink-0" style={{ width: u(size), height: u(size), backgroundColor: PLACEHOLDER_FILL }} />
+  )
+}
+
+/**
+ * 사진 묶어보내기(여러 장 한 말풍선): 폭 450 격자, 줄마다 정사각 칸(bundleRows), 칸 사이 4, 바깥 모서리 20.
+ * 공유 버튼은 낱장 사진(PhotoView)과 같은 자리(격자 세로 가운데, 30 떨어진 지름 56).
+ */
+export function PhotoBundleView({ images, side, theme }: { images: PhotoInfo[]; side: Side; theme: RoomTheme }) {
+  const list = images.slice(0, BUNDLE.max)
+  const mine = side === 'me'
+  const shareSide = mine ? 'right' : 'left'
+  const counts = bundleRows(list.length)
+  const rows = counts.map((cols, r) => {
+    const start = counts.slice(0, r).reduce((a, b) => a + b, 0)
+    return { cols, row: list.slice(start, start + cols), start }
+  })
+  return (
+    <div
+      data-testid="room-photo-bundle"
+      data-count={list.length}
+      className="relative shrink-0"
+      style={{ width: u(BUNDLE.w), marginRight: mine ? u(PHOTO.mineInset) : undefined }}
+    >
+      <div className="flex flex-col overflow-hidden" style={{ gap: u(BUNDLE.gap), borderRadius: u(BUNDLE.radius) }}>
+        {rows.map(({ cols, row, start }) => {
+          const size = (BUNDLE.w - BUNDLE.gap * (cols - 1)) / cols
+          return (
+            <div key={start} className="flex" style={{ gap: u(BUNDLE.gap) }}>
+              {row.map((img, i) => (
+                <BundleTile key={start + i} image={img} size={size} />
+              ))}
+            </div>
+          )
+        })}
+      </div>
+      <Pressable
+        shape="circle"
+        circleSize={PHOTO.shareSize}
+        aria-label={ROOM_LABEL.share}
+        data-testid="room-share"
+        className="absolute top-1/2 size-56 -translate-y-1/2 rounded-full"
+        style={{ [shareSide]: `calc(100% + ${u(PHOTO.shareGap)})`, backgroundColor: theme.shareButton, color: theme.appBarInk }}
+      >
+        <ShareIcon />
+      </Pressable>
+    </div>
+  )
+}
+
 /** 답장 표시 동그라미(1.5): 노랑 지름 44, 안에 ↳. 답장으로 보낸 그림의 왼쪽 위에 걸친다 */
 function ReplyBadge() {
   return (
@@ -115,7 +174,9 @@ export function MessageContent({ message, side, tail, theme }: ContentProps) {
     return <TextBubble text={message.text ?? ''} side={side} tail={tail} theme={theme} quote={message.replyTo} />
   }
   const media: ReactNode =
-    message.kind === 'image' ? (
+    message.kind === 'image' && message.images && message.images.length > 1 ? (
+      <PhotoBundleView images={message.images} side={side} theme={theme} />
+    ) : message.kind === 'image' ? (
       <PhotoView image={message.image} side={side} theme={theme} />
     ) : (
       <EmoticonView name={message.emoticon} />

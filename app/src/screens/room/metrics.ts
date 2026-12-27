@@ -182,6 +182,17 @@ export const PHOTO = {
   defaultRatio: 1600 / 720,
 } as const
 
+/**
+ * 사진 묶어보내기 말풍선(정한 값 — 기준 영상·화면이 없어 웹 검색으로 찾은 동작만 따름, 줄 배치는 미확인).
+ * 폭 450 격자, 칸 사이 4, 바깥 모서리 20. 한 줄에 최대 3칸, 칸은 정사각(줄 폭 ÷ 칸 수). 최대 30장(카카오 안내).
+ */
+export const BUNDLE = {
+  w: 450,
+  gap: 4,
+  radius: 20,
+  max: 30,
+} as const
+
 /** 답장(1.5): 머리줄 줄중심 = 위 + 35.5, 인용 줄중심 = 위 + 67, 높이 103 */
 export const REPLY = {
   headFs: 22,

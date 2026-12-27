@@ -1,7 +1,8 @@
 import type { PersonRef } from '@/components/edit/editTypes'
 import { messageOf } from '@/components/edit/guards'
-import { pickImage } from '@/components/edit/pickFile'
+import { pickImages } from '@/components/edit/pickFile'
 import { toast } from '@/components/overlay/toast'
+import { BUNDLE_MAX } from '@/data/actions'
 import { addMessage, getImageSize, putImage } from '@/data/edit'
 import { senderFieldsOf } from '@/screens/room/edit/roomPeople'
 
@@ -18,17 +19,24 @@ export function sendTextAs(roomId: string, who: PersonRef, text: string): void {
 }
 
 /**
- * 사진 보내기(편집 모드의 입력줄 "+"). 앨범에서 고른 사진을 저장소에 넣고(긴 변 1280 으로 줄임 — putImage) 사진 메시지를 만든다.
+ * 사진 보내기(편집 모드의 입력줄 "+"). 앨범에서 고른 사진(여러 장이면 묶음)을 저장소에 넣고(긴 변 1280 으로 줄임 — putImage) 사진 메시지를 만든다.
  * 고르는 창은 누름 안에서 바로 열어야 하므로(브라우저가 막지 않게) 누름 처리에서 이 함수를 곧바로 부른다.
  */
 export function sendPhotoAs(roomId: string, who: PersonRef): void {
   const run = async () => {
-    const blob = await pickImage()
-    if (!blob) return
-    const src = await putImage(blob)
-    // 크기는 비율을 정하는 데 쓴다(PhotoView). 모르면 0 → 기본 비율
-    const size = await getImageSize(src)
-    await addMessage({ roomId, ...senderFieldsOf(who), kind: 'image', image: { width: size?.width ?? 0, height: size?.height ?? 0, src } })
+    const files = await pickImages()
+    if (!files?.length) return
+    // 여러 장 고르면 한 말풍선 격자로 묶는다(사진 묶어보내기, 최대 30장)
+    const images = await Promise.all(
+      files.slice(0, BUNDLE_MAX).map(async (blob) => {
+        const src = await putImage(blob)
+        // 크기는 비율을 정하는 데 쓴다(PhotoView). 모르면 0 → 기본 비율
+        const size = await getImageSize(src)
+        return { width: size?.width ?? 0, height: size?.height ?? 0, src }
+      }),
+    )
+    const fields = { roomId, ...senderFieldsOf(who), kind: 'image' as const }
+    await addMessage(images.length > 1 ? { ...fields, images } : { ...fields, image: images[0] })
   }
   run().catch((e: unknown) => toast(messageOf(e, '사진을 보내지 못했습니다')))
 }
